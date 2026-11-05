@@ -11,54 +11,63 @@ The high-level plan. Each slice is a mandate: what is in, what is out, how it is
 
 Usage of the last 24 hours: the `flow` plugin at 60% of all usage; `flow:slice-runner` 22%, `flow:task-reviewer` 11%, `flow:impact` 6%, `flow:executor` 5%, `flow:plan-reviewer` 4%, `flow:planner` 1%.
 
-The ledgers of `guidelines-folder` (4 slices, 22 tasks): 32 executor dispatches, 34 reviewer dispatches (22 task reviews, 8 fix-round reviews, 4 final reviews). In V1 (T1) and V2 (T2) the runner raised low findings to medium by ruling, paying one extra fix round and one extra review each.
+The ledgers of `guidelines-folder` (4 slices, 22 tasks): 32 executor dispatches, 34 reviewer dispatches (22 task reviews, 8 fix-round reviews, 4 final reviews). In V1 (T1) and V2 (T2) the runner raised low findings to medium by ruling; round 1 would have run anyway on the reviewer's own mediums, so the lows rode along and widened the fix. The dispatches paid for lows alone are in the final reviews: V1's final review sent three wording lows to a fresh executor and then a top-tier review while its only medium went to the user as a STOP; V2's final-review fix round was followed by one more fresh executor and one more review for a leftover medium plus two lows.
 
 The runner's share comes from one top-tier context that stays alive for the whole slice (9 to 48 minutes) and receives every executor report, every review verdict and every ruling; each of its turns resends everything accumulated. The judgment that needs the top tier (plan, plan review, final review, a `critical` task's review) is done by other agents.
+
+Impact (2026-11-05, two agents, 2 high, 5 medium, 4 low after dedupe, all applied here) checked that `model: sonnet` and `effort: medium` are valid subagent frontmatter, that a sonnet runner keeps `Agent`, `SendMessage`, `TaskStop` and `ToolSearch`, that nested subagents follow their own `model` line and never the runner's, that the in-session fallback and the `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` sentence stay true, and that no other document (`site/`, `skills/project/SKILL.md`, the changelog, the 2026-10-29 decision) states the runner's tier or the low-finding rule.
 
 ## V1 — The slice runner runs on the mid tier
 
 **In.** The runner's definition and every document that names its tier:
 
 - `agents/slice-runner.md`: frontmatter `model: sonnet`, `effort` kept at `medium`.
-- `shared/work.md` § Agents: the Slice runner row (`top` → `mid`); the **Tiers** paragraph (slice runner moves from the top list to the mid list); the sentence on a mid-definition role dispatched on the top tier, checked still true.
+- `shared/work.md` § Agents: the Slice runner row (`top` → `mid`); the **Tiers** paragraph (slice runner moves from the top list to the mid list); the sentence on a mid-definition role dispatched on the top tier (`:204`), checked still true, and given the link to the official page for the Agent call's `effort` parameter (https://code.claude.com/docs/en/sub-agents#choose-an-effort-level), which the guidelines require for every Claude Code behaviour a document states.
 - `skills/dev/SKILL.md`: Cost discipline rule 5 (the slice runner leaves the top-tier list); `step: execute` move 4 ("on the top tier by § Agents" → "on the mid tier by § Agents").
-- `README.md` § Tiers (line 87) and `docs/architecture.md` (line 135, "Tiers:"): the runner named on the mid tier.
+- `README.md` § Tiers (`:87`) and `docs/architecture.md` (`:135`, "Tiers:"): the runner named on the mid tier. `README.md` settings table (`:245`, "Model for the mid tier"): one pointer to § Tiers, so a user who set `model_mid` for cheap executors learns the runner now follows it too.
 - `shared/work.md` § Agents › Model per dispatch: the `Models:` field the runner receives stays as it is (`top=<x>, mid=<y>`); the runner still dispatches executors on mid and promoted reviews on top, with `plan-reviewer.md` as the top-tier source for a promoted mid role.
 
-**Out.** Any other agent's tier. The runner's effort. The runner's tools and return format. `/flow:project` (it has no runner). The changelog entry (the close writes it).
+**Out.** Any other agent's tier. The runner's effort. The runner's tools and return format. `/flow:project` (it has no runner). The changelog entry (the close writes it). The ledger format: no line records the runner's own model (see Done and Gotchas).
 
 **Done.**
 
 - `claude plugin validate .` passes.
-- `rg -n -i 'slice.runner' README.md docs/architecture.md shared/work.md skills/dev/SKILL.md agents/slice-runner.md | rg -i 'top'` prints nothing, apart from lines that say the runner is *not* on the top tier or that name the top tier for the reviews it promotes.
-- A throwaway repo outside this one, with Flow loaded through `--plugin-dir`, runs one slice: the ledger's head and task lines show the runner dispatched with no `model` passed and its definition as `sonnet` (`definition: sonnet` for the executors is unchanged; the runner's own model is seen in the conductor's dispatch or the ledger head's `printenv` line), the executors on `sonnet`, the final review on the top tier.
+- `rg -n -i 'slice.runner' README.md docs/architecture.md shared/work.md skills/dev/SKILL.md agents/slice-runner.md | rg -i 'top.tier'`: every line printed lists both tiers with the runner in the mid-tier part, or names the top tier only for the reviews the runner promotes (a `critical` task's, the final review, a third fix round). The expected lines are read one by one; none says the runner is on the top tier.
+- A throwaway repo outside this one, with Flow loaded through `--plugin-dir`, runs one slice whose plan has at least five `### T` tasks and one marked `critical`, so the final review and a promoted task review both run. Evidence: the conductor's dispatch of the runner passes no `model`; the runner's row in `/tasks` shows `sonnet` (the docs say `/tasks` names the model on the subagent's row: https://code.claude.com/docs/en/sub-agents#choose-a-model); the ledger shows the executors on `definition: sonnet`, the `critical` review and the final review on the top tier. This item needs an interactive session of its own: the runner writes it as `pending:` and the conductor runs it with the user at the close.
 - A read-through of `agents/slice-runner.md` against `skills/dev/SKILL.md` § step: execute and `shared/work.md` § Agents: no sentence still assumes the runner on the top tier.
 
 **Gotchas.**
 
 - The **Tiers** paragraph in `shared/work.md` is the one place that enumerates both tiers; README § Tiers and `docs/architecture.md` restate it and must stay byte-compatible in meaning.
-- `${user_config.model_top}` and `model_mid` keep their semantics: a preference for the mid tier now reaches the runner too. The `plugin.json` descriptions need no change.
+- `${user_config.model_top}` and `model_mid` keep their semantics: a preference for the mid tier now reaches the runner too. The `plugin.json` descriptions need no change in this work.
+- Follow-up, out of this mandate: README, `plugin.json` and `shared/work.md` say a tier preference can be "a model ID", but the Agent call's `model` parameter takes an alias only (`sonnet`, `opus`, `haiku`, `fable`), never a full model ID (https://code.claude.com/docs/en/sub-agents#choose-a-model). This already applied to every dispatch; after V1 it applies to the runner too. Recorded here for a later work.
+- The ledger never records the runner's own model: its head holds the title, the `printenv` line (the two `FORCE` variables, empty when unset) and `Packet:`; task lines cover executors and reviewers. No line is added: the head is written by whoever runs the loop first (the conductor in the fallback, or at a resume with a rebuilt packet), so a runner-model line would be missing or wrong on those paths, and the runner could only copy its definition, never observe its model. `/tasks` is the observation.
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` still beats everything; the ledger head records it.
-- The decision of 2026-10-29 (`slice-execution-runs-in-a-runner-subagent`) is not reopened: the runner stays, its tier changes. A decision candidate at the close: "the runner coordinates and writes the ledger; its judgment calls are rulings on findings, which the top-tier reviews already shaped".
+- The decision of 2026-10-29 (`slice-execution-runs-in-a-runner-subagent`) is not reopened: it names no tier, so nothing in it becomes false. Its "reopen when" line names "a measured work shows the runner costing more than the context it saves", and the 22% is such a measurement, so a later reader may think the trigger fired. Decision candidate at the close, referencing that decision: the measurement led to a tier change, not a reopening; the runner coordinates and writes the ledger, and its judgment calls are rulings on findings the top-tier reviews already shaped.
 
 ## V2 — Low findings are logged, never fixed
 
-**In.** The rule in the loop becomes binding and reaches the runner's own definition:
+**In.** The rule in the loop becomes binding, reaches the final review, and reaches the runner's own definition:
 
-- `skills/dev/SKILL.md` § step: execute › The loop › **Findings**: a fix round starts only from a `high` or `medium` finding of the reviewer; a `Ruling:` may log a low, group lows, or send a low to `lessons.md` through the close draft, never raise one to `medium`; a low that the runner believes is really a medium is written as a ruling ("low kept as low: <why it looks higher>") and goes to the final review's packet, which may rank it again. The final review's fix round follows the same rule.
+- `skills/dev/SKILL.md` § step: execute › The loop › **Findings** (`:344`): the existing clause "low findings are logged in the ledger, not fixed" is replaced, not joined by a second rule. The new text: a fix round starts only from a `high` or `medium` finding of the reviewer; a `Ruling:` may log a low, group lows, or send a low to `lessons.md` through the close draft, never raise one to `medium`; a low may be fixed only alongside a medium whose fix instruction already touches the same lines, and the instruction says so; a low that the runner (the conductor, in the fallback) believes is really a medium is written as a ruling, `Ruling: low kept as low — <why it looks higher> — <cost if wrong>`, written at once like every ruling.
+- `skills/dev/SKILL.md` § The loop › **Final review** (`:346`): the final review's instruction carries, after the packet, the ledger's `Ruling:` lines that say `low kept as low`, so it may rank them again with the whole slice in view; its findings go to one fresh mid-tier executor with the high and medium findings only, then one review; what remains is ruled and opens no further fix round.
+- `skills/dev/SKILL.md` § step: close move 4, the **second stop** (`:358`): the message names the `low kept as low` rulings, which the runner returns in `Rulings:`. With `Final review: skip` this is where the runner's doubt lands; the conductor may raise it with the user.
 - `agents/slice-runner.md` § What you never do: "Raise a low finding to medium, or dispatch a fix round for lows alone."
-- `agents/task-reviewer.md`: checked that its severity scale defines `low` so the rule has an anchor; adjusted only if the scale is missing or ambiguous.
+- `agents/task-reviewer.md` severity scale (`:37`): `medium` defined ("wrong or missing, but the task's purpose holds"), and a finding that breaks a line of the task's text or of its Done is at least `medium`. Both rulings of `guidelines-folder` justified their raise by "the Done forbids it" or "the mandate says it": that judgment belongs to the reviewer, not to a ruling.
+- `shared/work.md` § Agents › Ledger (`:215`): one clause, "a review's report is trimmed to its verdicts and its findings with severity", so the lows the rule logs have a place in the ledger. Same lines, same writes: the resume rules don't change.
 
-**Out.** The number of fix rounds (three, then a ruling) stays. The task reviewer's verdict format. The conductor's first and second stop. Anything in V1's files beyond the Findings bullet and the runner's never-do list.
+**Out.** The number of fix rounds (three, then a ruling) stays. The task reviewer's verdict format. The conductor's first stop. The severity scales of `plan-reviewer.md` and `impact.md`, which have the same gap on `medium` (a follow-up). Anything in V1's files beyond the lines named above.
 
 **Done.**
 
 - `claude plugin validate .` passes.
-- A read-through of the new rule against the two rulings that paid the extra round in `guidelines-folder` (the V1 T1 ruling "lows 4 and 5 raised to medium and fixed in round 1" and the V2 T2 ruling "lows 4, 6 and 11 raised to medium and fixed in round 1", quoted in the plan from the archived ledgers): under the new rule each would have been a "low kept as low" ruling with no fix round, and the final review would have ranked them.
-- `rg -n 'raise' skills/dev/SKILL.md agents/slice-runner.md` shows the prohibition in both files.
+- A read-through of the new rule against the archived ledgers of `guidelines-folder`, quoted in the plan (the conductor reads them with `git show main:<path>`; `docs/work/archive/` is denied to `Read` and `Grep`): the lows raised in V1 T1 and V2 T2 would have been logged, or fixed only where round 1's medium fix already touched their lines, and round 1 would have carried the mediums; V1's final-review fix (three lows to an executor and a top-tier review) and V2's second final-review round (a medium plus two lows) would have sent only the mediums, and V1's would not have run.
+- `rg -n 'Raise a low finding' agents/slice-runner.md` and `rg -n 'low kept as low' skills/dev/SKILL.md` each print at least one line; `rg -n 'medium' agents/task-reviewer.md` shows the definition.
+- A read-through of `skills/dev/SKILL.md` § The loop and § step: close against `agents/slice-runner.md` and `shared/work.md` § Agents › Ledger: the rule is stated once in the loop, the final review and the second stop point at it, and no sentence still sends every final-review finding to the fix executor.
 
 **Gotchas.**
 
-- The final review already reads the whole slice: it is the place where a low that was really a medium gets caught, at one dispatch instead of a round per task. Say so in the rule, so the runner has somewhere to put its doubt.
-- Lows fixed "alongside" a medium in the same lines (V1 T1 did this) are a grey area: allow them only when the fix instruction already touches those lines, and say so.
-- `docs/work/archive/` is denied to `Read` and `Grep`: the planner and the executors cannot open the old ledgers. The two rulings go into the plan as quoted text, read by the conductor at planning time through `git show main:<path>`.
+- The final review runs only when the plan has more than four `### T` tasks or a file shared with another slice (`SKILL.md:324`). On a small slice it doesn't exist: the `Rulings:` return and the second stop are the path then. Say so in the rule, so the runner has somewhere to put its doubt in both cases.
+- The packet stays one verbatim text on top of every prompt (Cost discipline rule 2): the rulings go in the final review's instruction after the packet, never into the packet.
+- The ledger's `Ruling: <what> — <why> — <cost if wrong>` format already fits a `low kept as low` ruling; no new format.
+- The in-session fallback runs the same loop: write "the runner (the conductor, in the fallback)" as `:342` already does, so the rule binds both.
