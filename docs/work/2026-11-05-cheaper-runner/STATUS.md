@@ -1,8 +1,8 @@
 ---
 status: open
 phase: slice
-slice: V1
-step: execute
+slice: V2
+step: plan
 work: cheaper-runner
 stacks: [generic]
 base: main
@@ -19,7 +19,8 @@ description: "Move flow:slice-runner to the mid tier and make the rule that low 
 
 ## Slices
 
-- [ ] (defined during slicing)
+- [x] V1 — The slice runner runs on the mid tier
+- [ ] V2 — Low findings are logged, never fixed
 
 ## Pending proposals
 
@@ -31,3 +32,4 @@ description: "Move flow:slice-runner to the mid tier and make the rule that low 
 - 11-05 — opening — usage data read (slice-runner 22%, task-reviewer 11% of the last 24h); the four ledgers of guidelines-folder counted (22 tasks, 32 executor and 34 reviewer dispatches, two slices with lows raised to medium by ruling); home created on work/cheaper-runner — slicing next — — —
 - 11-05 — slicing — 2 slices in slices.md (V1 runner on the mid tier, V2 lows logged only); fidelity check skipped (no frame) — impact next — 10 min — —
 - 11-05 — impact — 2 agents (common and ad-hoc stack lenses): 2 high, 5 medium, 4 low after dedupe, all applied to slices.md; no split or reorder; the V2 evidence corrected (lows rode along with real mediums; the final reviews paid the extra dispatches) — plan V1 next — 12 min — —
+- 11-05 — V1 close — 5 commits, 5 tasks each passed first review (lows logged only), final review done, gate green, 2 lessons, decision candidate (runner tier change referencing the 2026-10-29 decision); pending: throwaway-repo check (V1-check.md) with the user — V2 plan next — ~9 min runner — —

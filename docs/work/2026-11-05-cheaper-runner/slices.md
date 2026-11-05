@@ -49,6 +49,10 @@ Impact (2026-11-05, two agents, 2 high, 5 medium, 4 low after dedupe, all applie
 
 - The throwaway-repo Done item needs an interactive session, so it can't run in the slice. T5 writes its procedure to `V1-check.md`, and the item ends as `pending:` for the conductor to run with the user at the close.
 
+**V1 — done on 2026-11-05**
+
+The slice runner moved to the mid tier: `model: sonnet` in its definition (effort kept at medium), the Slice runner row and the Tiers paragraph in `shared/work.md` § Agents, rule 5 and move 4 in `/flow:dev`, README § Tiers with a pointer from the `model_mid` setting, and `docs/architecture.md`. The `:204` sentence on a promoted mid role stayed true and gained the link for the Agent call's `effort` parameter. Five disjoint tasks ran side by side, each passed its first review; the two critical tasks and the final review ran on opus with effort high taken from `plan-reviewer.md`. No rulings. Low findings logged only: the throwaway check could name the expected ledger form for passed values, its "v2.1.242 or later" claim needs confirming against the docs page, and README and architecture omit the fidelity check from their tier lists (pre-existing). The throwaway-repo check (`V1-check.md`) is left pending for the conductor and the user.
+
 ## V2 — Low findings are logged, never fixed
 
 **In.** The rule in the loop becomes binding, reaches the final review, and reaches the runner's own definition:
