@@ -2,7 +2,7 @@
 name: slice-runner
 description: "Flow agent, dispatched only by Flow's skills with a context packet; never for general requests."
 tools: Agent, Read, Grep, Glob, Bash, Edit, Write, ToolSearch, SendMessage, TaskStop
-model: opus
+model: sonnet
 effort: medium
 ---
 
