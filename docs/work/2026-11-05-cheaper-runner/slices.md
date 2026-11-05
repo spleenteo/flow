@@ -45,6 +45,10 @@ Impact (2026-11-05, two agents, 2 high, 5 medium, 4 low after dedupe, all applie
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` still beats everything; the ledger head records it.
 - The decision of 2026-10-29 (`slice-execution-runs-in-a-runner-subagent`) is not reopened: it names no tier, so nothing in it becomes false. Its "reopen when" line names "a measured work shows the runner costing more than the context it saves", and the 22% is such a measurement, so a later reader may think the trigger fired. Decision candidate at the close, referencing that decision: the measurement led to a tier change, not a reopening; the runner coordinates and writes the ledger, and its judgment calls are rulings on findings the top-tier reviews already shaped.
 
+**Deviations found while planning V1**
+
+- The throwaway-repo Done item needs an interactive session, so it can't run in the slice. T5 writes its procedure to `V1-check.md`, and the item ends as `pending:` for the conductor to run with the user at the close.
+
 ## V2 — Low findings are logged, never fixed
 
 **In.** The rule in the loop becomes binding, reaches the final review, and reaches the runner's own definition:
