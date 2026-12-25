@@ -34,6 +34,6 @@ Spec: pass | fail
 Quality: pass | fail
 ```
 
-then findings ranked **high** (the task can't be trusted until it is fixed), **medium**, **low** (polish), each with `file:line` and a fix. A finding that cannot be checked from the diff goes last, marked "cannot verify". No findings: say "No findings."
+then findings ranked **high** (the task can't be trusted until it is fixed), **medium** (wrong or missing, but the task's purpose holds), **low** (polish), each with `file:line` and a fix. A finding that breaks a line of the task's text or of its Done is at least `medium`. A `fail` verdict rests on at least one `high` or `medium` finding. A finding that cannot be checked from the diff goes last, marked "cannot verify". No findings: say "No findings."
 
 Credit: the two verdicts, the distrust of the report and the severity scale, the named-risk rule for looking beyond the diff and the "cannot verify" rule come from superpowers' `task-reviewer-prompt` (MIT, see [CREDITS.md](../CREDITS.md)); the commit checks from thoughtbot's `atomic-commits` (MIT).
