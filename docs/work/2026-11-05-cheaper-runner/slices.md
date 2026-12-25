@@ -53,6 +53,15 @@ Impact (2026-11-05, two agents, 2 high, 5 medium, 4 low after dedupe, all applie
 
 The slice runner moved to the mid tier: `model: sonnet` in its definition (effort kept at medium), the Slice runner row and the Tiers paragraph in `shared/work.md` § Agents, rule 5 and move 4 in `/flow:dev`, README § Tiers with a pointer from the `model_mid` setting, and `docs/architecture.md`. The `:204` sentence on a promoted mid role stayed true and gained the link for the Agent call's `effort` parameter. Five disjoint tasks ran side by side, each passed its first review; the two critical tasks and the final review ran on opus with effort high taken from `plan-reviewer.md`. No rulings. Low findings logged only: the throwaway check could name the expected ledger form for passed values, its "v2.1.242 or later" claim needs confirming against the docs page, and README and architecture omit the fidelity check from their tier lists (pre-existing). The throwaway-repo check (`V1-check.md`) is left pending for the conductor and the user.
 
+**Throwaway-repo check — run on 2026-12-25: tiers pass, two ledger differences**
+
+Six tasks, T6 `critical`, on Claude Code 2.1.352. Models read from the session's transcripts, not from `/tasks`, which was not looked at while the runner ran.
+
+- Pass: the runner's dispatch carried no `model`, its instruction said `Models: none` and `Final review: run`, and all its turns ran on `claude-sonnet-5-5`. The six executors and the T1 to T5 reviews ran on Sonnet too; the T6 review and the final review were dispatched with `model: opus`, `effort: high`. `Final review: done`.
+- Difference, ledger timing: the runner dispatched the T1 to T5 reviews before writing anything, then wrote both writes of the five tasks in one call. `shared/work.md` § Agents › Ledger wants a task's line at the first executor return with commits. An interruption in between would have left five committed tasks missing from the ledger.
+- Difference, ledger format: lines say `definition: mid`, where the rule says `definition: <alias>` (`definition: sonnet`). The opus runner of this work's V1 wrote the alias.
+- One run doesn't show whether the tier caused the two differences.
+
 ## V2 — Low findings are logged, never fixed
 
 **In.** The rule in the loop becomes binding, reaches the final review, and reaches the runner's own definition:

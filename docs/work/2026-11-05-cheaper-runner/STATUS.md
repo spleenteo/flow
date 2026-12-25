@@ -6,7 +6,7 @@ step: plan
 work: cheaper-runner
 stacks: [generic]
 base: main
-updated: 2026-11-05
+updated: 2026-12-25
 tags: [work, cheaper-runner]
 description: "Move flow:slice-runner to the mid tier and make the rule that low findings are logged, never fixed, binding in the runner's loop, so a slice costs less at the same stops and checks"
 ---
@@ -34,3 +34,4 @@ description: "Move flow:slice-runner to the mid tier and make the rule that low 
 - 11-05 — impact — 2 agents (common and ad-hoc stack lenses): 2 high, 5 medium, 4 low after dedupe, all applied to slices.md; no split or reorder; the V2 evidence corrected (lows rode along with real mediums; the final reviews paid the extra dispatches) — plan V1 next — 12 min — —
 - 11-05 — V1 close — 5 commits, 5 tasks each passed first review (lows logged only), final review done, gate green, 2 lessons, decision candidate (runner tier change referencing the 2026-10-29 decision); pending: throwaway-repo check (V1-check.md) with the user — V2 plan next — ~9 min runner — $18.45 session total through V1 (main session fable $11.41, opus agents $6.25, sonnet agents $0.79)
 - 11-05 — V1 decision — recorded docs/decisions-log/2026-11-05-slice-runner-runs-on-the-mid-tier.md (545f970); session stopped here; still pending: the throwaway-repo check (V1-check.md), to run with the user before the work close — V2 plan next — — —
+- 12-25 — V1 throwaway-repo check — run with the user: tiers pass (runner on sonnet, critical and final review on opus); two ledger differences, late first write and `definition: mid` for the alias, in slices.md § V1 — remaining: decide whether V2 takes the ledger fix, then V2 plan — — —
