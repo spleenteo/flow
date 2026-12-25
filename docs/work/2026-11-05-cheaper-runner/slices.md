@@ -98,3 +98,12 @@ Added on 2026-12-25, from the two ledger differences of V1's throwaway-repo chec
 - The first write protects the resume: a task with commits in the ledger and no `complete` is reviewed again, while commits the ledger doesn't name are invisible to that rule (`shared/work.md:216`). The order matters most with parallel tasks, where one late write leaves several commits out.
 - Write and dispatch may be two calls of the same turn only if the write comes first; the rule is about order, not about an extra turn, since each runner turn resends its context.
 - One run on the mid tier showed the two differences, and nothing shows the tier caused them. If they come back after the rule is explicit, that is evidence for the "Reopen when" of the 2026-11-05 decision to be weighed with the user.
+
+**Deviations found while planning V2**
+
+- The read-through against `guidelines-folder` uses the evidence in § The evidence, not the archived ledgers through `git show`: the project's settings deny `docs/work/archive/`.
+- The Done says V2's second final-review round "would have sent only the mediums"; under the In's rule ("what remains is ruled and opens no further fix round") that round doesn't run at all and the leftover medium is ruled. The plan follows the In.
+- T4 adds one sentence the mandate doesn't name: a `fail` verdict rests on at least one `high` or `medium` finding. Without it, a `fail` with lows alone would neither pass the task nor open a fix round. The verdict format is unchanged.
+- The throwaway-repo run is not done in the slice (it needs an interactive session): T5 writes its procedure to `V2-check.md`, a file the mandate doesn't name, and the item ends as `pending:`.
+- The In lets a low be fixed only alongside a medium; the plan says alongside a high or medium finding, on the user's word at the first stop.
+- V2's check also records the Claude Code version (2.1.354 or later) and the models read from each subagent's transcript, on the user's word at the first stop.

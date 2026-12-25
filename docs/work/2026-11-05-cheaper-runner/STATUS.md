@@ -2,7 +2,7 @@
 status: open
 phase: slice
 slice: V2
-step: plan
+step: execute
 work: cheaper-runner
 stacks: [generic]
 base: main
