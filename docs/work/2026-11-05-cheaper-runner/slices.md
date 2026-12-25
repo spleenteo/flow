@@ -1,6 +1,6 @@
 ---
 tags: [work, cheaper-runner, slices]
-description: "Two slices: the slice runner moves to the mid tier; low findings become logged-only in the runner's loop"
+description: "Two slices: the slice runner moves to the mid tier; low findings become logged-only in the runner's loop, and the ledger's first write comes before the review"
 ---
 
 # Slices — cheaper runner
@@ -62,7 +62,7 @@ Six tasks, T6 `critical`, on Claude Code 2.1.352. Models read from the session's
 - Difference, ledger format: lines say `definition: mid`, where the rule says `definition: <alias>` (`definition: sonnet`). The opus runner of this work's V1 wrote the alias.
 - One run doesn't show whether the tier caused the two differences.
 
-## V2 — Low findings are logged, never fixed
+## V2 — Low findings are logged, never fixed; the ledger is written on time
 
 **In.** The rule in the loop becomes binding, reaches the final review, and reaches the runner's own definition:
 
@@ -73,7 +73,13 @@ Six tasks, T6 `critical`, on Claude Code 2.1.352. Models read from the session's
 - `agents/task-reviewer.md` severity scale (`:37`): `medium` defined ("wrong or missing, but the task's purpose holds"), and a finding that breaks a line of the task's text or of its Done is at least `medium`. Both rulings of `guidelines-folder` justified their raise by "the Done forbids it" or "the mandate says it": that judgment belongs to the reviewer, not to a ruling.
 - `shared/work.md` § Agents › Ledger (`:215`): one clause, "a review's report is trimmed to its verdicts and its findings with severity", so the lows the rule logs have a place in the ledger. Same lines, same writes: the resume rules don't change.
 
-**Out.** The number of fix rounds (three, then a ruling) stays. The task reviewer's verdict format. The conductor's first stop. The severity scales of `plan-reviewer.md` and `impact.md`, which have the same gap on `medium` (a follow-up). Anything in V1's files beyond the lines named above.
+Added on 2026-12-25, from the two ledger differences of V1's throwaway-repo check:
+
+- `skills/dev/SKILL.md` § The loop › **Review** (`:343`): a task's first ledger write comes before its review is dispatched. When several executors have returned, one call may hold the first write of each of them, before the first of their reviews goes out. Today the loop says "two writes per task" (`:338`) but no step says when the first one happens, and the runner dispatched five reviews with nothing written.
+- `shared/work.md` § Agents › Ledger (`:213`): the alias in `definition: <alias>` is the `model:` line of the agent's file in the agents folder (`sonnet`), never the tier's name (`mid`). The § Agents table names only tiers, so the runner has to read the alias from the file.
+- `agents/slice-runner.md` § What you do, move 3 (`:29`): the same two points in one clause that points at the ledger rule, without restating it.
+
+**Out.** The ledger's format and its number of writes: two per task stay two. The number of fix rounds (three, then a ruling) stays. The task reviewer's verdict format. The conductor's first stop. The severity scales of `plan-reviewer.md` and `impact.md`, which have the same gap on `medium` (a follow-up). Anything in V1's files beyond the lines named above.
 
 **Done.**
 
@@ -81,6 +87,7 @@ Six tasks, T6 `critical`, on Claude Code 2.1.352. Models read from the session's
 - A read-through of the new rule against the archived ledgers of `guidelines-folder`, quoted in the plan (the conductor reads them with `git show main:<path>`; `docs/work/archive/` is denied to `Read` and `Grep`): the lows raised in V1 T1 and V2 T2 would have been logged, or fixed only where round 1's medium fix already touched their lines, and round 1 would have carried the mediums; V1's final-review fix (three lows to an executor and a top-tier review) and V2's second final-review round (a medium plus two lows) would have sent only the mediums, and V1's would not have run.
 - `rg -n 'Raise a low finding' agents/slice-runner.md` and `rg -n 'low kept as low' skills/dev/SKILL.md` each print at least one line; `rg -n 'medium' agents/task-reviewer.md` shows the definition.
 - A read-through of `skills/dev/SKILL.md` § The loop and § step: close against `agents/slice-runner.md` and `shared/work.md` § Agents › Ledger: the rule is stated once in the loop, the final review and the second stop point at it, and no sentence still sends every final-review finding to the fix executor.
+- A second throwaway-repo run, with the setup and the plan shape of `V1-check.md`. In the runner's transcript, the call that writes a task's executor line comes before the Agent call that dispatches that task's review, for every task; in the ledger, every dispatch made without a `model` reads `definition: sonnet`. It needs an interactive session, so the runner writes it as `pending:` and the conductor runs it with the user at the close.
 
 **Gotchas.**
 
@@ -88,3 +95,6 @@ Six tasks, T6 `critical`, on Claude Code 2.1.352. Models read from the session's
 - The packet stays one verbatim text on top of every prompt (Cost discipline rule 2): the rulings go in the final review's instruction after the packet, never into the packet.
 - The ledger's `Ruling: <what> — <why> — <cost if wrong>` format already fits a `low kept as low` ruling; no new format.
 - The in-session fallback runs the same loop: write "the runner (the conductor, in the fallback)" as `:342` already does, so the rule binds both.
+- The first write protects the resume: a task with commits in the ledger and no `complete` is reviewed again, while commits the ledger doesn't name are invisible to that rule (`shared/work.md:216`). The order matters most with parallel tasks, where one late write leaves several commits out.
+- Write and dispatch may be two calls of the same turn only if the write comes first; the rule is about order, not about an extra turn, since each runner turn resends its context.
+- One run on the mid tier showed the two differences, and nothing shows the tier caused them. If they come back after the rule is explicit, that is evidence for the "Reopen when" of the 2026-11-05 decision to be weighed with the user.
