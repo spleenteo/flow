@@ -8,7 +8,7 @@ description: "Plan of V1: flow:slice-runner moves to the mid tier in its definit
 
 # V1 — The slice runner runs on the mid tier — Plan
 
-**Mandate**: [slices.md](slices.md) § V1 · **Guidelines**: [development-guidelines.md](../../development-guidelines.md) · **Lessons**: none yet (first slice) · **Execution rules**: `executor.md` in the agents folder of the loaded plugin (Test policy, level `none`; commit rules; server rule)
+**Mandate**: [slices.md](slices.md) § V1 · **Guidelines**: [development-guidelines.md](../../../development-guidelines.md) · **Lessons**: none yet (first slice) · **Execution rules**: `executor.md` in the agents folder of the loaded plugin (Test policy, level `none`; commit rules; server rule)
 
 **Summary**
 1. T1 sets `model: sonnet` in `agents/slice-runner.md`; `effort: medium` stays.

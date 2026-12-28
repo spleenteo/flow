@@ -8,7 +8,7 @@ description: "Plan of V2: low findings are logged and never open a fix round; a 
 
 # V2 — Low findings are logged, never fixed; the ledger is written on time — Plan
 
-**Mandate**: [slices.md](slices.md) § V2 · **Guidelines**: [development-guidelines.md](../../development-guidelines.md) · **Lessons**: [lessons.md](lessons.md) · **Execution rules**: `executor.md` in the agents folder of the loaded plugin (Test policy, level `none`; commit rules; server rule)
+**Mandate**: [slices.md](slices.md) § V2 · **Guidelines**: [development-guidelines.md](../../../development-guidelines.md) · **Lessons**: [lessons.md](lessons.md) · **Execution rules**: `executor.md` in the agents folder of the loaded plugin (Test policy, level `none`; commit rules; server rule)
 
 **Summary**
 1. T1 (critical) edits `skills/dev/SKILL.md` in two commits: the low-findings rule in **Findings**, with **Final review** and the second stop pointing at it; then the first ledger write before the review, in **Review**.

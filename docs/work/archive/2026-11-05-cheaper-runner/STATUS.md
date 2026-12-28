@@ -7,6 +7,7 @@ work: cheaper-runner
 stacks: [generic]
 base: main
 updated: 2026-12-28
+archived: 2026-12-28
 tags: [work, cheaper-runner]
 description: "Move flow:slice-runner to the mid tier and make the rule that low findings are logged, never fixed, binding in the runner's loop, so a slice costs less at the same stops and checks"
 ---

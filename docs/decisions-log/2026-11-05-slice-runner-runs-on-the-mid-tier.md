@@ -36,7 +36,7 @@ A measured work shows the mid-tier runner making rulings the final review has to
 
 ## References
 
-- docs/work/2026-11-05-cheaper-runner/slices.md § V1
+- docs/work/archive/2026-11-05-cheaper-runner/slices.md § V1
 - [slice-execution-runs-in-a-runner-subagent](2026-10-29-slice-execution-runs-in-a-runner-subagent.md)
 
 ## Status log
