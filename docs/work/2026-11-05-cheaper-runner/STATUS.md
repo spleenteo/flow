@@ -1,6 +1,6 @@
 ---
-status: open
-phase: slice
+status: closed
+phase: done
 slice: null
 step: null
 work: cheaper-runner
@@ -37,3 +37,4 @@ description: "Move flow:slice-runner to the mid tier and make the rule that low 
 - 12-25 — V1 throwaway-repo check — run with the user: tiers pass (runner on sonnet, critical and final review on opus); two ledger differences, late first write and `definition: mid` for the alias, in slices.md § V1 — remaining: decide whether V2 takes the ledger fix, then V2 plan — — —
 - 12-25 — V2 mandate — the ledger fix added on the user's yes: first write before the review, `definition:` with the alias; a second throwaway-repo run in its Done — V2 plan next — — —
 - 12-28 — V2 close — 5 commits, 5 tasks; session closed by mistake during execute, resumed with a new runner: the five reviews and the final review redone, no high or medium, lows logged; gate green; throwaway-repo check passed (run 12-25); 2 lessons — remaining: work close (docs, archive, merge) — ~6 min resumed runner — cost not recorded
+- 12-28 — work close — both slices done, both throwaway-repo checks run — remaining: changelog and version, archive, pull request — — — $18.45 through V1, V2 not recorded
