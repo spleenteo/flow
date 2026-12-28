@@ -107,3 +107,18 @@ Added on 2026-12-25, from the two ledger differences of V1's throwaway-repo chec
 - The throwaway-repo run is not done in the slice (it needs an interactive session): T5 writes its procedure to `V2-check.md`, a file the mandate doesn't name, and the item ends as `pending:`.
 - The In lets a low be fixed only alongside a medium; the plan says alongside a high or medium finding, on the user's word at the first stop.
 - V2's check also records the Claude Code version (2.1.354 or later) and the models read from each subagent's transcript, on the user's word at the first stop.
+
+**V2 — done on 2026-12-28**
+
+V2 closed the low-findings hole and the ledger timing: Findings now starts a fix round only from high or medium, lows are logged, a doubted low is written as `low kept as low` and ranked again by the final review or surfaced at the second stop; Review puts a task's first ledger write before its review; the ledger alias comes from the agent file's `model:` line; the task reviewer defines medium. Execution was interrupted once (session closed); the five tasks were already committed, so the resume redid their reviews (all pass) and the final review (no high or medium). Original executor reports were lost, so reviews saw the ledger's trimmed copies. The packet went by file path in the first run (executors T1, T3 skipped it) and pasted in full from the resume on, on the user's word.
+
+The final review left one low for the close, not fixed: `skills/dev/SKILL.md:344` doesn't say outright that a per-task fix instruction carries only the high and medium findings. The same line already says a low is fixed only alongside a high or medium finding on the same lines, and that the instruction says so; the explicit rule is in `lessons.md`.
+
+**Throwaway-repo check — run on 2026-12-25: pass, V1's two ledger differences are gone**
+
+Six tasks, T6 `critical`, on Claude Code 2.1.354. Read from the session's transcripts and the throwaway ledger on 2026-12-28.
+
+- Pass, ledger timing: the executor lines of T1 to T5 went in one write before the first of their reviews was dispatched, and T6's line before its review.
+- Pass, ledger format: every dispatch made without a `model` reads `definition: sonnet`; no line holds another alias.
+- Models: the runner, the six executors and the T1 to T5 reviews ran on `claude-sonnet-5-5`; the T6 review and the final review, dispatched with `model: opus`, on `claude-opus-5-5`; the planner and the plan review on `claude-opus-5-6`.
+- Nothing here calls for the "Reopen when" of the 2026-11-05 decision. It is one run, with no findings, so the rule on lows was not exercised.
