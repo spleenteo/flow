@@ -55,6 +55,10 @@ From [shaping.md](shaping.md), shape B. Corrected after impact on 2026-12-29: th
 - The requests live in `branch.<name>.flow-request`, not in git's own `description` key: several values there break `git branch --edit-description`.
 - `shared/work.md` § Upgrade and the older-file sentence of `docs/architecture.md` also gain `/flow:quick`: they list the skills that stop on an old configuration file.
 
+### V1 — done on 2026-12-29
+
+V1 added /flow:quick (100-line skill, state only in the branch's git config), the read-only flow:change-reviewer, the optional impeccable dependency, /flow:dev's adoption of a branch renamed from quick/*, and the README and architecture text. Reviews moved the adopted work's merge target into step 3 of § Closing a work (adopted: and base: read before the archive moves the folder, also on the territory archive's re-run), made every reader of the requests use `git config --get-all`, fixed the default root to docs, and kept /flow:dev as a reporter only of impeccable. The packet went to subagents as a file to read, not pasted. Live runs with the owner then changed the close: a guarded merge in one call that tests the quick branch, its Gate sha and both mothers; the mother check, the Gate and the merge as separate calls; the review asked every time; the page shown before each ok; impeccable looked for before it is proposed; a request separate from what the branch holds closes the branch first. Not tried live: the close of an adopted work merging back into its mother.
+
 ## V2 — The changelog: from a quick branch, and `changelog: none`
 
 **In**
