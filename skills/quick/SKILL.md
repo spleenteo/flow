@@ -85,12 +85,14 @@ A migration, a new dependency, a sensitive area, or an outcome that "depends": s
 
 ## Close
 
+`set -e` doesn't stop a call here: the mother check, the Gate and the merge are separate calls, each result read before the next, and commands that depend on each other are chained with `&&`.
+
 1. Clean tree.
 2. Mother check: fetch; fast-forward a mother behind with `git fetch . <remote ref>:refs/heads/<mother>` (`git merge --ff-only <remote ref>` when checked out); exit 1, diverged: stop and name the next move. Then `git merge-base --is-ancestor <mother> HEAD`; if not, `git rebase <mother>`, the **local** mother, so a mother that moved only locally counts. Conflicts are resolved with the user. A branch already pushed: ask first, saying the push will then need `--force-with-lease`; refused, `git merge <mother>` into it.
 3. For frontend work, offer `polish`. Then propose the review. On a yes, dispatch `flow:change-reviewer` (the model by § Models) with the packet its definition lists: absolute repo root, the mother's and the head's shas, the requests word for word (from `git config --get-all`), the guidelines file whole and the files matched on the changed paths (§ Guidelines folder, again), the presets' `## Rules`, level and areas, the absolute path of `executor.md`. Edit nothing until it returns. One ranked message; the user picks; each fix is its own commit, `Fix review findings: <what>`. Changes made resolving rebase conflicts after the review are shown again.
 4. The whole Gate, once. Red: fix, commit, run it again.
 5. The mother check again. Moved: rebase, show what conflict resolution changed, run the Gate, and repeat.
-6. On an ok: `git switch <mother>`, `git merge --no-ff quick/<slug>`.
+6. On an ok, one call, whatever was checked before: `git fetch <remote> && git merge-base --is-ancestor <remote side> <mother> && git merge-base --is-ancestor <mother> HEAD && git switch <mother> && git merge --no-ff quick/<slug>`. With no remote side it starts at the second test. It stops before the switch: back to step 5, never merge by another command. A conflict can't come after this guard; if one does, `git merge --abort` and back to step 5.
 7. Three separate asks. Push the mother, listing the earlier unpushed commits it also publishes. Delete the branch, once the merge into the mother is confirmed: `git branch --unset-upstream` first when it has one, then `git branch -d`, never `-D` on its own; not offered while a pull request is open. Delete its remote copy, if any. Nothing is pushed unasked.
 
 With `merge: pr`, step 6 becomes: the mother must be on origin (`git ls-remote --exit-code --heads`), unpushed mother commits are named, the quick branch is pushed on an ok, then `gh pr create --base <mother> --head quick/<slug>`; nothing is merged. The user's word overrides either style. The changelog and the version are not handled here.
