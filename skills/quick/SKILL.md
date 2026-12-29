@@ -1,0 +1,100 @@
+---
+name: quick
+description: "Use for a small change whose outcome is clear: a small feature, a frontend redesign, a new section, a component, a small query in a controller or presenter. Triggers include \"/flow:quick\" and \"quick change\". One branch per request, atomic commits, a merge into the branch you started from. For anything whose outcome depends on open choices, /flow:dev."
+---
+
+# Flow: quick
+
+Running `/flow:quick` is the user's explicit choice of process: inside it no other process skill applies (brainstorming, grilling, planning, plan execution, test-driven development or worktree skills, from any plugin or personal). `impeccable` (`impeccable:impeccable`) is the exception; bare from here on.
+
+For a small change with a clear outcome: no shaping, no plan, no `STATUS.md`. One branch, `quick/<slug>`, cut from the current one; atomic commits; a merge back. No worktree. No subagent except `flow:change-reviewer`. Work happens in this session.
+
+## What to read, and how much
+
+Run from the repo root; never print a whole file.
+
+| Part | File under `${CLAUDE_PLUGIN_ROOT}` | Command |
+|---|---|---|
+| Agents | `shared/work.md` | `awk '/^## /{p=0} /^## Agents$/{p=1} p' <file>` |
+| Release check | `shared/work.md` | the same, with `^## Release check$` |
+| Resolution, Reads | `shared/territories.md`, only with `territories:` | the same, one per heading |
+| Guidelines folder | `skills/dev/SKILL.md` | `awk '/^\*\*Territories\./{p=0} /^\*\*Guidelines folder\./{p=1} p' <file>` |
+| Presets | `skills/dev/SKILL.md` | `awk '/^\*\*Reading\./{p=0} /^\*\*Presets\./{p=1} p' <file>` |
+| Stacks | `skills/dev/SKILL.md` | `rg '^\| Stacks ' <file>` |
+| Old configuration file | `shared/work.md` | `awk '/^## Upgrade$/{p=1} p&&/^\| `\./{print;exit}' <file>` |
+| Commit rules, Test policy, Server rule | `agents/executor.md` | whole |
+
+In the printed **Presets.** paragraph, `${user_config.stack_presets}` is unexpanded: Claude Code substitutes variables in a loaded skill, not in what `awk` prints. Its value here is `${user_config.stack_presets}`; empty, or still beginning with `${`, means unset.
+
+## Opening
+
+In this order:
+
+1. The old configuration file, named by the row above. Present, even beside `.flow.yml`: stop and point to `/flow:dev`, which upgrades it.
+2. The release check (§ Release check), once. It never blocks.
+3. `.flow.yml` alone: `root` (default `docs/work`), `stacks`, `merge`, `territories`. Resolve the territories (§ Resolution) before any file under `docs/` is read.
+4. The guidelines file, the `applies: always` files and those whose globs match the request's likely paths (§ Guidelines folder; on a territory the contract's Reads rows for `/flow:quick`). Matched again on the files touched.
+5. Test level, sensitive areas and Gate: from the guidelines file, else the presets merged (§ Presets), else asked and held for this session only. Nothing is written; `/flow:dev` records them. The presets' `## Rules` apply to every edit.
+6. Git state, then the branch.
+
+## Branch
+
+On `quick/*`: not merged, resume. Show the mother, the requests, `git log --oneline <mother>..HEAD` and `git status --short`. A new request there: ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so and start from its mother. Merged means its tip is the second parent of a merge on the mother; with `merge: pr`, the pull request's state decides, else ask.
+
+Elsewhere, the current branch is the mother. Ask, never guess, on a detached HEAD, a missing `flow-base` or a mother that no longer exists (another clone, a renamed or deleted branch). Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge: the runner owns the checkout. Uncommitted changes: ask before cutting.
+
+Remote side of the mother: `git rev-parse --abbrev-ref '<mother>@{upstream}'`, else `origin/<mother>`, else none, and say there is no origin check. Fetch its remote; a failed fetch asks, it never passes for "nothing new". `git rev-list --left-right --count <mother>...<remote side>`: behind only, propose the fast-forward; ahead and behind, say it diverged at once, with the next move.
+
+With a clean tree, a known mother that is up to date and no gap in level or Gate, cut at once and say so in one line. The slug is checked against `git for-each-ref refs/heads/quick refs/heads/work`, `git ls-remote --heads <remote> 'quick/*' 'work/*'`, `<root>/work/` and `archived.md` (the `archive` territory's `op: list`, when declared). Then:
+
+```bash
+git switch --no-track -c quick/<slug>
+git config branch.quick/<slug>.flow-base <mother>
+git config --add branch.quick/<slug>.description "- <request>"
+```
+
+Later requests are added with the last line only. `quick/*` stays out of every `work/*` scan. One rule for the whole skill: before every switch and rebase, when `docs/design/` holds files, ask the user to save and close them in the design tool.
+
+## Loop
+
+One change at a time: edit; check (only the touched tests, by § Test policy: `none` runs none, `essential` covers the sensitive areas, `full` is test first; the browser for looks; § Server rule); show; on the ok, match the guidelines again on the files touched, then commit under § Commit rules, where a task is one approved change. Exceptions to `executor.md`: its ban on rebase and push covers the loop, not the close's asked steps; a review fix's subject has no task id; for the browser, use the user's running server, else give the command or, on an ok, start it and stop it afterwards. Two changes named together are still done, shown and committed one after the other, even in one file. Then ask: something else, or close?
+
+## Design help
+
+For frontend work, one line proposes one command and its reason, from this table:
+
+| The request is about | Command |
+|---|---|
+| A new section or page | `shape`, then build |
+| Spacing, order, hierarchy | `layout` |
+| Labels, copy, error messages | `clarify` |
+| Too much on screen | `distill` |
+| Phone and desktop | `adapt` |
+| Fonts and readability | `typeset` |
+| Empty states, first use | `onboard` |
+| Edge cases, long texts, errors | `harden` |
+| Seeing variants in the browser | `live` |
+| "It doesn't work, I don't know why" | `critique`, which then points to one of the above |
+| Before the close | `polish` |
+
+`polish` is offered once, at the close. On a yes, invoke `impeccable` with the Skill tool by its qualified name. Not in the session's skill list: print the commands of `${CLAUDE_PLUGIN_ROOT}/dependencies.md` § impeccable and go on without it. After `live`: stop its helper server and check `git status --short` before committing, since it leaves files behind.
+
+## Way out
+
+A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes: uncommitted edits are committed or stashed as the user says; `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
+
+## Close
+
+1. Clean tree.
+2. Mother check: fetch; fast-forward a mother behind with `git fetch . <remote ref>:refs/heads/<mother>` (`git merge --ff-only <remote ref>` when checked out); exit 1, diverged: stop and name the next move. Then `git merge-base --is-ancestor <mother> HEAD`; if not, `git rebase <mother>`, the **local** mother, so a mother that moved only locally counts. Conflicts are resolved with the user. A branch already pushed: ask first, saying the push will then need `--force-with-lease`; refused, `git merge <mother>` into it.
+3. For frontend work, offer `polish`. Then propose the review. On a yes, dispatch `flow:change-reviewer` (the model by § Models) with the packet its definition lists: absolute repo root, the mother's and the head's shas, the requests word for word, the guidelines file whole and the files matched on the changed paths (§ Guidelines folder, again), the presets' `## Rules`, level and areas, the absolute path of `executor.md`. Edit nothing until it returns. One ranked message; the user picks; each fix is its own commit, `Fix review findings: <what>`. Changes made resolving rebase conflicts after the review are shown again.
+4. The whole Gate, once. Red: fix, commit, run it again.
+5. The mother check again. Moved: rebase, show what conflict resolution changed, run the Gate, and repeat.
+6. On an ok: `git switch <mother>`, `git merge --no-ff quick/<slug>`.
+7. Three separate asks. Push the mother, listing the earlier unpushed commits it also publishes. Delete the branch, once the merge into the mother is confirmed: `git branch --unset-upstream` first when it has one, then `git branch -d`, never `-D` on its own; not offered while a pull request is open. Delete its remote copy, if any. Nothing is pushed unasked.
+
+With `merge: pr`, step 6 becomes: the mother must be on origin (`git ls-remote --exit-code --heads`), unpushed mother commits are named, the quick branch is pushed on an ok, then `gh pr create --base <mother> --head quick/<slug>`; nothing is merged. The user's word overrides either style. The changelog and the version are not handled here.
+
+## Models
+
+Preference for the top tier: `${user_config.model_top}`; empty, or beginning with `${`, is unset. Which model each dispatch takes: § Agents, Model per dispatch. A model the user names for the review wins.
