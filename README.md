@@ -26,7 +26,7 @@ Recent versions also accept one step that adds the marketplace and installs the 
 /plugin install flow --marketplace spleenteo/flow
 ```
 
-**Dependencies.** Flow plans, reviews and executes with its own agents. It hands shaping, breadboarding and framing to the `shaping-skills` plugin, and a stack's opinions to optional skills from other plugins. It checks for them but never installs them; `impeccable`, which `/flow:quick` and `/flow:dev` offer for frontend work, is optional. Run `/flow:dev` in the project you'll work in: before anything else, the start check lists what's missing, with the commands to run. To check without opening a project, `install.sh` from a clone does the same from the shell, writing and installing nothing:
+**Dependencies.** Flow plans, reviews and executes with its own agents. It hands shaping, breadboarding and framing to the `shaping-skills` plugin, and a stack's opinions to optional skills from other plugins. It checks for them but never installs them; `impeccable`, which `/flow:quick` offers for frontend work and `/flow:dev` only reports, is optional. Run `/flow:dev` in the project you'll work in: before anything else, the start check lists what's missing, with the commands to run. To check without opening a project, `install.sh` from a clone does the same from the shell, writing and installing nothing:
 
 ```bash
 git clone https://github.com/spleenteo/flow.git flow
