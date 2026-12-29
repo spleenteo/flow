@@ -81,7 +81,7 @@ For frontend work, one line proposes one command and its reason, from this table
 
 ## Way out
 
-A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes: uncommitted edits are committed or stashed as the user says (`git stash push -u -m "quick/<slug>: <what>"`, named in the last message); `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
+A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes, with no branch cut yet: end with `/flow:dev <request>`. Else: uncommitted edits are committed or stashed as the user says (`git stash push -u -m "quick/<slug>: <what>"`, named in the last message); `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
 
 ## Close
 
