@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-A Claude Code plugin that runs a piece of work from idea to done, one slice at a time, and keeps its state on disk so a work resumes days later in a new session. `/flow:dev` takes software work in a repository to a branch merged after your ok; `/flow:project` runs a project that people carry out over weeks or months, in a folder outside any repo.
+A Claude Code plugin that runs a piece of work from idea to done, one slice at a time, and keeps its state on disk so a work resumes days later in a new session. `/flow:dev` takes software work in a repository to a branch merged after your ok; `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan; `/flow:project` runs a project that people carry out over weeks or months, in a folder outside any repo.
 
 Flow brings its own dialogue for an idea that isn't clear (`/flow:brainstorm`, `/flow:grill`), its own agents for planning, review, impact and execution, and its own memory keeper for the changelog and the decisions. Shaping, breadboarding and framing come from the `shaping-skills` plugin. The detailed plan of each slice is written right before it starts, so it carries what the previous slices taught. Plans are reviewed by a fresh agent, and the flow returns to you at two points per slice. `/flow:dev` works with any stack and adds nothing to your project's `CLAUDE.md`. A project can keep its decisions, changelog, guidelines or product context in another tool, through an adapter another plugin provides ([Configuration](#configuration)).
 
@@ -26,7 +26,7 @@ Recent versions also accept one step that adds the marketplace and installs the 
 /plugin install flow --marketplace spleenteo/flow
 ```
 
-**Dependencies.** Flow plans, reviews and executes with its own agents. It hands shaping, breadboarding and framing to the `shaping-skills` plugin, and a stack's opinions to optional skills from other plugins. It checks for them but never installs them. Run `/flow:dev` in the project you'll work in: before anything else, the start check lists what's missing, with the commands to run. To check without opening a project, `install.sh` from a clone does the same from the shell, writing and installing nothing:
+**Dependencies.** Flow plans, reviews and executes with its own agents. It hands shaping, breadboarding and framing to the `shaping-skills` plugin, and a stack's opinions to optional skills from other plugins. It checks for them but never installs them; `impeccable`, which `/flow:quick` and `/flow:dev` offer for frontend work, is optional. Run `/flow:dev` in the project you'll work in: before anything else, the start check lists what's missing, with the commands to run. To check without opening a project, `install.sh` from a clone does the same from the shell, writing and installing nothing:
 
 ```bash
 git clone https://github.com/spleenteo/flow.git flow
@@ -63,6 +63,7 @@ Plugin skills are invoked as `/plugin-name:skill-name` ([skills](https://code.cl
 | Skill | What it does |
 |---|---|
 | [`/flow:dev`](skills/dev/SKILL.md) | Software work in a repo: profile, opening, definition phases (brainstorm, grill, frame, shaping, breadboard, design, slicing, impact), then a plan, review, execute and close loop per slice, then the closing sequence |
+| [`/flow:quick`](skills/quick/SKILL.md) | A small change with a clear outcome: a small feature, a frontend redesign, a new section, a component, a small query. One `quick/<slug>` branch cut from the current one, an atomic commit at each ok, an optional review, then a merge back; no `STATUS.md`, nothing written in `docs/` |
 | [`/flow:project`](skills/project/SKILL.md) | A project that people carry out: appetite, a reality check in place of impact, plans of actions, a report at the end |
 | [`/flow:brainstorm`](skills/brainstorm/SKILL.md) | A dialogue that finds out what you want and why, then writes a description a builder could plan from. Run by `/flow:dev` and `/flow:project` for an idea that isn't clear; also by hand |
 | [`/flow:grill`](skills/grill/SKILL.md) | Rounds of numbered questions, each with a recommended answer, on a plan, a draft or one doubt. Settled answers land in a file you name. Run by the conductors, also by hand |
@@ -72,11 +73,13 @@ Plugin skills are invoked as `/plugin-name:skill-name` ([skills](https://code.cl
 
 Open Claude Code inside the project and type `/flow:dev`, or say "resume mobile-menu". A bugfix is a one-slice work: straight to slicing, impact if it touches more than one file, the loop once.
 
+**`/flow:quick` or `/flow:dev`.** Use `/flow:quick` when you can say the outcome in a sentence and expect no migration, no new dependency and nothing in a sensitive area: it cuts a branch, works one change at a time, and at the close checks the mother branch against origin, offers a review by `flow:change-reviewer` and runs the Gate before the merge. Use `/flow:dev` when the outcome depends on open choices. If a quick request turns out to need one, `/flow:quick` proposes the way out: the branch becomes `work/<slug>` and `/flow:dev` adopts it, merging back into the branch it started from.
+
 **From `/flow:project` to `/flow:dev`.** When an action of a project is software, its plan row reads "flow:dev work `<slug>` in `<repo>` merged". You open that work with `/flow:dev` in its repo, in its own session, and the row closes when it is merged.
 
 **From `/flow:project` to `/flow:design`.** When a slice calls for something people will look at (a deck, a page, a flyer), the plan proposes a row "/flow:design: `<artifact>`" with a medium, the reason for it and the line to type, which names the project home. You run it by hand, in this session or another, and the row closes when you approve the artifact. Its files go under the top home's `docs/design/`. Which tool draws static artifacts is `design:` in the `STATUS.md` of the top home; without it the medium is a Claude artifact. Actions done in the world (calls, meetings, payments) get no row.
 
-Running `/flow:dev`, `/flow:project`, `/flow:brainstorm`, `/flow:grill` or `/flow:design` is your choice of process: inside it, the process skills of other plugins (brainstorming, planning, plan execution, test-driven development, worktrees) don't apply.
+Running `/flow:dev`, `/flow:quick`, `/flow:project`, `/flow:brainstorm`, `/flow:grill` or `/flow:design` is your choice of process: inside it, the process skills of other plugins (brainstorming, planning, plan execution, test-driven development, worktrees) don't apply.
 
 ## How a work runs
 
@@ -84,7 +87,7 @@ Running `/flow:dev`, `/flow:project`, `/flow:brainstorm`, `/flow:grill` or `/flo
 - **Opening.** One message with five questions and the answers it proposes: what to build, a code name, source material, whether the outcome is already clear in one sentence (technical work skips to slicing; product work starts from the frame), whether the problem is clear. It searches the project's memory first and says what already touches the same area. The work gets its own branch, `work/<slug>`, in the current checkout, and a dated folder in `docs/work/`.
 - **Definition.** A product work whose problem isn't clear goes brainstorm → grill → frame: `/flow:brainstorm` writes `brainstorm.md`, `/flow:grill` settles what is open in it, then the frame is written with a short criterion on top that every later document is measured against. Then, as needed: shaping, breadboard, design, slicing (always), impact. Design sits between breadboard and slicing and is offered when the work touches a UI or an interactive flow is worth trying: `/flow:design` draws the screens from the project's design system, and what the drawing shows wrong or missing goes back into `shaping.md`. Each phase writes one document, commits and stops. Impact has two agents read the slices against the real code and report in one ranked message.
 - **Slice loop.** Per slice: Flow's planner writes the plan, a plan reviewer checks it, **first stop**; then the conductor hands the slice to `flow:slice-runner`, which runs in the background: it dispatches the executors, has a task reviewer check each task. The runner verifies the Done and the gate and drafts the narrative and lessons; the conductor runs the items left pending with the user, copies the draft and commits, **second stop**: "V3 closed. Plan V4, or stop here?"
-- **Tiers.** Planner, plan reviewer and impact run on the top tier; `flow:slice-runner`, executors and task reviews on the mid tier. A `critical` task's review, the final review and a third fix round go to the top tier. Plans mark which tasks depend on which and which are `critical`; independent tasks run in parallel.
+- **Tiers.** Planner, plan reviewer and impact run on the top tier; `flow:slice-runner`, executors and task reviews on the mid tier; `flow:change-reviewer`, dispatched by `/flow:quick` for the review of a whole branch, takes the top tier. A `critical` task's review, the final review and a third fix round go to the top tier. Plans mark which tasks depend on which and which are `critical`; independent tasks run in parallel.
 - **The ledger.** During execution `docs/work/<dir>/V<n>-ledger.md` is written by `flow:slice-runner`, two writes per task (when the executor first returns commits, when the task passes), and records every dispatch (task, agent, model, outcome, commits) and which tasks are complete. A resumed work doesn't dispatch a complete task again. A phase or a slice closes with `STATUS.md`, its documents and the commit in one call.
 - **Resume.** It reloads the standing documents (`STATUS.md`, the frame's criterion, `docs/development-guidelines.md` and the `applies: always` files of `docs/guidelines/`, `lessons.md`, the matching decisions), then what each phase and step needs: the plan's header at review, the ledger at execute or close, `shaping.md` and `docs/design/README.md` at the design phase. It says what it reloaded, and continues.
 - **Close and merge.** After the last slice it asks before each step: close the work, the changelog and version (`/flow:changelog`), `/flow:archive`, then the merge. With `merge: local`, the default, it proposes the local merge into the target branch and runs it after your ok; with `merge: pr` it proposes a pull request and merges nothing. Push and tag each wait for their own ok. Code, changelog, version and archived work land together.
@@ -247,7 +250,7 @@ presets: [astro=my-stacks:astro]   # stack=skill or design=skill pairs, replacin
 
 **Environment variables beat both.** `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, with `CLAUDE_CODE_SUBAGENT_MODEL`, forces the model of every subagent ([run every subagent on one model](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model)), and `CLAUDE_CODE_EFFORT_LEVEL` overrides the effort of every agent ([effort level](https://code.claude.com/docs/en/model-config#set-the-effort-level)). The first pair overrides the models of Flow's agents and the options above; `CLAUDE_CODE_EFFORT_LEVEL` overrides their effort. The ledger records the value of the first two.
 
-**Dependencies.** `install.sh` checks the dependencies for the current repo: it reads [`dependencies.md`](dependencies.md), shows the optional rows only for the stacks the checkout has, and installs nothing.
+**Dependencies.** `install.sh` checks the dependencies for the current repo: it reads [`dependencies.md`](dependencies.md), shows the per-stack optional rows only for the stacks the checkout has, the plain optional ones (such as `impeccable`) always, and installs nothing.
 
 ## Upgrading from an older Flow
 
@@ -260,7 +263,7 @@ Older versions were installed as skills named `devflow`, `devflow-docs`, `devflo
 
 Until the upgrade runs, the old configuration file is not read.
 
-**Superpowers may stay installed.** Inside `/flow:dev`, `/flow:project`, `/flow:brainstorm`, `/flow:grill` and `/flow:design`, its process skills don't apply; outside them they behave as before. Personal copies of `shaping`, `breadboarding` or `framing-doc` still count as present, but each shows twice in the listing (`shaping` and `shaping-skills:shaping`); remove a personal copy from `~/.claude/skills/` to drop it.
+**Superpowers may stay installed.** Inside `/flow:dev`, `/flow:quick`, `/flow:project`, `/flow:brainstorm`, `/flow:grill` and `/flow:design`, its process skills don't apply; outside them they behave as before. Personal copies of `shaping`, `breadboarding` or `framing-doc` still count as present, but each shows twice in the listing (`shaping` and `shaping-skills:shaping`); remove a personal copy from `~/.claude/skills/` to drop it.
 
 Existing projects keep their `docs/` as it is.
 
@@ -277,7 +280,7 @@ Read the [Releases](docs/guidelines/releases.md) rules before changing anything.
 
 ## Update
 
-`/flow:dev` and `/flow:project` say in their first message when a newer release is out. Third-party marketplaces don't auto-update by default ([keep plugins updated](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated)). To pick up a release:
+`/flow:dev`, `/flow:quick` and `/flow:project` say in their first message when a newer release is out. Third-party marketplaces don't auto-update by default ([keep plugins updated](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated)). To pick up a release:
 
 ```bash
 claude plugin marketplace update flow
