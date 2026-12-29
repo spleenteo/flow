@@ -1,6 +1,6 @@
 ---
 status: open
-phase: shaping
+phase: impact
 slice: null
 step: null
 work: quick-dev
@@ -19,7 +19,8 @@ description: "A quick path for micro features, without shaping and with fewer te
 
 ## Slices
 
-- [ ] (defined during slicing)
+- [ ] V1 — `/flow:quick`
+- [ ] V2 — `changelog: none`
 
 ## Pending proposals
 
@@ -30,3 +31,4 @@ description: "A quick path for micro features, without shaping and with fewer te
 <!-- date — step — done — remaining — wall-clock — cost -->
 - 2026-12-29 — opening — home created, frame skipped — remaining: shaping
 - 2026-12-29 — shaping — shape B proposed (separate skill), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
+- 2026-12-29 — slicing — shape B confirmed, two slices, fidelity check skipped (no frame) — remaining: impact

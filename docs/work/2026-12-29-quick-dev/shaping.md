@@ -80,4 +80,7 @@ One command per request; `polish` is offered once, at the close.
 
 ## Selected shape
 
-B, proposed. Open for the owner: the review before the merge rather than after it (B4), and when the changelog is proposed (B6).
+B, confirmed by the owner on 2026-12-29, with two choices:
+
+- The review runs **before** the merge, proposed every time and skippable, so the full suite runs on the code that is merged.
+- The changelog is proposed only when something changes for the product's users; otherwise the close says it is skipped and why.
