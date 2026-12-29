@@ -100,6 +100,8 @@ Flow's agents are in `${CLAUDE_PLUGIN_ROOT}/agents/` (dispatched as `flow:<name>
 
 Runs first, on every invocation: before anything else in this skill and before any file is written. The skills this one hands work to are listed in `${CLAUDE_PLUGIN_ROOT}/dependencies.md` (in the repo: [dependencies.md](../../dependencies.md)). Read it and compare it with the skills listed in the session: a dependency is present when a listed skill has its name, or its segment after `:` equals it. Rows whose Need is `optional (<stack>)` are checked only when `<stack>` is one of the project's stacks, from the `stacks:` line only (`rg -n '^stacks:' .flow.yml`), else detection, so they show up only in a project of that stack. **Until § Territories resolves, no `docs/` file is read (no `find` or `ls` of `docs/`, no `STATUS.md`, no guidelines, no changelog); the `stacks:` line, stack detection's files (§ Conventions, no configuration), the upgrade check's git commands and `.flow.yml` read alone are allowed, and, when the check printed the configuration line § Upgrade › Asking starts from, the reads of the work reference, § Upgrade › Asking and Writing (lines, `.flow.yml` and frontmatter blocks, never a file's body, before the ok; the moved files themselves on the upgrade branch, after it).**
 
+Plain `optional` rows are checked in every repo and reported last. `impeccable` (`impeccable:impeccable`) is one of them: `/flow:quick` uses it for frontend requests, and no phase here needs it.
+
 If any are missing, report them in one message, required first, then optional. For each: the install commands from `dependencies.md` at user and project scope and the phase that needs it (from this skill's tables). Never install anything, and don't block the start: the check at each phase stops it if needed.
 
 At a phase or step that invokes a dependency, check again: if a required one isn't listed, stop that phase and give its commands from `dependencies.md`; don't do its job without it.
@@ -174,6 +176,8 @@ Whether or not `docs/` exists, the message also holds, for each of `guidelines` 
 
 Order: `## Profile`; on a resume, § Upgrade, Resume on an old file, runs before any write. Find the open works as the work reference, § Finding open works, says: the current checkout and every `work/*` branch.
 
+First, check for an adopted branch as the work reference, § Creating the home › A branch adopted from /flow:quick, says: the current branch is `work/<slug>` and `git config branch.work/<slug>.flow-base` prints a mother. It is a new work (Step 1): a `work/*` mother whose `STATUS.md` is in the checkout is not offered as a resume, and a `work/menu` whose only neighbour is `2026-09-02-mobile-menu/` is adopted, not taken for opened. A branch without `flow-base` follows the cases below.
+
 - No work other than `done`, and no pending-archive match → new work (Step 1, in the same message as the profile's questions).
 - One or more works with `phase:` other than `done` → say so and ask, in the same message:
 
@@ -206,19 +210,23 @@ Open with what you reloaded, in five lines — work, phase and slice, cost so fa
 
 One message, five questions, each with the answer this skill proposes from what it already knows. The user corrects what's wrong and answers what's missing. If the request touches a sensitive area of the profile, the message also carries the raise (`## Profile`).
 
-1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter.
-2. **Code name?** Propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
+1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch, propose the requests of `git config branch.work/<slug>.description`.
+2. **Code name?** On an adopted branch it is settled: the branch's slug. Otherwise propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
 3. **Source material?** Call transcripts, threads, notes. If yes, the frame starts from them with `framing-doc`.
 4. **The visible-outcome test.** *Can you already say in one sentence what changes for the product's users, without answering "it depends"?* **Yes** → technical work: skip to slicing. **No** → product work: start from the frame. State your reading: *"I read this as product work: describing the outcome I'd say 'it depends on which pages change'. If it's already defined for you, I'll skip to slicing."*
 5. **If product work: is the problem already clear?** Yes → skip the frame, start from shaping. No → the definition path: `flow:brainstorm` (path `<work dir>/brainstorm.md`), then `flow:grill` (target `brainstorm.md`; `layout: repo`, `dir`, `work` and `area` (from `areas:` in the configuration file, else a free kebab-case word per the work reference § Decisions; no slice yet) for decision candidates), then the frame. After the grill returns, add a pending line for each `proposed <link> (decisions:<name>)` it hands back (the work reference, § Decisions › On a territory).
 
 Before sending the message, check the project memory with the key words of the request (`flow:docs`, `op: search`, `layout: repo`, `dir`). When a `decisions`, `changelog` or `archive` territory is declared, this call is not optional. First make the adapter invocation with the Step 1 rows of the contract's § Reads (for `archive`, its `search` and its `list`). Then always send `flow:docs` `op: search` with `excerpts:` (plus `repo-changelog: skip` with a `changelog` territory), even when the repo has no `decisions-log/`. Never read the territory's files directly instead. If a changelog entry, a decision or an archived work touches the same area, say so in the same message: *"v1.9 moved the list filters into `FilterBar`; the decision of 2026-06-12 rules out server-side filtering. I'll take both into account."*
 
+On an adopted branch the message also lists `git log --oneline <mother>..HEAD`, the commits already there.
+
 If the doubt is about the domain (what the code does today, which rule applies), the answer is in the repo: read it before asking.
 
 ## Step 2 — Create the home
 
 The work opens on branch `work/<slug>` in the current checkout, with its dated folder under `docs/work/`. No worktree unless the user asks. Commands: the work reference, § Creating the home.
+
+An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how).
 
 Then write the profile's answers (`## Profile`, § Writing) and commit them there. Write `STATUS.md` in it as § `STATUS.md` (repo) says: `description` is the answer to question 1, **Entry** is the visible-outcome test answer, and `base:` records the branch the work was cut from, `stacks:` the confirmed stacks, `tests:` only when the user accepted a raise. `phase:`, `slice:` and `step:` are kept current as that section says: without them an interrupted work shows up the next morning as finished, or as never started.
 
@@ -391,6 +399,8 @@ Code, changelog and version land on the target in one changeset, and the archive
 
 ## The short path
 
+For a change whose outcome is already clear and that needs no migration, new dependency or sensitive area, use `/flow:quick`: it opens no work.
+
 **A bugfix is a one-slice work.** Same skill: the visible-outcome test sends it straight to slicing (`slices.md` with V1 and its Done), impact if it touches more than one file, then the loop once. No frame, shaping, breadboard or design.
 
 **A small project doesn't need every phase.** State the path in the opening message: *"I read this as technical work in three slices: skipping frame, shaping, breadboard and design (`/flow:design`), doing slicing and impact, then the loop."*
@@ -399,6 +409,7 @@ Code, changelog and version land on the target in one changeset, and the archive
 
 | Moment | Skill | Owner |
 |---|---|---|
+| A small change, no work opened | `/flow:quick` | the `flow` plugin |
 | Opening, definition, slice loop | `/flow:dev` | the `flow` plugin |
 | A slice's plan, review and impact | Flow's agents (`flow:planner`, `flow:plan-reviewer`, `flow:impact`) | the `flow` plugin |
 | A plan's execution | Flow's agent `flow:slice-runner`, dispatching `flow:executor` and `flow:task-reviewer` | the `flow` plugin |
