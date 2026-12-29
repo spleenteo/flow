@@ -74,9 +74,6 @@ What the conductor fetches through an adapter for a declared kind, and how it ha
 | Opening or resume, before the profile | `guidelines` | `op: read` with no `name` (the guidelines file) and `op: list`; then `op: read` with `name` for each `applies: always` document |
 | Opening, Step 1's memory search | `decisions`, `changelog`, `archive` | `op: search`, with the request's keywords |
 | Opening, Step 1's slug check | `archive` | `op: list`, matched on `work` anchored (§ Operations) |
-| `/flow:quick` opening or resume | `guidelines` | `op: read` with no `name` and `op: list`; then `op: read` with `name` for the `always` documents and those matching the likely paths |
-| `/flow:quick` slug check | `archive` | `op: list`, matched on `work` anchored (§ Operations) |
-| `/flow:quick` before a commit or the review | `guidelines` | `op: read` with `name` for the documents the touched files now match |
 | `/flow:archive` step 2 | `changelog`, `decisions` | `changelog`: `op: read`; `decisions`: `op: list` |
 | Resume (standing documents) | `decisions` | descriptions, keywords from `STATUS.md`'s `description:` |
 | Impact; slice packet; resume at `step: plan` | `decisions` | descriptions with the slice's files |
@@ -87,6 +84,9 @@ What the conductor fetches through an adapter for a declared kind, and how it ha
 | Opening of `framing-doc` and `shaping`; the conductor writing `frame.md` itself | `product` | `op: read` |
 | Close, changelog step | `changelog` | `op: read` |
 | Close, changelog step | `decisions` | `op: list`, for the ids (§ Writes › Changelog) |
+| `/flow:quick` opening or resume | `guidelines` | `op: read` with no `name` and `op: list`; then `op: read` with `name` for the `always` documents and those matching the likely paths |
+| `/flow:quick` slug check | `archive` | `op: list`, matched on `work` anchored (§ Operations) |
+| `/flow:quick` before a commit or the review | `guidelines` | `op: read` with `name` for the documents the touched files now match |
 
 The `/flow:quick` rows follow the same rule: the other declared kinds get `op: none` in the invocation.
 
