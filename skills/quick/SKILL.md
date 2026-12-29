@@ -32,20 +32,20 @@ In this order:
 
 1. The old configuration file, named by the row above. Present, even beside `.flow.yml`: stop and point to `/flow:dev`, which upgrades it.
 2. The release check (§ Release check), once. It never blocks.
-3. `.flow.yml` alone: `root` (default `docs/work`), `stacks`, `merge`, `territories`. Resolve the territories (§ Resolution) before any file under `docs/` is read.
+3. `.flow.yml` alone: `root` (default `docs`), `stacks`, `merge`, `territories`. Resolve the territories (§ Resolution) before any file under `docs/` is read.
 4. The guidelines file, the `applies: always` files and those whose globs match the request's likely paths (§ Guidelines folder; on a territory the contract's Reads rows for `/flow:quick`). Matched again on the files touched.
 5. Test level, sensitive areas and Gate: from the guidelines file, else the presets merged (§ Presets), else asked and held for this session only. Nothing is written; `/flow:dev` records them. The presets' `## Rules` apply to every edit.
 6. Git state, then the branch.
 
 ## Branch
 
-On `quick/*`: not merged, resume. Show the mother, the requests, `git log --oneline <mother>..HEAD` and `git status --short`. A new request there: ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so and start from its mother. Merged means its tip is the second parent of a merge on the mother; with `merge: pr`, the pull request's state decides, else ask.
+On `quick/*`: not merged, resume. Show the mother, the requests (`git config --get-all branch.quick/<slug>.description`), `git log --oneline <mother>..HEAD` and `git status --short`. A new request there: ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so and start from its mother. Merged means its tip is the second parent of a merge on the mother; with `merge: pr`, the pull request's state decides, else ask.
 
 Elsewhere, the current branch is the mother. Ask, never guess, on a detached HEAD, a missing `flow-base` or a mother that no longer exists (another clone, a renamed or deleted branch). Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge: the runner owns the checkout. Uncommitted changes: ask before cutting.
 
 Remote side of the mother: `git rev-parse --abbrev-ref '<mother>@{upstream}'`, else `origin/<mother>`, else none, and say there is no origin check. Fetch its remote; a failed fetch asks, it never passes for "nothing new". `git rev-list --left-right --count <mother>...<remote side>`: behind only, propose the fast-forward; ahead and behind, say it diverged at once, with the next move.
 
-With a clean tree, a known mother that is up to date and no gap in level or Gate, cut at once and say so in one line. The slug is checked against `git for-each-ref refs/heads/quick refs/heads/work`, `git ls-remote --heads <remote> 'quick/*' 'work/*'`, `<root>/work/` and `archived.md` (the `archive` territory's `op: list`, when declared). Then:
+With a clean tree, a known mother that is up to date and no gap in level or Gate, cut at once and say so in one line. The slug is checked against `git for-each-ref refs/heads/quick refs/heads/work`, `git ls-remote --heads <remote> 'quick/*' 'work/*'`, `<root>/work/` and `<root>/work/archived.md` (the `archive` territory's `op: list`, when declared); `git ls-remote` is skipped when no remote side was found above. Then:
 
 ```bash
 git switch --no-track -c quick/<slug>
@@ -87,7 +87,7 @@ A migration, a new dependency, a sensitive area, or an outcome that "depends": s
 
 1. Clean tree.
 2. Mother check: fetch; fast-forward a mother behind with `git fetch . <remote ref>:refs/heads/<mother>` (`git merge --ff-only <remote ref>` when checked out); exit 1, diverged: stop and name the next move. Then `git merge-base --is-ancestor <mother> HEAD`; if not, `git rebase <mother>`, the **local** mother, so a mother that moved only locally counts. Conflicts are resolved with the user. A branch already pushed: ask first, saying the push will then need `--force-with-lease`; refused, `git merge <mother>` into it.
-3. For frontend work, offer `polish`. Then propose the review. On a yes, dispatch `flow:change-reviewer` (the model by § Models) with the packet its definition lists: absolute repo root, the mother's and the head's shas, the requests word for word, the guidelines file whole and the files matched on the changed paths (§ Guidelines folder, again), the presets' `## Rules`, level and areas, the absolute path of `executor.md`. Edit nothing until it returns. One ranked message; the user picks; each fix is its own commit, `Fix review findings: <what>`. Changes made resolving rebase conflicts after the review are shown again.
+3. For frontend work, offer `polish`. Then propose the review. On a yes, dispatch `flow:change-reviewer` (the model by § Models) with the packet its definition lists: absolute repo root, the mother's and the head's shas, the requests word for word (from `git config --get-all`), the guidelines file whole and the files matched on the changed paths (§ Guidelines folder, again), the presets' `## Rules`, level and areas, the absolute path of `executor.md`. Edit nothing until it returns. One ranked message; the user picks; each fix is its own commit, `Fix review findings: <what>`. Changes made resolving rebase conflicts after the review are shown again.
 4. The whole Gate, once. Red: fix, commit, run it again.
 5. The mother check again. Moved: rebase, show what conflict resolution changed, run the Gate, and repeat.
 6. On an ok: `git switch <mother>`, `git merge --no-ff quick/<slug>`.
