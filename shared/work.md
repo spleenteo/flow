@@ -27,6 +27,8 @@ Record `$base` as `base:` in `STATUS.md`: the close needs it to find the merge t
 
 When the current branch is `work/<slug>`, `git config branch.work/<slug>.flow-base` prints a mother, and `<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/` doesn't exist, the branch was renamed from `quick/<slug>` by `/flow:quick`'s way out. Cut nothing: `base:` is that mother (ask when that branch no longer exists). Create the dated folder; `STATUS.md` gets `adopted: quick/<slug>` in its frontmatter. After the commit holding `STATUS.md`, run `git config --unset branch.work/<slug>.flow-base`.
 
+A handed-over branch is found on every branch, not only the checked-out one: `git config --get-regexp '^branch\.work/.*\.flow-base$'`, keeping those whose branch still exists (`git rev-parse --verify --quiet refs/heads/<name>`) and has no home. Offer `git switch` to it, asking first when there are uncommitted changes. Its opening lists the stashes whose message names `quick/<slug>` (`git stash list`).
+
 ### Finding open works
 
 **repo.** A work's `STATUS.md` lives on its branch, so the checkout alone doesn't show works opened elsewhere. Look in both places:

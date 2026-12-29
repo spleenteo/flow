@@ -41,7 +41,7 @@ In this order:
 
 On `quick/*`: not merged, resume. Show the mother, the requests (`git config --get-all branch.quick/<slug>.flow-request`), `git log --oneline <mother>..HEAD` and `git status --short`. A new request there: ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so and start from its mother. Merged means its tip is the second parent of a merge on the mother; with `merge: pr`, the pull request's state decides, else ask.
 
-Elsewhere, the current branch is the mother. Ask, never guess, on a detached HEAD, a missing `flow-base` or a mother that no longer exists (another clone, a renamed or deleted branch). Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge: the runner owns the checkout. Uncommitted changes: ask before cutting.
+On a `work/*` branch with `flow-base` set and no home (§ A branch adopted from /flow:quick, in `shared/work.md`): it was handed over; stop and give the line `/flow:dev`, it is not a mother. Elsewhere, the current branch is the mother. Ask, never guess, on a detached HEAD, a missing `flow-base` or a mother that no longer exists (another clone, a renamed or deleted branch). Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge: the runner owns the checkout. Uncommitted changes: ask before cutting.
 
 Remote side of the mother: `git rev-parse --abbrev-ref '<mother>@{upstream}'`, else `origin/<mother>`, else none, and say there is no origin check. Fetch its remote; a failed fetch asks, it never passes for "nothing new". `git rev-list --left-right --count <mother>...<remote side>`: behind only, propose the fast-forward; ahead and behind, say it diverged at once, with the next move.
 
@@ -81,7 +81,7 @@ For frontend work, one line proposes one command and its reason, from this table
 
 ## Way out
 
-A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes: uncommitted edits are committed or stashed as the user says; `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
+A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes: uncommitted edits are committed or stashed as the user says (`git stash push -m "quick/<slug>: <what>"`, named in the last message); `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
 
 ## Close
 
