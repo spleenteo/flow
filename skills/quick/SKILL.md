@@ -7,7 +7,7 @@ description: "Use for a small change whose outcome is clear: a small feature, a 
 
 Running `/flow:quick` is the user's explicit choice of process: inside it no other process skill applies (brainstorming, grilling, planning, plan execution, test-driven development or worktree skills, from any plugin or personal). `impeccable` (`impeccable:impeccable`) is the exception; bare from here on.
 
-For a small change with a clear outcome: no shaping, no plan, no `STATUS.md`. One branch, `quick/<slug>`, cut from the current one; atomic commits; a merge back. No worktree. No subagent except `flow:change-reviewer`. Work happens in this session.
+No shaping, no plan, no `STATUS.md`. One branch, `quick/<slug>`, cut from the current one; atomic commits; a merge back. No worktree. No subagent except `flow:change-reviewer`. Work happens in this session.
 
 ## What to read, and how much
 
@@ -24,7 +24,7 @@ Run from the repo root; never print a whole file.
 | Old configuration file | `shared/work.md` | `awk '/^## Upgrade$/{p=1} p&&/^\| `\./{print;exit}' <file>` |
 | Commit rules, Test policy, Server rule | `agents/executor.md` | whole |
 
-In the printed **Presets.** paragraph, `${user_config.stack_presets}` is unexpanded: Claude Code substitutes variables in a loaded skill, not in what `awk` prints. Its value here is `${user_config.stack_presets}`; empty, or still beginning with `${`, means unset.
+`awk` prints the **Presets.** paragraph with its variable unexpanded. The value of `stack_presets` is `${user_config.stack_presets}`; empty, or beginning with `${`, means unset.
 
 ## Opening
 
@@ -77,11 +77,11 @@ For frontend work, one line proposes one command and its reason, from this table
 | "It doesn't work, I don't know why" | `critique`, which then points to one of the above |
 | Before the close | `polish` |
 
-`polish` is offered once, at the close. On a yes, invoke `impeccable` with the Skill tool by its qualified name. Not in the session's skill list: print the commands of `${CLAUDE_PLUGIN_ROOT}/dependencies.md` § impeccable and go on without it. After `live`: stop its helper server and check `git status --short` before committing, since it leaves files behind.
+Look for `impeccable` in the session's skill list before proposing. Missing: the line says so, with the commands of `${CLAUDE_PLUGIN_ROOT}/dependencies.md` § impeccable, once; go on without it. On a yes, invoke it with the Skill tool by its qualified name. `polish` is offered once, at the close. After `live`: stop its helper server and check `git status --short` before committing: it leaves files behind.
 
 ## Way out
 
-A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes, with no branch cut yet: end with `/flow:dev <request>`. Else: uncommitted edits are committed or stashed as the user says (`git stash push -u -m "quick/<slug>: <what>"`, named in the last message); `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
+A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes, with no branch cut yet: end with `/flow:dev <request>`. A request separate from what the branch holds: recommend closing the branch first, then typing that line from the mother. Else hand the branch over: uncommitted edits are committed or stashed as the user says (`git stash push -u -m "quick/<slug>: <what>"`, named in the last message); `git branch -m quick/<slug> work/<slug>` (both config keys follow); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
 
 ## Close
 
@@ -92,7 +92,7 @@ A migration, a new dependency, a sensitive area, or an outcome that "depends": s
 3. Before the Gate, stop and ask, every time: for frontend work `polish`, then the review. Recommend skipping when the change is tiny, but never skip in silence; only the user's own word ("close without review") settles it beforehand. On a yes to the review, dispatch `flow:change-reviewer` (the model by § Models) with the packet its definition lists: absolute repo root, the mother's and the head's shas, the requests word for word (from `git config --get-all branch.quick/<slug>.flow-request`), the guidelines file whole and the files matched on the changed paths (§ Guidelines folder, again), the presets' `## Rules`, level and areas, the absolute path of `executor.md`. Edit nothing until it returns. One ranked message; the user picks; each fix is its own commit, `Fix review findings: <what>`. Changes made resolving rebase conflicts after the review are shown again.
 4. The whole Gate, once, noting the sha when it starts: `git rev-parse quick/<slug>`. Red: fix, commit, run it again.
 5. The mother check again. Moved: rebase, show what conflict resolution changed, run the Gate, and repeat.
-6. On an ok, one call, whatever was checked before: `test "$(git rev-parse quick/<slug>)" = <sha> && git fetch <remote> && git merge-base --is-ancestor <remote side> <mother> && git merge-base --is-ancestor <mother> quick/<slug> && git switch <mother> && git merge --no-ff quick/<slug>`. With no remote side, or a failed fetch the user chose to go on from, drop the fetch and the first ancestor test. A test failing means nothing was switched: a sha mismatch goes back to step 4, the others to step 5; never merge by another command. If the switch or the merge itself fails, show the error and ask. A conflict can't come after this guard; if one does, `git merge --abort`, `git switch quick/<slug>`, back to step 5.
+6. On an ok, one call, whatever was checked before: `test "$(git rev-parse quick/<slug>)" = <sha> && git fetch <remote> && git merge-base --is-ancestor <remote side> <mother> && git merge-base --is-ancestor <mother> quick/<slug> && git switch <mother> && git merge --no-ff quick/<slug>`. With no remote side, or a failed fetch the user chose to go on from, drop the fetch and the first ancestor test. A test failing means nothing was switched: a sha mismatch goes back to step 4, the others to step 5; never merge by another command. If the switch or the merge itself fails, show the error and ask. On a conflict, `git merge --abort`, `git switch quick/<slug>`, back to step 5.
 7. Three separate asks. Push the mother, listing the earlier unpushed commits it also publishes. Delete the branch, once the merge into the mother is confirmed: `git branch --unset-upstream` first when it has one, then `git branch -d`, never `-D` on its own; not offered while a pull request is open. Delete its remote copy, if any. Nothing is pushed unasked.
 
 With `merge: pr`, step 6 becomes: the sha test first, a mismatch goes back to step 4; the mother must be on origin (`git ls-remote --exit-code --heads`), unpushed mother commits are named, the quick branch is pushed on an ok, then `gh pr create --base <mother> --head quick/<slug>`; nothing is merged. The user's word overrides either style. The changelog and the version are not handled here.
