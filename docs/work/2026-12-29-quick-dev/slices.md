@@ -52,6 +52,7 @@ From [shaping.md](shaping.md), shape B. Corrected after impact on 2026-12-29: th
 ### Deviations found while planning V1
 
 - A work adopted from a quick branch merges back into its mother: `shared/work.md` § Closing a work, step 4 prefers the default branch over `base:`, so it gains one item for works with `adopted:` in `STATUS.md`. Decided by the owner on 2026-12-29; every other work keeps today's rule.
+- The requests live in `branch.<name>.flow-request`, not in git's own `description` key: several values there break `git branch --edit-description`.
 - `shared/work.md` § Upgrade and the older-file sentence of `docs/architecture.md` also gain `/flow:quick`: they list the skills that stop on an old configuration file.
 
 ## V2 — The changelog: from a quick branch, and `changelog: none`
