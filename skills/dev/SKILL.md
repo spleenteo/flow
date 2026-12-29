@@ -176,7 +176,7 @@ Whether or not `docs/` exists, the message also holds, for each of `guidelines` 
 
 Order: `## Profile`; on a resume, § Upgrade, Resume on an old file, runs before any write. Find the open works as the work reference, § Finding open works, says: the current checkout and every `work/*` branch.
 
-First, check for an adopted branch as the work reference, § Creating the home › A branch adopted from /flow:quick, says: the current branch is `work/<slug>` and `git config branch.work/<slug>.flow-base` prints a mother. It is a new work (Step 1): a `work/*` mother whose `STATUS.md` is in the checkout is not offered as a resume, and a `work/menu` whose only neighbour is `2026-09-02-mobile-menu/` is adopted, not taken for opened. A branch without `flow-base` follows the cases below.
+First, check for an adopted branch as the work reference, § Creating the home › A branch adopted from /flow:quick, says: the current branch is `work/<slug>` and `git config branch.work/<slug>.flow-base` prints a mother, and no `docs/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/` folder exists (the date anchored). It is a new work (Step 1): a `work/*` mother whose `STATUS.md` is in the checkout is not offered as a resume, and a `work/menu` whose only neighbour is `2026-09-02-mobile-menu/` is adopted, not taken for opened. A branch without `flow-base` follows the cases below.
 
 - No work other than `done`, and no pending-archive match → new work (Step 1, in the same message as the profile's questions).
 - One or more works with `phase:` other than `done` → say so and ask, in the same message:
@@ -210,7 +210,7 @@ Open with what you reloaded, in five lines — work, phase and slice, cost so fa
 
 One message, five questions, each with the answer this skill proposes from what it already knows. The user corrects what's wrong and answers what's missing. If the request touches a sensitive area of the profile, the message also carries the raise (`## Profile`).
 
-1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (`flow-base` set, from `/flow:quick`), propose the requests of `git config branch.work/<slug>.description`.
+1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (`flow-base` set, from `/flow:quick`), propose the requests of `git config --get-all branch.work/<slug>.description`.
 2. **Code name?** On an adopted branch it is settled: the branch's slug. Otherwise propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
 3. **Source material?** Call transcripts, threads, notes. If yes, the frame starts from them with `framing-doc`.
 4. **The visible-outcome test.** *Can you already say in one sentence what changes for the product's users, without answering "it depends"?* **Yes** → technical work: skip to slicing. **No** → product work: start from the frame. State your reading: *"I read this as product work: describing the outcome I'd say 'it depends on which pages change'. If it's already defined for you, I'll skip to slicing."*
