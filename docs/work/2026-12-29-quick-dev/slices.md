@@ -62,7 +62,7 @@ V1 added /flow:quick (100-line skill, state only in the branch's git config), th
 ## V2 — The changelog: from a quick branch, and `changelog: none`
 
 **In**
-- **Quick branch.** In `/flow:quick`'s close, after the last check of the mother and the Gate, before the merge: the entry is proposed only when the mother is the default branch and something changes for the product's users; otherwise one line says it is skipped and why. A project rule that asks for a version at every merge wins over the skip. If the mother moves after the entry, Flow's own unpushed changelog commit is dropped, then rebase, Gate, and the step again from the proposal; on a territory the entry is replaced, never added twice.
+- **Quick branch.** In `/flow:quick`'s close, after the review, its fixes and the first check of the mother, before the one Gate (owner's decision of 2026-12-29: the suite runs once, on the code merged): the user is asked, every time, whether to write the entry, only when the mother is the default branch and something changes for the product's users; otherwise one line says it is skipped and why. A project rule that asks for a version at every merge wins over the skip. If the mother moves after the entry, Flow's own unpushed changelog commit is dropped, then rebase, the step again from the question, and the Gate; on a territory the entry is replaced, never added twice.
 - `shared/work.md` § Closing a work, step 2: an "outside a work" variant: slug and base from the branch, `release: one`, a proposed link only reported, no archive line. Decisions are recorded with the quick slug, so the entry finds them.
 - `/flow:changelog` by hand: on a `quick/*` branch, slug and base from the branch and its config; on a mother branch that gathered quick branches, one entry for `<default>..HEAD`.
 - `skills/docs/SKILL.md`: a missing `<root>/work/` counts as no match.
@@ -81,3 +81,13 @@ V1 added /flow:quick (100-line skill, state only in the branch's git config), th
 **Gotchas**
 - A string value is a path today: without a test first, Flow creates a file called `none`. Only the bare string turns it off; `{path: none}` is still a path.
 - Two branches with the same bump merge `.version` cleanly: the number must be recomputed, not trusted.
+- The merge guard of V1 accepts only the sha the Gate passed on, so the entry is committed before the Gate and the guard stays as it is. A red Gate: the entry is taken out, the fix committed, the entry written again, the Gate run again.
+- `skills/quick/SKILL.md` is at 11,998 bytes and is loaded for every small request: the changelog's how goes in `shared/work.md` or `skills/docs/`, the skill only says when and points there. It stays within 12,500 bytes.
+
+### Deviations found while planning V2
+
+- The entry is dropped only while it is the unpushed tip of the quick branch; pushed or under other commits, it is reverted and the mother is merged in, so shared history is never rewritten.
+- The entry is written before the Gate, not after it: one Gate covers the code and the entry, and the guard's text stays as V1 wrote it.
+- `flow:docs` also accepts several slugs in `work` and a commit as `base`, for one entry on a branch that gathered quick branches.
+- `skills/docs/decisions.md` joins the files: its `work` row must allow a quick slug.
+- On a quick branch with `changelog: none`, the manual steps and the unrecorded decisions come from the session: there is no plan or `STATUS.md` to read.
