@@ -41,11 +41,11 @@ Without `territories:`, nothing is read, resolved or shown, and every kind stays
 
 ## Resolution
 
-The conductor resolves territories once, when it opens or resumes a work: after the upgrade check, before it reads the profile (the profile may read a `guidelines` territory).
+The conductor resolves territories once, when it opens or resumes a work (`/flow:quick` too, after its old configuration check): after the upgrade check, before it reads the profile (the profile may read a `guidelines` territory).
 
 - It reads `.flow.yml` and takes the adapter name of each entry, then invokes the adapter with the Skill tool, by that name, never by path.
 - **One invocation per adapter per step.** The args hold the step's request lines for every territory that adapter serves: one request per line, separated by newlines, and the adapter answers in the same order. Territories served by different adapters get one invocation each. Its exceptions are listed in § Reads › One invocation per adapter per step.
-- **Stops.** The run stops with one message that names the territory, and no work is opened or resumed, on: a malformed entry (unknown kind, or no `adapter` or `where`); an adapter the session doesn't list (exact name); an unmet `Requires`; an `op: list` on `guidelines` answered `unmet: op list on guidelines`, at resolution or at any later step, whose message names the adapter and says the contract now asks it for `op: list` and `op: read` with `name` on `guidelines` ([decision](../docs/decisions-log/2026-11-03-guidelines-territory-stops-on-an-old-adapter.md)); any operation that returns `unreachable`. It never falls back to the repo. The exception is an `op: write` inside a step, which follows § Writes › Returns.
+- **Stops.** The run stops with one message that names the territory, and no work is opened or resumed (nor, for `/flow:quick`, a branch cut), on: a malformed entry (unknown kind, or no `adapter` or `where`); an adapter the session doesn't list (exact name); an unmet `Requires`; an `op: list` on `guidelines` answered `unmet: op list on guidelines`, at resolution or at any later step, whose message names the adapter and says the contract now asks it for `op: list` and `op: read` with `name` on `guidelines` ([decision](../docs/decisions-log/2026-11-03-guidelines-territory-stops-on-an-old-adapter.md)); any operation that returns `unreachable`. It never falls back to the repo. The exception is an `op: write` inside a step, which follows § Writes › Returns.
 
 **Request line.** Several per territory are allowed, one per line of the args. Fields are separated by `; `, list values by `, ` (not by bare commas, since keywords may hold commas):
 
@@ -74,6 +74,9 @@ What the conductor fetches through an adapter for a declared kind, and how it ha
 | Opening or resume, before the profile | `guidelines` | `op: read` with no `name` (the guidelines file) and `op: list`; then `op: read` with `name` for each `applies: always` document |
 | Opening, Step 1's memory search | `decisions`, `changelog`, `archive` | `op: search`, with the request's keywords |
 | Opening, Step 1's slug check | `archive` | `op: list`, matched on `work` anchored (§ Operations) |
+| `/flow:quick` opening or resume | `guidelines` | `op: read` with no `name` and `op: list`; then `op: read` with `name` for the `always` documents and those matching the likely paths |
+| `/flow:quick` slug check | `archive` | `op: list`, matched on `work` anchored (§ Operations) |
+| `/flow:quick` before a commit or the review | `guidelines` | `op: read` with `name` for the documents the touched files now match |
 | `/flow:archive` step 2 | `changelog`, `decisions` | `changelog`: `op: read`; `decisions`: `op: list` |
 | Resume (standing documents) | `decisions` | descriptions, keywords from `STATUS.md`'s `description:` |
 | Impact; slice packet; resume at `step: plan` | `decisions` | descriptions with the slice's files |
@@ -84,6 +87,8 @@ What the conductor fetches through an adapter for a declared kind, and how it ha
 | Opening of `framing-doc` and `shaping`; the conductor writing `frame.md` itself | `product` | `op: read` |
 | Close, changelog step | `changelog` | `op: read` |
 | Close, changelog step | `decisions` | `op: list`, for the ids (§ Writes › Changelog) |
+
+The `/flow:quick` rows follow the same rule: the other declared kinds get `op: none` in the invocation.
 
 **One invocation per adapter per step.** Every declared kind the adapter serves gets a line in the same invocation: its read or, when the step has no read for that kind, `op: none`. The exception is a `guidelines` `list`: the `read`s with `name` it decides go in one more invocation of that adapter, right after, with `op: none` for its other declared kinds, and none is made when it decides no read. The other exception is § Writes › Status change (`read`, then `write`). The conductor copies each `read` and `results:` file it keeps into the scratch folder (each `read` as `<kind>/<name>.md`, a `/` in the name kept as folders, `<kind>/document.md` for a read with no `name`); reuse and `excerpts:` point only there. A result already in the scratch folder this session is reused (the `list` result within a slice; the `product` copy for every block of the session; a resume in a fresh session has none, so it reads the guidelines again).
 

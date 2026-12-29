@@ -5,7 +5,7 @@ The shared definition of a work's home, state, close and archive, read by `/flow
 - **repo**: a code repository; works live in `<root>/work/`, where `<root>` is `docs` unless `.flow.yml` sets `root`. Used by `/flow:dev`.
 - **project**: a folder the user names when opening a project, never a code repo's `docs/`. Used by `/flow:project`.
 
-Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
+Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. `/flow:quick` has no home and no `STATUS.md`: it reads single sections of this file ([Agents](#agents), [Release check](#release-check)). Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
 
 ## Home
 
@@ -20,6 +20,10 @@ mkdir -p <root>/work/$(date +%Y-%m-%d)-<slug>
 ```
 
 Record `$base` as `base:` in `STATUS.md`: the close needs it to find the merge target in a repo without a remote. A git worktree only when the user asks for one (two works in parallel, a busy checkout); never by default. The user's dev server, editor and browser see the work as it is.
+
+#### A branch adopted from /flow:quick
+
+When the current branch is `work/<slug>`, `git config branch.work/<slug>.flow-base` prints a mother, and `<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/` doesn't exist, the branch was renamed from `quick/<slug>` by `/flow:quick`'s way out. Cut nothing: `base:` is that mother (ask when that branch no longer exists). Create the dated folder; `STATUS.md` gets `adopted: quick/<slug>` in its frontmatter. After the commit holding `STATUS.md`, run `git config --unset branch.work/<slug>.flow-base`.
 
 **project.** The home is the folder the user named; inside a documents vault, propose `<vault>/<Name>/`. Create it with `mkdir -p "<home>"` and touch nothing outside it. A slice too big for one plan becomes a sub-project: `S<n>-<slug>/` inside the home, with its own `STATUS.md` and `parent:` set.
 
@@ -55,6 +59,7 @@ work: <slug>
 stacks: [<detected>]
 tests: <level, only when raised>
 base: <branch the work was cut from>
+adopted: <quick/slug, only for a branch taken over from /flow:quick>
 updated: YYYY-MM-DD
 tags: [work, <slug>]
 description: "<what the user wants to build, in their words>"
@@ -190,8 +195,9 @@ Flow's own agents live in the plugin's `agents/` folder, one file per role, disp
 | Screen checker | `flow:screen-checker` | mid | A drawn screen's check, from exported images (/flow:design) |
 | Slice runner | `flow:slice-runner` | mid | A slice's execution and the close's drafts (/flow:dev) |
 | Task reviewer | `flow:task-reviewer` | mid | A task's commits; top tier for a `critical` task, the final review and a third fix round |
+| Change reviewer | `flow:change-reviewer` | top | A quick branch's whole change, before its merge (/flow:quick) |
 
-**Tiers.** The conductors speak of the top tier (planner, plan-reviewer, impact, the fidelity check, a `critical` task's review, the final review, a third fix round) and the mid tier (slice runner, executor, other task reviews, the screen checker). Only the agent definitions name model aliases.
+**Tiers.** The conductors speak of the top tier (planner, plan-reviewer, impact, the fidelity check, a `critical` task's review, the final review, a third fix round, the change reviewer) and the mid tier (slice runner, executor, other task reviews, the screen checker). Only the agent definitions name model aliases.
 
 **Nesting.** The slice runner dispatches the executor and the task reviewer, so it relies on nested subagents: they nest three layers by default, and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` turns it off ([nested subagents](https://code.claude.com/docs/en/sub-agents#let-subagents-spawn-their-own-subagents), [env vars](https://code.claude.com/docs/en/env-vars)). With fork mode on, the default, the runner runs in the background and Claude can't wait for it ([foreground or background](https://code.claude.com/docs/en/sub-agents#run-subagents-in-foreground-or-background), [fork mode](https://code.claude.com/docs/en/sub-agents#turn-fork-mode-on-or-off)). The permission prompts of background subagents surface in the main session ([background subagents](https://code.claude.com/docs/en/sub-agents#tools-permissions-and-results-of-background-subagents)). A subagent can resume another with `SendMessage` ([resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)), which, when deferred, it loads through `ToolSearch`, and stop one with `TaskStop` ([tools reference](https://code.claude.com/docs/en/tools-reference)). When the runner can't dispatch, it returns `NO_NESTING` and the conductor runs the loop in session.
 
@@ -238,10 +244,11 @@ Two environment variables beat all of this, and Flow can't see past them: `CLAUD
    8. Report each returned line `Recorded v<version> — <title> — <sha>; changelog: <absolute path>; missing decisions: …; manual after merge: …` (the `changelog:` path only with `scratch`; with `scratch`, the sha is the version commit's): the version recorded, the decisions the work took that no file records, the manual steps for after the merge. Say that `/flow:archive` comes next.
 3. **Archive.** `/flow:archive`, following [Archive, repo](#archive-repo), or [Archive, repo, on a territory](#archive-repo-on-a-territory) when an `archive` territory is declared, committed on the branch. On `proposed`, the close stops before the merge: once the proposal is accepted, the user runs `/flow:archive` again on the work's branch, on its own (its report then offers the merge) or through `/flow:dev`, whose resume finds the closed work by its `— archive:<dir> — ` line (its § On start); on `archived`, the close goes on at step 4.
 4. **Merge.** Find the target:
-   1. `git symbolic-ref refs/remotes/origin/HEAD`, with `refs/remotes/origin/` stripped;
-   2. else the work's `base:`;
-   3. else `init.defaultBranch`, only if `git rev-parse --verify <name>` finds it;
-   4. else ask.
+   1. a work with `adopted:` in `STATUS.md` (read before the archive moves the folder): its `base:`; with `merge: pr`, that is the pull request's base;
+   2. else `git symbolic-ref refs/remotes/origin/HEAD`, with `refs/remotes/origin/` stripped;
+   3. else the work's `base:`;
+   4. else `init.defaultBranch`, only if `git rev-parse --verify <name>` finds it;
+   5. else ask.
 
    With `merge: local` (the default), propose the merge. When `docs/design/` holds files, ask the user to save and close them in the design tool first: a tool holding a file open can write its copy back over the switched branch. Run the merge after an ok:
 
@@ -373,7 +380,7 @@ Report: the work, `archive:<name>`, the number of links rewritten, and the pendi
 
 ## Release check
 
-Tells the user when a newer Flow is out. Runs once per invocation of `/flow:dev` and `/flow:project`, right after the dependency check; it never blocks, asks or installs. The installed version is the plugin's `.version` (the skill gives its path); the latest release is the highest `v*` tag of Flow's public repo:
+Tells the user when a newer Flow is out. Runs once per invocation of `/flow:dev` and `/flow:project`, right after the dependency check, and of `/flow:quick`, right after its old configuration check; it never blocks, asks or installs. The installed version is the plugin's `.version` (the skill gives its path); the latest release is the highest `v*` tag of Flow's public repo:
 
 ```bash
 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 ls-remote --tags --refs https://github.com/spleenteo/flow 'v*' 2>/dev/null |
@@ -384,7 +391,7 @@ When the latest is higher than the installed version, compared number by number,
 
 ## Upgrade
 
-Old traces are what an earlier version of this plugin left behind under other names. The upgrade rewrites the ones Flow owns, and the files `sources:` names, and points at the ones it doesn't. It is a run of its own: when `/flow:dev` or `/flow:project` finds old traces, it says so, offers the upgrade, and nothing else happens in that run (no profile, no first-run questions, no work opened or resumed). The next run starts on the upgraded state. `/flow:changelog`, `/flow:archive` and `flow:docs` never upgrade: facing an older configuration file, they stop and point to `/flow:dev`.
+Old traces are what an earlier version of this plugin left behind under other names. The upgrade rewrites the ones Flow owns, and the files `sources:` names, and points at the ones it doesn't. It is a run of its own: when `/flow:dev` or `/flow:project` finds old traces, it says so, offers the upgrade, and nothing else happens in that run (no profile, no first-run questions, no work opened or resumed). The next run starts on the upgraded state. `/flow:quick`, `/flow:changelog`, `/flow:archive` and `flow:docs` never upgrade: facing an older configuration file, they stop and point to `/flow:dev`.
 
 **repo.** Looked for on the default branch (the target of Closing a work, step 4), not in the checkout, by one `bash` block that prints names or lines only (`<default>` is that branch). `.flow.yml` is listed first so its `root:` wins; the default root is `docs`:
 
