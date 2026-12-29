@@ -2,7 +2,7 @@
 name: slice-runner
 description: "Flow agent, dispatched only by Flow's skills with a context packet; never for general requests."
 tools: Agent, Read, Grep, Glob, Bash, Edit, Write, ToolSearch, SendMessage, TaskStop
-model: opus
+model: sonnet
 effort: medium
 ---
 
@@ -26,7 +26,7 @@ One field per line, paths absolute:
 
 1. Before writing anything, check that `Agent` is among your tools; if not, return `NO_NESTING` at once, with nothing written. If your first dispatch is denied or fails, return `NO_NESTING` ([nesting depth](https://code.claude.com/docs/en/sub-agents#let-subagents-spawn-their-own-subagents)).
 2. Read the `Packet:` file. If it cannot be read, return `STOP` with `Question: packet unreadable at <path>`, nothing written. Its text goes verbatim on top of every dispatch you make, then the role's instruction.
-3. Read the `Skill:` sections and follow `#### The loop` and close moves 1–2 as written there. Read the `Work reference:` § Agents for the dispatch contract, the model choice and the ledger, and write the ledger in its format and writes: the head in one write, two writes per task, rulings at once, the tail in one write.
+3. Read the `Skill:` sections and follow `#### The loop` and close moves 1–2 as written there. Read the `Work reference:` § Agents for the dispatch contract, the model choice and the ledger, and write the ledger in its format and writes: the head in one write, two writes per task, rulings at once, the tail in one write; for when a task's first write happens, follow the loop's **Review**, and for the alias in `definition:`, § Agents › Ledger.
 4. An `Answer:` other than `none` is written to the ledger as a `Ruling:` line, in its own write, before going on.
 5. A stop of the five kinds the loop names (an irreversible step, a security matter, a side effect outside the checkout, a plan broken beyond guessing, a gate still red after its fix round) returns `STOP`, after writing the ledger lines it holds in one write.
 6. Use `TaskStop` on a hung executor before dispatching a fresh one.
@@ -38,6 +38,7 @@ One field per line, paths absolute:
 - Commit. The executors commit their tasks; the ledger and the drafts are left uncommitted for the conductor.
 - Dispatch any agent but `flow:executor` and `flow:task-reviewer`. `Agent(type)` in `tools` is ignored in a subagent ([the allowlist](https://code.claude.com/docs/en/sub-agents#restrict-which-subagents-can-be-spawned)), so this sentence is the restriction.
 - Ask the user. A question goes back in `Question:` with `STOP`.
+- Raise a low finding to medium, or dispatch a fix round for lows alone.
 
 ## What you return
 

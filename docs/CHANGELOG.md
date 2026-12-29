@@ -2,6 +2,19 @@
 
 What shipped, by version, newest first. Each entry names the work it came from; the version lives in `.version`.
 
+## v0.6.1 — 2026-12-28 — Slice runner on the mid tier, low findings only logged
+
+A slice now costs less to run, with the same two stops and the same checks. The slice runner moves to the mid tier, and the rule that low findings are logged and never open a fix round is now binding inside its loop.
+
+- **Runner tier**: the slice runner runs on the mid tier (sonnet, medium effort); planning, the critical-task review and the final review stay on the top tier.
+- **Low findings**: a low finding is written to the ledger and does not start a fix round; a medium finding is now defined in the task reviewer, so the line between the two no longer depends on the model's reading.
+- **Ledger**: a task's first ledger line is written before its review, and a dispatch without an explicit model records the agent's real model alias (`definition: sonnet`), so a stopped session leaves an accurate record.
+- **Docs**: the work reference, the `/flow:dev` skill, the README and the architecture map name the runner's tier.
+- **Work**: `cheaper-runner`
+- **Decision**: [The slice runner runs on the mid tier](decisions-log/2026-11-05-slice-runner-runs-on-the-mid-tier.md)
+
+---
+
 ## v0.6.0 — 2026-11-04 — The guidelines folder
 
 A project's guidelines now live in a folder of small documents instead of one file, and Flow picks the ones that apply to each slice. The old `sources:` key goes away, and the upgrade converts it.
