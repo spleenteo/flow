@@ -2,7 +2,7 @@
 status: open
 phase: slice
 slice: V1
-step: plan
+step: execute
 work: quick-dev
 stacks: [generic]
 base: main
@@ -33,3 +33,4 @@ description: "A quick path for micro features, without shaping and with fewer te
 - 2026-12-29 — shaping — shape B proposed (separate skill), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
 - 2026-12-29 — slicing — shape B confirmed, two slices, fidelity check skipped (no frame) — remaining: impact
 - 2026-12-29 — impact — 4 high and 8 medium problems after merging the two reports, all fixed in the slices; the changelog moved whole into V2 — remaining: V1 plan — agents 3 min
+- 2026-12-29 — V1 plan and review — 9 findings (4 medium, 5 low), all fixed in the plan; adopted works merge back into their mother — remaining: execute V1 — agents 8 min
