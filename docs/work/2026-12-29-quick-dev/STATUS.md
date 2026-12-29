@@ -1,8 +1,8 @@
 ---
 status: open
-phase: impact
-slice: null
-step: null
+phase: slice
+slice: V1
+step: plan
 work: quick-dev
 stacks: [generic]
 base: main
@@ -19,8 +19,8 @@ description: "A quick path for micro features, without shaping and with fewer te
 
 ## Slices
 
-- [ ] V1 — `/flow:quick`
-- [ ] V2 — `changelog: none`
+- [ ] V1 — `/flow:quick`, from the request to the merge
+- [ ] V2 — the changelog: from a quick branch, and `changelog: none`
 
 ## Pending proposals
 
@@ -32,3 +32,4 @@ description: "A quick path for micro features, without shaping and with fewer te
 - 2026-12-29 — opening — home created, frame skipped — remaining: shaping
 - 2026-12-29 — shaping — shape B proposed (separate skill), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
 - 2026-12-29 — slicing — shape B confirmed, two slices, fidelity check skipped (no frame) — remaining: impact
+- 2026-12-29 — impact — 4 high and 8 medium problems after merging the two reports, all fixed in the slices; the changelog moved whole into V2 — remaining: V1 plan — agents 3 min

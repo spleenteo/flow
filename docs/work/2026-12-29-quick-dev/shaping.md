@@ -35,13 +35,13 @@ A one-slice work: definition skipped, but planner, plan review, runner, executor
 
 | Part | Mechanism | Flag |
 |------|-----------|:----:|
-| **B1** | **Opening.** Reads `.flow.yml` and the matching guidelines; fetches origin; cuts `quick/<slug>` from the current branch and records the mother in `git config branch.quick/<slug>.flow-base`. On an existing `quick/*` branch it resumes from the commits. No folder in `docs/work/` | |
-| **B2** | **Loop.** In session, no subagents: edit, targeted check (touched tests; new tests only in sensitive areas; the browser for looks), show, and on the ok split the diff into atomic commits by explicit paths | |
+| **B1** | **Opening.** Reads `.flow.yml` and the matching guidelines; fetches origin; cuts `quick/<slug>` from the current branch and records the mother and the requests in the branch's git config. On an existing `quick/*` branch it resumes from the config and the commits. No folder in `docs/work/` | |
+| **B2** | **Loop.** In session, no subagents: edit, targeted check (touched tests; new tests by the project's level; the browser for looks), show, and one atomic commit at each ok, before the next change | |
 | **B3** | **Design help.** For frontend work, one line proposes an impeccable command from a request-to-command table; missing, it prints the install commands from `dependencies.md` | |
-| **B4** | **Close, before the merge.** Fetch and rebase; propose the review; fix; full Gate; changelog; fetch again (moved: rebase and Gate again); merge `--no-ff` on the ok. Push and branch deletion each ask. With `merge: pr`, a pull request instead | |
+| **B4** | **Close, before the merge.** Fetch, fast-forward the mother, rebase onto it; propose the review; fix; full Gate; check the mother again (moved: rebase and Gate again); changelog; merge `--no-ff` into the recorded mother on the ok. Push and branch deletion each ask. With `merge: pr`, a pull request instead | |
 | **B5** | **Review.** A new read-only agent, `flow:change-reviewer`, top tier (opus, high effort), gets the branch's diff, the requests and the guidelines. Another model on request or through the top-tier preference | |
-| **B6** | **Changelog.** `flow:docs` composes the entry and picks the version; a `changelog` territory's adapter only stores it. New value `changelog: none`: no Flow skill proposes or writes entry or version. Honoured by `flow:docs`, the close, the archive check and `/flow:changelog` | |
-| **B7** | **Way out.** On a migration, a new dependency, a sensitive area, or an outcome that "depends", it stops and proposes `/flow:dev`, with the `quick/<slug>` branch as the new work's base | |
+| **B6** | **Changelog.** `flow:docs` composes the entry and picks the version; a `changelog` territory's adapter only stores it. New value `changelog: none`: no Flow skill proposes or writes entry or version; reports and search stay. Honoured by `flow:docs`, the close, the archive check and `/flow:changelog` | |
+| **B7** | **Way out.** On a migration, a new dependency, a sensitive area, or an outcome that "depends", it proposes `/flow:dev`: the branch is renamed to `work/<slug>` and the work's `base:` is the mother | |
 
 ### B3: request to command
 
@@ -83,4 +83,4 @@ One command per request; `polish` is offered once, at the close.
 B, confirmed by the owner on 2026-12-29, with two choices:
 
 - The review runs **before** the merge, proposed every time and skippable, so the full suite runs on the code that is merged.
-- The changelog is proposed only when something changes for the product's users; otherwise the close says it is skipped and why.
+- The changelog is proposed only when the mother is the default branch and something changes for the product's users; otherwise the close says it is skipped and why.

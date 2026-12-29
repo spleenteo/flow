@@ -4,52 +4,70 @@ shaping: true
 
 # Quick dev — Slices
 
-From [shaping.md](shaping.md), shape B.
+From [shaping.md](shaping.md), shape B. Corrected after impact on 2026-12-29: the changelog moved whole into V2. The two slices ship in one release.
 
-## V1 — `/flow:quick`
-
-**In**
-- `skills/quick/SKILL.md`: opening (B1), loop (B2), design help with the request-to-command table (B3), close (B4), way out to `/flow:dev` (B7). Short: it points to `shared/work.md` for the changelog step and the agent tiers instead of repeating them.
-- `agents/change-reviewer.md` (B5): read-only, top tier, reviews a whole branch against the requests and the guidelines. Ranked findings, no process checks on an executor's report.
-- `dependencies.md`: an impeccable row, optional, used by `/flow:quick` only, with user and project scope commands. `install.sh` still parses the table; `/flow:dev` and `/flow:project` don't report the row.
-- `shared/work.md` § Agents: the new role in the table and in the tiers.
-- `README.md`, `docs/architecture.md`, `CREDITS.md` when something is absorbed: the new skill, when to use it and when to use `/flow:dev`.
-
-**Out**
-- `changelog: none` (V2). The website.
-
-**Done**
-- `claude plugin validate .` passes, and a session loaded with this copy lists `flow:quick` and `flow:change-reviewer`.
-- In a throwaway repo with a bare `origin`, one full run: a request cuts `quick/<slug>` with its mother recorded; two unrelated changes end in two commits; origin moves meanwhile and the close rebases; the review is proposed; the full suite runs after the fixes; the merge lands on the mother branch; nothing is pushed unasked.
-- In the same repo, a request that needs a migration stops and proposes `/flow:dev`.
-- With impeccable absent, a frontend request prints its install commands and goes on without it.
-
-**Gotchas**
-- The mother may be any branch, not `main`, and may have no upstream: then there is no origin check, and the run says so.
-- A mother that has diverged from origin is a stop, never an automatic fix.
-- A `quick/*` branch already pushed is not rebased without asking.
-- With uncommitted changes at the opening, ask before cutting the branch.
-- `quick/*` branches must not show up as open works in `/flow:dev`, which scans `work/*`.
-- A quick branch has no work folder: `flow:docs` goes on from the git facts, and there is nothing to archive.
-- The project's full suite is its Gate; a project with no guidelines file needs a proposal.
-
-## V2 — `changelog: none`
+## V1 — `/flow:quick`, from the request to the merge
 
 **In**
-- `.flow.yml` accepts `changelog: none`: no Flow skill proposes or writes the entry or the version file.
-- `flow:docs`: the value in § Configuration; changelog ops answer that it is off; `search` skips the changelog.
-- `shared/work.md`: the close skips the changelog step and says so; the archive check doesn't flag a missing entry.
-- `/flow:changelog`, `/flow:dev`, `/flow:quick`, `/flow:archive`: honour it with one line, not silently.
-- `shared/territories.md`: `none` together with a `changelog` territory is a contradiction, reported as a stop.
-- `README.md` and `docs/architecture.md`: who composes, who stores, and how to turn it off.
+- `skills/quick/SKILL.md`, short, pointing to the existing sections instead of repeating them:
+  - **Opening.** An old configuration file stops the run and points to `/flow:dev`. Release check. `.flow.yml` alone, then territories resolved, before any `docs/` file. Test level, sensitive areas and Gate from the guidelines, else from the presets, else asked and held for this session only; `/flow:dev` records them. Presets' Rules apply. Then the branch.
+  - **Branch.** `quick/<slug>` cut from the current branch; the mother in `git config branch.quick/<slug>.flow-base`, the requests in `branch.quick/<slug>.description`, appended as they come. The slug is checked against local and remote `quick/*` and `work/*`, `docs/work/` and `archived.md`.
+  - **Guidelines.** `applies: always` plus those matching the request's likely paths; matched again on the files touched.
+  - **Loop.** In session, no subagents. One commit at each ok, before the next change, under `agents/executor.md` § Commit rules (cited, not copied). Tests by level: `none` runs none, `essential` covers the sensitive areas, `full` is test first; only the touched tests run.
+  - **Design help.** The request-to-command table of the shaping doc, one command proposed with its reason; impeccable missing: its install commands, and on without it.
+  - **Way out.** A migration, a new dependency, a sensitive area, or an outcome that "depends": propose `/flow:dev`. If the user stays, tests are required in the sensitive area. On a yes, uncommitted edits are committed or stashed as the user says, and the branch is renamed to `work/<slug>`, keeping its mother.
+  - **Close.** Clean tree; fetch; mother fast-forwarded when behind; rebase onto the **local** mother when it isn't an ancestor; review proposed; fixes; the Gate once; the same check again (moved: rebase and Gate); merge `--no-ff` into the recorded mother on an ok. With `merge: pr`, a pull request whose base is the mother. Push and branch deletion each ask.
+  - A Models paragraph of its own: the top-tier preference is resolved in the skill's text.
+- `agents/change-reviewer.md`: read-only, top tier. Reviews `<mother>..HEAD` against the requests, the guidelines (matched on the changed files) and the presets' Rules. Ranked findings.
+- `skills/dev/SKILL.md`: Step 2 adopts a branch renamed from `quick/*` and records its mother as `base:`; § The short path names `/flow:quick`; the dependency check reports plain `optional` rows.
+- `skills/project/SKILL.md`: its dependency check skips rows it doesn't use.
+- `dependencies.md`: the impeccable row (`impeccable@impeccable`, marketplace `pbakaus/impeccable`), optional, used by `/flow:quick` and `/flow:dev`; `install.sh` shows it as optional and still exits 0 without it.
+- `shared/work.md`: § Agents (role, tiers), § Creating the home (the adopted branch), who reads the file and who runs the release check. `shared/territories.md`: the quick moments.
+- `README.md`, `docs/architecture.md`: the skill, when to use it and when `/flow:dev`, the agent, the tiers, the optional dependency.
 
 **Out**
-- Changing who composes when a territory is declared: Flow composes, the adapter stores.
+- Everything about the changelog and the version (V2). The website. Impeccable inside `/flow:dev`'s phases: there it is only a reported optional dependency.
 
 **Done**
-- In a throwaway repo with `changelog: none`, the close of a quick branch and `/flow:changelog` both say it is off, and neither the changelog nor the version file changes.
-- Without the key, a close still writes both as today.
+- `claude plugin validate .` passes; a session on this copy lists `flow:quick` and `flow:change-reviewer`.
+- In a throwaway repo with a bare `origin`, from a mother that isn't `main`: `quick/<slug>` is cut and its mother and requests recorded; two unrelated changes, both touching one file, end in two commits; origin moves and the close fast-forwards the mother and rebases; the review is proposed; the Gate runs after the fixes; the merge lands on that mother; nothing is pushed unasked.
+- A mother that moved only locally also triggers the rebase; a diverged one stops with the next move named.
+- A new session on the branch resumes with its requests.
+- A request that needs a migration proposes `/flow:dev`; the work it opens has `base:` set to the mother.
+- With impeccable absent (disabled for the throwaway repo), a frontend request prints its install commands and goes on.
 
 **Gotchas**
-- A string value is a path today: `none` must be tested before the path rule, or Flow creates a file called `none`.
-- With no entry, `archived.md` still needs something in "Where the outcome is".
+- Remote side of the mother: `@{upstream}`, else `origin/<mother>`, else none, and the run says there is no origin check. A failed fetch asks; it never passes for "nothing new".
+- A mother behind origin at the opening: propose the fast-forward. Diverged: say so at once.
+- Missing mother (another clone, a renamed or deleted branch, detached HEAD): ask, never guess. A merged `quick/*` is closed, not resumable. A new request while on `quick/a`: ask whether it belongs there.
+- A mother `work/*` whose slice is at `step: execute`: refuse, the runner owns the checkout.
+- Uncommitted changes at the opening: ask before cutting.
+- Rebase conflicts: resolved with the user; changes made resolving them after the review are shown again. A pushed quick branch: ask; refused, merge the mother into it; accepted, the push needs `--force-with-lease`, and the question says so.
+- `merge: pr` needs the quick branch pushed and the mother on origin.
+- Pushing a mother also publishes its earlier unpushed commits: say so.
+- Files in `docs/design/` open in the design tool: the usual reminder before a switch or a rebase.
+- Impeccable's `live` starts a helper server and leaves files behind: stop it and check `git status` before committing.
+- `quick/*` stays out of every `work/*` scan.
+
+## V2 — The changelog: from a quick branch, and `changelog: none`
+
+**In**
+- **Quick branch.** In `/flow:quick`'s close, after the last check of the mother and the Gate, before the merge: the entry is proposed only when the mother is the default branch and something changes for the product's users; otherwise one line says it is skipped and why. A project rule that asks for a version at every merge wins over the skip. If the mother moves after the entry, Flow's own unpushed changelog commit is dropped, then rebase, Gate, and the step again from the proposal; on a territory the entry is replaced, never added twice.
+- `shared/work.md` § Closing a work, step 2: an "outside a work" variant: slug and base from the branch, `release: one`, a proposed link only reported, no archive line. Decisions are recorded with the quick slug, so the entry finds them.
+- `/flow:changelog` by hand: on a `quick/*` branch, slug and base from the branch and its config; on a mother branch that gathered quick branches, one entry for `<default>..HEAD`.
+- `skills/docs/SKILL.md`: a missing `<root>/work/` counts as no match.
+- **`changelog: none`.** Turns off the writing only: no entry and no version are proposed or written. Tested before step 2 starts, so the version isn't asked either. The changelog ops get a return line of their own, distinct from `FAILED:`. `search` still reads `<root>/CHANGELOG.md` when it exists. The close still reports manual steps after the merge and missing decisions. The archive check doesn't flag the missing entry; `archived.md` says `changelog off`. With a `changelog` territory declared too: a stop.
+- Readers of the key to align: `shared/work.md` (key list, archive check, both variants), `shared/territories.md` (§ Changelog, list of stops), `skills/dev/SKILL.md` (conventions, keys, memory, first run, close), `skills/archive/SKILL.md`, `skills/changelog/SKILL.md`, `README.md`, `docs/architecture.md`. The last two also say who composes, who stores, and how to turn it off.
+
+**Out**
+- Who composes when a territory is declared: Flow composes, the adapter stores.
+
+**Done**
+- In the throwaway repo: a quick branch merged into `main` writes one entry and one version; merged into another branch it writes none and says why; `/flow:changelog` on that branch then writes one entry.
+- `main` moving after the entry ends with one entry and one version number, no duplicates.
+- With `changelog: none`: the closes and `/flow:changelog` say it is off, no file changes, and a manual step after the merge is still reported.
+- Without the key, a `/flow:dev` close writes both as today.
+
+**Gotchas**
+- A string value is a path today: without a test first, Flow creates a file called `none`. Only the bare string turns it off; `{path: none}` is still a path.
+- Two branches with the same bump merge `.version` cleanly: the number must be recomputed, not trusted.
