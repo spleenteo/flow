@@ -29,3 +29,4 @@ description: "A quick path for micro features, without shaping and with fewer te
 
 <!-- date — step — done — remaining — wall-clock — cost -->
 - 2026-12-29 — opening — home created, frame skipped — remaining: shaping
+- 2026-12-29 — shaping — shape B proposed (separate skill), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
