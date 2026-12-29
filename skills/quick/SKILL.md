@@ -31,7 +31,7 @@ In the printed **Presets.** paragraph, `${user_config.stack_presets}` is unexpan
 In this order:
 
 1. The old configuration file, named by the row above. Present, even beside `.flow.yml`: stop and point to `/flow:dev`, which upgrades it.
-2. The release check (§ Release check), once. It never blocks.
+2. The release check (§ Release check), once, with the installed version in `${CLAUDE_PLUGIN_ROOT}/.version`. It never blocks.
 3. `.flow.yml` alone: `root` (default `docs`), `stacks`, `merge`, `territories`. Resolve the territories (§ Resolution) before any file under `docs/` is read.
 4. The guidelines file, the `applies: always` files and those whose globs match the request's likely paths (§ Guidelines folder; on a territory the contract's Reads rows for `/flow:quick`). Matched again on the files touched.
 5. Test level, sensitive areas and Gate: from the guidelines file, else the presets merged (§ Presets), else asked and held for this session only. Nothing is written; `/flow:dev` records them. The presets' `## Rules` apply to every edit.
