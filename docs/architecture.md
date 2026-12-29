@@ -142,7 +142,7 @@ Taken from [`skills/dev/SKILL.md`](../skills/dev/SKILL.md) and [`shared/work.md`
 
 `/flow:quick` ([`skills/quick/SKILL.md`](../skills/quick/SKILL.md)) is for a change whose outcome is clear: no shaping, no plan, no `STATUS.md`, nothing written in `docs/`.
 
-- **State.** Kept in the branch's git config: `branch.quick/<slug>.flow-base` is the mother, the branch it was cut from; `branch.quick/<slug>.description` holds the requests, one line each. A new session on the branch resumes from them.
+- **State.** Kept in the branch's git config: `branch.quick/<slug>.flow-base` is the mother, the branch it was cut from; `branch.quick/<slug>.flow-request` holds the requests, one line each. A new session on the branch resumes from them.
 - **Loop.** In the session, no subagent: one change at a time, shown, then one commit at each ok under `agents/executor.md` § Commit rules.
 - **Close.** Mother checked against origin and fast-forwarded or rebased onto; frontend work offered `polish`; the review by `flow:change-reviewer` on a yes, fixes as their own commits; the whole Gate; the mother checked again; `git merge --no-ff` into the mother, or a pull request with `merge: pr`; then three separate asks: push, delete the branch, delete its remote copy.
 - **Way out.** A migration, a new dependency, a sensitive area or an outcome that depends proposes `/flow:dev`. On a yes the branch is renamed `work/<slug>`; `/flow:dev` adopts it and its close merges into the mother, not the default branch.

@@ -39,7 +39,7 @@ In this order:
 
 ## Branch
 
-On `quick/*`: not merged, resume. Show the mother, the requests (`git config --get-all branch.quick/<slug>.description`), `git log --oneline <mother>..HEAD` and `git status --short`. A new request there: ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so and start from its mother. Merged means its tip is the second parent of a merge on the mother; with `merge: pr`, the pull request's state decides, else ask.
+On `quick/*`: not merged, resume. Show the mother, the requests (`git config --get-all branch.quick/<slug>.flow-request`), `git log --oneline <mother>..HEAD` and `git status --short`. A new request there: ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so and start from its mother. Merged means its tip is the second parent of a merge on the mother; with `merge: pr`, the pull request's state decides, else ask.
 
 Elsewhere, the current branch is the mother. Ask, never guess, on a detached HEAD, a missing `flow-base` or a mother that no longer exists (another clone, a renamed or deleted branch). Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge: the runner owns the checkout. Uncommitted changes: ask before cutting.
 
@@ -50,7 +50,7 @@ With a clean tree, a known mother that is up to date and no gap in level or Gate
 ```bash
 git switch --no-track -c quick/<slug>
 git config branch.quick/<slug>.flow-base <mother>
-git config --add branch.quick/<slug>.description "- <request>"
+git config --add branch.quick/<slug>.flow-request "- <request>"
 ```
 
 Later requests are added with the last line only. `quick/*` stays out of every `work/*` scan. One rule for the whole skill: before every switch and rebase, when `docs/design/` holds files, ask the user to save and close them in the design tool.
