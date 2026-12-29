@@ -16,8 +16,8 @@ From the repo root; never a whole file.
 | Part | File under `${CLAUDE_PLUGIN_ROOT}` | Command |
 |---|---|---|
 | Agents, Release check, Decisions | `shared/work.md` | `awk '/^## /{p=0} /^## Agents$/{p=1} p' <file>`, one per heading |
-| Changelog | `shared/work.md` | `awk '/^2\. \*\*Ch/{p=1} /^3\. /{p=0} /^## /{p=0} /^### Changelog o/{p=1} p' <file>` |
 | Resolution, Reads | `shared/territories.md`, only with `territories:` | the same, one per heading |
+| Changelog | `shared/work.md` | `awk '/^2\. \*\*Ch/{p=1} /^3\. /{p=0} /^## /{p=0} /^### Changelog o/{p=1} p' <file>` |
 | Guidelines folder | `skills/dev/SKILL.md` | `awk '/^\*\*Territories\./{p=0} /^\*\*Guidelines folder\./{p=1} p' <file>` |
 | Presets | `skills/dev/SKILL.md` | `awk '/^\*\*Reading\./{p=0} /^\*\*Presets\./{p=1} p' <file>` |
 | Stacks | `skills/dev/SKILL.md` | `rg '^\| Stacks ' <file>` |
