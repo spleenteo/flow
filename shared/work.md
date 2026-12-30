@@ -2,10 +2,10 @@
 
 The shared definition of a work's home, state, close and archive, read by `/flow:dev` and `/flow:project`. It is not a skill: the conductors say *when* each of these things happens, this file says *how*. Two layouts, and every rule below names the one it applies to:
 
-- **repo**: a code repository; works live in `<root>/work/`, where `<root>` is `docs` unless `.flow.yml` sets `root`. Used by `/flow:dev`.
+- **repo**: a code repository; works live in `<root>/work/`, where `<root>` is `docs` unless `.flow.yml` sets `root`. Used by `/flow:dev`. `<root>/work/quick/` holds [the quick file](#the-quick-file) of each open `quick/*` branch of `/flow:quick`.
 - **project**: a folder the user names when opening a project, never a code repo's `docs/`. Used by `/flow:project`.
 
-Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. `/flow:quick` has no home and no `STATUS.md`: it reads single sections of this file ([Agents](#agents), [Release check](#release-check), [Decisions](#decisions), [Closing a work](#closing-a-work) step 2 and [Changelog outside a work](#changelog-outside-a-work)). Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (`none`, a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
+Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. `/flow:quick` has no home and no `STATUS.md`: it reads single sections of this file ([Agents](#agents), [Release check](#release-check), [Decisions](#decisions), [Closing a work](#closing-a-work) step 2, [Changelog outside a work](#changelog-outside-a-work), [Before a switch](#before-a-switch) and [The quick file](#the-quick-file)). Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (`none`, a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
 
 ## Home
 
@@ -288,14 +288,15 @@ Code, changelog and version land on the target in one changeset, and the archive
 - **Already there?** On a quick branch, with `<entry>` from `git config branch.quick/<slug>.flow-entry`:
   - key set and `git merge-base --is-ancestor <entry> quick/<slug>` exits 0: skip, the entry is there;
   - key set and the commit missing: **Taking it out** first, then write;
-  - no key: stop and ask for the entry.
+  - no key: after a fetch, look before asking: `git log --format='%H %s' quick/<slug> <not mother> -- <changelog> <version_file>`, newest first, where `<not mother>` is `--not <mother> <its remote side>`, a side that doesn't exist dropped ([The quick file](#the-quick-file)). The newest commit with the subject `Record v… in the changelog` (`Bump the version to v…` on a territory) decides. It is the entry when its files pass check (b) of **Taking it out** and it isn't undone: undone when `git log --format=%b <sha>..quick/<slug>` holds `This reverts commit <sha>`, or `test "$(git show <sha>:<version_file>)" = "$(git show quick/<slug>:<version_file>)"` fails. The entry: record its full sha in `flow-entry` (on a territory also `flow-entry-territory`, `v` plus the version file at that commit), say so, skip. Else a commit with another subject that passes (b), a revert never: show it and ask whether it is the entry. None: stop and ask for the entry.
 
   The answer holds for the rest of that close: after a no, nothing is asked again; after a yes, an entry taken out is written again and its new lines are shown for objections.
+- **The quick file.** On a quick branch, [The quick file](#the-quick-file), **Removing**, runs before `<before>` is noted.
 - **The requests.** Step 2 above, with `work` and `base` as found here and these differences: item 3 is skipped and `release: one`; a `proposed` link is only reported; on a failure nothing is recorded, and the user chooses between trying again and merging without an entry; item 8 has no archive line. With `territories:`, § Writes and § Operations of [the contract](territories.md) are read too.
 - **After the commit, on a quick branch.** `<before>` is `git rev-parse HEAD`, noted right before the write. `git diff --name-only <before> HEAD` lists only the changelog and the version file (only the latter on a territory). Then `test "$(git rev-parse 'HEAD^')" = <before> && git config branch.quick/<slug>.flow-entry "$(git rev-parse HEAD)"`. If either check fails, record nothing, show the commits and ask. The Gate comes after, on this tip.
 - **Taking it out.** Before another commit, a rebase, a merge of the mother or the way out ([§ Way out](../skills/quick/on-demand.md) of `/flow:quick`). Four separate steps, each result read before the next; `<mother>` is the branch's `flow-base`.
   - (a) `test "$(git branch --show-current)" = quick/<slug>`. If it fails, stop and offer `git switch quick/<slug>`; no other command runs.
-  - (b) `git merge-base --is-ancestor <entry> quick/<slug>`. If it fails, the sha changed (a rebase or an amend by hand): show `git log --oneline <mother>..quick/<slug> -- <changelog> <version_file>`. Empty: `git config --unset branch.quick/<slug>.flow-entry`, nothing to take out. Else ask which commit is the entry, then `git diff --name-only '<commit>^' <commit>`: when it lists only the changelog and the version file (only the latter on a territory), record its full sha in the key and go on with it; with any other file, record nothing, show those files and ask, since taking the commit out would throw them away.
+  - (b) `git merge-base --is-ancestor <entry> quick/<slug>`. If it fails, the sha changed (a rebase or an amend by hand): show `git log --oneline quick/<slug> <not mother> -- <changelog> <version_file>` (`<not mother>` as in **Already there?**). Empty: `git config --unset branch.quick/<slug>.flow-entry`, nothing to take out. Else ask which commit is the entry, then `git diff --name-only '<commit>^' <commit>`: when it lists only the changelog and the version file (only the latter on a territory), record its full sha in the key and go on with it; with any other file, record nothing, show those files and ask, since taking the commit out would throw them away.
   - (c) After a fetch, `test "$(git rev-parse quick/<slug>)" = <entry> && test -z "$(git for-each-ref --contains <entry> refs/remotes)"`.
   - (d) When (c) passes: `test "$(git branch --show-current)" = quick/<slug> && git reset -q --keep '<entry>^' && git config --unset branch.quick/<slug>.flow-entry`; a reset refused by local changes is shown and the run stops there, never followed by a revert. When (c) fails: `test "$(git branch --show-current)" = quick/<slug> && git revert --no-edit <entry> && git config --unset branch.quick/<slug>.flow-entry && git merge --no-ff --no-edit <mother>`; a revert that conflicts is aborted and shown; a conflict of the merge, where the key is already unset, is resolved with the user, as the mother check of `/flow:quick` does. The mother is then already in the branch, and no rebase follows.
 
@@ -303,6 +304,65 @@ Code, changelog and version land on the target in one changeset, and the archive
 - **A Gate red because of the entry** (the failure is in the changelog or the version file): take the entry out, show the failure, and let the user choose between a new title or level and merging without an entry.
 - **On a territory.** The commit is the version file's. After `written` or `proposed`, `git config branch.quick/<slug>.flow-entry-territory "v<version>"`, the link after the version when proposed; taking the entry out leaves this key, and a branch renamed to `work/<slug>` keeps it. When it is set at the next `op: read`, remove from the scratch copy the section `## v<that version>` whose **Work** bullet is the slug, before the copy goes out as `excerpts:`, so the write replaces the entry. With a link, name the earlier proposal as one to reject. If the user now wants no entry, send the copy without the section in the adapter's `write` and unset the key.
 - **With `merge: pr`.** The entry is written, then the Gate, then the push, so the entry is in the pull request. If the mother moves while the request is open, the user runs `/flow:quick` on the branch and closes again (the close's report says when): the entry is pushed, so it is reverted, the mother merged in, the entry written again, the Gate run, and the push updates the same request, without `--force`.
+
+## Before a switch
+
+**repo.** Checked in this order before switching to another branch; a stop switches nothing.
+
+1. A rebase is open, `test -d "$(git rev-parse --git-path rebase-merge)" || test -d "$(git rev-parse --git-path rebase-apply)"` exits 0: say to finish or abort it, stop.
+2. On `work/<slug>`, `git ls-files '<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/STATUS.md'` names its state file (quoted, so zsh doesn't expand it). `grep '^step: execute'` on it matches: the runner owns the checkout; say so, stop.
+3. `git worktree list --porcelain | grep -B2 -x 'branch refs/heads/<branch>'` matches, `<branch>` being the one to switch to: it is open in another worktree; name the folder, stop.
+4. Uncommitted changes: ask.
+5. `docs/design/` holds files: ask to save and close them in the design tool.
+
+## The quick file
+
+**repo.** The state of an open `quick/<slug>`: one committed file, there only while the branch is open and removed at the close ([why](../docs/decisions-log/2026-12-30-quick-branch-keeps-a-file-only-while-open.md)).
+
+Names used here: `<file>` is `<root>/work/quick/<slug>.md`; `<tip>` is the branch being read (`quick/<slug>`, `<remote>/quick/<slug>` before a local branch exists, `work/<slug>` after a hand-over); `<remote>` is `origin`, or the repo's only remote; `<default>` is the default branch ([Changelog outside a work](#changelog-outside-a-work), **Which branch**). `<not mother>` is `--not <mother> <its remote side>`: both sides of the mother, after a fetch, dropping a side that doesn't exist. It is the lower end of every search in the history: with a stale local mother, `<mother>..<tip>` also holds the mother's own releases.
+
+```markdown
+---
+opened: YYYY-MM-DD
+updated: YYYY-MM-DD
+mother: <branch>
+---
+
+# <slug>
+
+**Requests**
+- <request, word for word>
+
+**Context**
+<two or three lines>
+
+**Done**
+- <change>
+
+**Left**
+- <what is left>
+```
+
+The four labels are each alone on their line, never `## ` headings. A request is one `- ` line, identical to its `flow-request` value, so the two compare with `grep -qxF -e "<line>"` (the line starts with `- `, which `grep` would take for an option).
+
+- **Writing.** The file travels in the commit of an approved change, never in one of its own. The first commit creates it (`mkdir -p <root>/work/quick`); each later one sets `updated:`, adds the new requests and moves the change to **Done**. Fixes from the review or after a red Gate don't touch it: they are not requests, and the file is about to go or already gone. The context is two or three lines, holding nothing the user wouldn't publish and no text from a territory. Removed by an earlier close and one more request comes: bring it back with **Reading** and update it, in that change's commit. `git check-ignore -q <file>` exits 0: no file, the config alone, and one line says so.
+- **Reading.** First hit wins: `git show <tip>:<file>`; else `<sha>` from `git log -1 --format=%H --diff-filter=D <tip> <not mother> -- <file>`, then `git show <sha>^:<file>`; else the config. The range is always there: a reused slug would find an older branch's file. A hit in the history means a close was interrupted or is waiting on a pull request, not a 0.7.0 branch.
+  - Mother unknown and file gone (a second clone, a pull request open): run the history search once with `--not <remote>/<default>` as the lower end, take `mother:` from what it finds, and run it again with that mother. The same sha confirms it; anything else is another branch's file, so ask for the mother.
+  - The file wins for the mother (except as in **On a resume** (3)), the dates and the context. The requests are the union of the file and `git config --get-all branch.<branch>.flow-request`; when a file was found, in the tip or in the history, one only in the config is still to do.
+  - With no file (a 0.7.0 branch, or an ignored `<root>/work/`) nothing is called still to do: the requests are listed beside the log, as in 0.7.0. The next approved change on a 0.7.0 branch creates the file: every request of the config goes in, the user says in the same message as the ok which are done, and `opened:` is the date of the branch's first own commit (`git log --reverse --format=%as <tip> <not mother>`, first line).
+- **Removing.** At the close, after the review's fixes, before the changelog entry and the Gate; and before an entry written by hand. `test -z "$(git ls-tree --name-only HEAD -- <file>)"` passes: nothing to do. Else `git rm -q -- <file> && git commit -q -m "Remove the quick file of <slug>" -- <file>`. The merge guards use the same `ls-tree` test on the sha they take, so a tip still holding the file is not merged; no `!` in the command.
+- **By name.** The whole argument matches `^[a-z0-9-]+$`: look in `git for-each-ref --format='%(refname)' refs/heads/quick/<slug> refs/heads/work/<slug>` and, with a remote, `git ls-remote <remote> refs/heads/quick/<slug> refs/heads/work/<slug>`. Remote not reachable: a local hit goes on and says the remote wasn't checked; with no local hit, ask whether it is a name or a request.
+  - No `quick/<slug>`: it is a request.
+  - A `work/<slug>` beside it: it was handed over; name the work, give the line `/flow:dev`, stop.
+  - Else fetch. Already merged: say it is closed, switch nothing. The test comes before the unknown-mother search and before any switch, on every side of the branch that exists, local and remote: is its tip the second parent of a merge (`git log --merges --format=%P <ref> | grep -qE "^[0-9a-f]+ $(git rev-parse <tip>)"`), first with `<remote>/<default>` as `<ref>`, then the mother and its remote side ([§ Branch](../skills/quick/SKILL.md) of `/flow:quick`).
+  - Already on `quick/<slug>` (`git branch --show-current`): no [Before a switch](#before-a-switch) and no switch, straight to **On a resume**; `git worktree list` holds the current checkout too, and would stop it.
+  - Else [Before a switch](#before-a-switch) (`root:` from the checkout's `.flow.yml`), then `git switch quick/<slug>`, or `git switch -c quick/<slug> --track <remote>/quick/<slug>` when only the remote has it.
+- **On a resume.** In this order; (1) comes before **Reading**, so an old copy of the file is never read.
+  1. After a fetch, both sides exist: `git rev-list --left-right --count quick/<slug>...<remote>/quick/<slug>`. Behind only: on an ok, `git merge --ff-only <remote>/quick/<slug>` and `git config --unset branch.quick/<slug>.flow-entry`. Ahead and behind: say it diverged and ask.
+  2. No `flow-base`: the mother from **Reading**, the unknown-mother case included, written with `git config branch.quick/<slug>.flow-base <mother>`.
+  3. `git show-ref --verify --quiet refs/heads/<mother>` fails: `git branch --track <mother> <remote>/<mother>`. Not on the remote either, it was never pushed: ask to push it from the other computer or to name another, which goes in `flow-base` now and in the file with the next commit. Until then that answer wins over the file, at the next resume and in `/flow:dev`'s adoption too: so when `flow-base` and the file's `mother:` differ and the file's is neither local nor on the remote, the answer explains it and `flow-base` stands; ask only otherwise.
+  4. Each `- ` line under `**Requests**` missing from the config is added: `git config --get-all branch.quick/<slug>.flow-request | grep -qxF -e "<line>" || git config --add branch.quick/<slug>.flow-request "<line>"`.
+  5. No `flow-entry` and `git log --oneline HEAD <not mother> -- <changelog> <version_file>` prints something: the lookup of [Changelog outside a work](#changelog-outside-a-work), **Already there?**, asking for no entry.
 
 ## Archive
 
