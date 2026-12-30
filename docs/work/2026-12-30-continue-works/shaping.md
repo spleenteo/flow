@@ -99,7 +99,7 @@ From the owner, 2026-12-30 (translated):
 - D fails R4 and R5: the search is copied into three skills, and `/flow:quick` is 23 bytes under its limit.
 - A meets R4 only if `/flow:quick` is cut first: the file's rules go in `shared/work.md`, the skill points there.
 
-**Proposed: A.**
+**Selected: A**, by the owner on 2026-12-30.
 
 ## Out
 
@@ -107,7 +107,7 @@ From the owner, 2026-12-30 (translated):
 - A branch per project, and creating the GitHub repository.
 - Works checked out in another git worktree are listed with their folder, not switched to.
 
-## Open choices
+## Choices settled, 2026-12-30
 
-1. The quick file is removed at the close (A) or kept (C).
-2. In a project with a remote, the push is offered at every slice close (A4.3) or only at the end.
+1. The quick file is removed at the close (A), not kept (C).
+2. In a project with a remote, the push is offered at every slice close (A4.3), not only at the end.

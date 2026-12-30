@@ -1,6 +1,6 @@
 ---
 status: open
-phase: shaping
+phase: impact
 slice: null
 step: null
 work: continue-works
@@ -19,7 +19,9 @@ description: "Pick up any open work without remembering which command started it
 
 ## Slices
 
-<!-- filled at slicing -->
+- [ ] V1 — `/flow:quick` keeps a file while the branch is open, and resumes from anywhere
+- [ ] V2 — `/flow:continue`
+- [ ] V3 — `/flow:project` in a git repo
 
 ## Pending proposals
 
@@ -30,3 +32,4 @@ description: "Pick up any open work without remembering which command started it
 <!-- date — step — done — remaining — wall-clock — cost -->
 - 2026-12-30 — opening — home created, frame skipped — remaining: shaping
 - 2026-12-30 — shaping — shape A proposed (a thin finder, a quick file removed at the close, git stated in /flow:project), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
+- 2026-12-30 — slicing — shape A confirmed, three slices, one release; fidelity check skipped (no frame) — remaining: impact
