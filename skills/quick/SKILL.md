@@ -34,7 +34,7 @@ In this order:
 
 1. The old configuration file, named by the row above. Present, even beside `.flow.yml`: stop and point to `/flow:dev`, which upgrades it.
 2. The release check (§ Release check), once, with the installed version in `${CLAUDE_PLUGIN_ROOT}/.version`.
-3. A name: when the whole argument matches `^[a-z0-9-]+$`, run `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" quick/<slug>`, alone in its Bash call, timeout 120000, and follow § The quick file, **By name**, before any check on the current branch; anything else is a request. After a switch, step 1 again on that branch, then on.
+3. A name: when the whole argument matches `^[a-z0-9-]+$`, run `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" quick/<slug>`, alone in its Bash call, timeout 180000, and follow § The quick file, **By name**, before any check on the current branch; anything else is a request. After a switch, step 1 again on that branch, then on.
 4. `.flow.yml` alone: `root` (default `docs`), `stacks`, `merge`, `changelog`, `territories`. Resolve the territories (§ Resolution) before any file under `docs/` is read.
 5. The guidelines file, the `applies: always` files and those whose globs match the request's likely paths (§ Guidelines folder; on a territory the contract's Reads rows for `/flow:quick`). Matched again on the files touched.
 6. Test level, sensitive areas and Gate: from the guidelines file, else the presets merged (§ Presets), else asked and held for this session only. Nothing is written; `/flow:dev` records them. The presets' `## Rules` apply to every edit.
@@ -46,7 +46,7 @@ On `quick/*`, not merged by its row (step 3's call, with this slug; `possibly`, 
 
 With `branch.quick/<slug>.flow-entry` set, take the changelog entry out (§ Changelog outside a work) before another commit, a rebase, a merge of the mother or the way out.
 
-On `work/*`, only when `git ls-files ':/<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/STATUS.md'` prints nothing, run `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" work/<slug>` as in step 3: `handed over` is no mother; stop, give `/flow:dev <slug>`. Elsewhere, the current branch is the mother. Ask, never guess, on a detached HEAD, a missing `flow-base` or a mother that no longer exists. Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge: the runner owns the checkout. Uncommitted changes: ask before cutting.
+On `work/*` (a slug outside `[a-z0-9-]` enters no command: stop, ask to rename it), only when `git ls-files ':/<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/STATUS.md'` prints nothing, run `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" work/<slug>` as in step 3: `handed over` is no mother; stop, give `/flow:dev <slug>`. Elsewhere, the current branch is the mother. Ask on a detached HEAD, a missing `flow-base` or a mother that is gone. Refuse a mother `work/*` whose `STATUS.md` says `step: execute`, now and again before the merge. Uncommitted changes: ask before cutting.
 
 Remote side of the mother: `git rev-parse --abbrev-ref '<mother>@{upstream}'`, else `origin/<mother>`, else none, and say there is no origin check. Fetch its remote; a failed fetch asks, it never passes for "nothing new". `git rev-list --left-right --count <mother>...<remote side>`: behind only, propose the fast-forward; ahead and behind, say it diverged at once, with the next move.
 
