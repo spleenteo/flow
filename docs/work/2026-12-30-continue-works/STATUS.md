@@ -2,11 +2,11 @@
 status: open
 phase: slice
 slice: V3
-step: plan
+step: execute
 work: continue-works
 stacks: [generic]
 base: main
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [work, continue-works]
 description: "Pick up any open work without remembering which command started it: /flow:continue, a state file for quick branches, and git made explicit in /flow:project"
 ---
@@ -41,3 +41,5 @@ description: "Pick up any open work without remembering which command started it
 - 2026-12-30 — V2 plan review — 14 findings (2 high); plan rewritten around a script, 16 tasks — remaining: second review
 - 2026-12-30 — V2 plan, second review — 16 findings (1 high), fixed in the draft script and the plan, one search for all; the draft passes 125 checks — remaining: execute V2
 - 2026-12-30 — V2 closed — 14 tasks, Gate green, three lows fixed after the runner; the owner's live run on GitHub passed — remaining: plan V3 — runner 68 min
+- 2026-12-31 — V3 plan — 6 tasks, 7 deviations recorded — remaining: plan review
+- 2026-12-31 — V3 plan review — 14 findings (2 high), fixed in the draft script and the plan; a home in git is archived in place, by the owner's choice; the draft passes 95 checks — remaining: execute V3
