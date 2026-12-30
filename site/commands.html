@@ -97,7 +97,9 @@ resume mobile-menu</code></pre>
           <div class="doc-body">
             <h3>What to type</h3>
             <pre class="type"><code>/flow:quick
-/flow:quick add the opening hours under the bread list</code></pre>
+/flow:quick add the opening hours under the bread list
+/flow:quick opening-hours</code></pre>
+            <p>The last one resumes the open branch <code>quick/opening-hours</code>, on another computer too once it is pushed.</p>
             <h3>What happens</h3>
             <ol>
               <li>Cuts <code>quick/&lt;name&gt;</code> from the branch you are on.</li>
@@ -107,7 +109,7 @@ resume mobile-menu</code></pre>
               <li>Runs your checks once and merges after your ok, only if nothing moved in the meantime. Push is a separate question.</li>
             </ol>
             <h3>What it leaves</h3>
-            <p>Only the commits and the merge: no work folder, no state file. If the change turns out bigger, <code>/flow:dev</code> takes over the same branch and merges it back where it started. For frontend work it can use the optional <code>impeccable</code> plugin.</p>
+            <p>The commits and the merge. One file, <code>docs/work/quick/&lt;name&gt;.md</code>, keeps what you asked and what is left, only while the branch is open: it is removed at the close. If the change turns out bigger, <code>/flow:dev</code> takes over the same branch and merges it back where it started. For frontend work it can use the optional <code>impeccable</code> plugin.</p>
           </div>
         </article>
         <article class="doc" id="project">
