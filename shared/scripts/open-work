@@ -11,9 +11,13 @@
 #   a branch name  that branch's row alone, closed or not
 #
 # Lines without a tab say what was checked, and how many closed ones aren't
-# listed. A row is tab-separated: last activity, kind, name, state, verdict,
+# listed. `remote: REMOTE checked, the fetch ...` when the server answered and
+# the fetch failed: rows follow the server's list of branches. A row with
+# `remote=not read` is on the server at a commit that wasn't fetched: it is read
+# from the copy here, never as `merged` or `empty`; with no copy here, it reads
+# `not fetched`. A row is tab-separated: last activity, kind, name, state, verdict,
 # then key=value fields: copy (here, remote, both), by, ahead, behind, home,
-# base, adopted, mother, requests, waiting, pr, current, worktree, beside,
+# remote, base, adopted, mother, requests, waiting, pr, current, worktree, beside,
 # pick; under, for a sub-project.
 # States: `phase P`, `slice S, step T`, `closed` (phase done), `archived`,
 #   `handed over` (by /flow:quick, not adopted yet), `no state file`; a quick
@@ -29,7 +33,7 @@
 
 one=""
 case "${1:-}" in
-  -h|--help) sed -n '4,28p' "$0"; exit 0 ;;
+  -h|--help) sed -n '4,32p' "$0"; exit 0 ;;
   ""|work/?*|quick/?*) one="${1:-}" ;;
   *) echo "usage: open-work [work/<slug> | quick/<slug>]" >&2; exit 2 ;;
 esac
@@ -38,7 +42,7 @@ if [ $# -gt 1 ]; then echo "open-work: one branch only" >&2; exit 2; fi
 # Names, file contents and pull request fields come from other people: they are
 # compared as data, never put in a sed, awk or grep program, and printed clean.
 export LC_ALL=C GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
-S=$'\037'
+S=$'\037'; T=$'\t'
 day='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
 start=$PWD; closed=0; keys=""
 # settings of the user that would change what is parsed below
@@ -118,6 +122,8 @@ verdict() {
     *,merged) if [ -n "$old" ]; then v=merged; else v="merged, newer commits here"; fi ;;
     *) [ -z "$old" ] || v=$b ;;
   esac
+  # a commit on the server that wasn't read: nothing is said of every copy
+  [ -z "$unread" ] || case $v in merged) v=possibly ;; empty) v=open ;; esac
 }
 
 # homeof <commit>: the path of the branch's own home there, never one in archive/
@@ -127,16 +133,25 @@ homeof() {
   done | tail -n 1
 }
 
+# lower: the lower end of the branch's own range. After a merge, what is not on
+# the default branch holds nothing: the merge's first parent bounds it then
+lower() {
+  local x e
+  for x in $defs; do e=$(entry "$tip" "$x"); case $e in ""|self) ;; *) echo "$e"; return ;; esac; done
+  echo "$defs"
+}
+
 # state: where the branch stands; "archived" is tested before "handed over"
 state() {
-  local d at="" text=""
+  local d at="" text="" low=""
   st=""; mo=$flowbase; phase=""; adopted=""; home=""
   if [ -n "$tree" ] && [ -z "$old" ]; then
     for d in "$tree/$dir/"$day-"$slug"; do [ ! -f "$d/STATUS.md" ] || { home=$dir/${d##*/}; text=$(cat "$d/STATUS.md"); }; done
   fi
   if [ -z "$text" ]; then home=$(homeof "$tip"); [ -z "$home" ] || text=$(git show "$tip:$home/STATUS.md" 2>/dev/null); fi
   if [ -z "$text" ] && [ "$kind" = work ]; then
-    home=""; at=$(git log -1 --format=%H --diff-filter=D "$tip" --not $defs -- ":(top,glob)$dir/$day-$slug/STATUS.md")
+    home=""; low=$(lower)
+    at=$(git log -1 --format=%H --diff-filter=D "$tip" --not $low -- ":(top,glob)$dir/$day-$slug/STATUS.md")
     if [ -n "$at" ]; then text=$(git show "$at^:$(homeof "$at^")/STATUS.md" 2>/dev/null); st=archived; fi
   fi
   if [ -n "$text" ] && [ "$kind" = work ]; then
@@ -147,7 +162,8 @@ state() {
   home=""
   text=$(git show "$tip:$dir/quick/$slug.md" 2>/dev/null)
   if [ -z "$text" ]; then
-    at=$(git log -1 --format=%H --diff-filter=D "$tip" --not $defs -- ":(top,glob)$dir/quick/$slug.md")
+    low=${low:-$(lower)}
+    at=$(git log -1 --format=%H --diff-filter=D "$tip" --not $low -- ":(top,glob)$dir/quick/$slug.md")
     [ -z "$at" ] || text=$(git show "$at^:$dir/quick/$slug.md" 2>/dev/null)
   fi
   IFS=$S read -r phase slice step d d2 adopted left <<< "$(printf '%s\n' "$text" | facts)"; phase=""; adopted=""
@@ -171,30 +187,54 @@ ended() {
   return $end
 }
 
+default_branch() {
+  local d; d=$(git symbolic-ref --short "refs/remotes/$rem/HEAD" 2>/dev/null); d=${d#"$rem/"}
+  echo "${d:-$(git config init.defaultBranch)}"
+}
+
+fetch() {
+  local rc
+  bounded 60 git fetch -q --no-write-fetch-head --no-auto-maintenance "$@" >/dev/null; rc=$?
+  [ $rc -ne 129 ] || { bounded 60 git fetch -q "$@" >/dev/null; rc=$?; } # git before 2.29
+  return $rc
+}
+
+# behind_server: a branch the server listed has no tracking ref at its commit
+behind_server() {
+  { git for-each-ref --format='T%09%(objectname)%09%(refname:lstrip=3)' "refs/remotes/$rem"; printf '%s\n' "$far"; } |
+    awk -F '\t' '$1 == "T" { at[$3] = $2; next } { n = $2; sub(/^refs\/heads\//, "", n); if (at[n] != $1) s = 1 } END { exit !s }'
+}
+
 branches() {
-  local far="" prs="" checked="" old limit rc def top name line last hdate tdate who asks waits open twin
+  local far="" prs="" checked="" old rc more said def top name last hdate tdate who asks waits open twin unread=""
   top=$(git rev-parse --show-toplevel) && cd "$top" || return
   rem=$(git remote | grep -x origin || git remote | head -n 1)
   if [ -z "$rem" ]; then echo "remote: none"
   else
-    far=$(bounded 8 git ls-remote "$rem" 'refs/heads/work/*' 'refs/heads/quick/*'); rc=$?; limit="no answer in 8 seconds"
-    if [ $rc -eq 0 ]; then 
-      bounded 60 git fetch -q --no-write-fetch-head --no-auto-maintenance "$rem" >/dev/null; rc=$?
-      [ $rc -ne 129 ] || { bounded 60 git fetch -q "$rem" >/dev/null; rc=$?; } # git before 2.29
-      limit="the fetch took over 60 seconds"
+    def=$(default_branch)
+    far=$(bounded 8 git ls-remote "$rem" 'refs/heads/work/*' 'refs/heads/quick/*' ${def:+"refs/heads/$def"}); rc=$?
+    if [ $rc -eq 0 ]; then
+      checked=y; said="remote: $rem checked"
+      fetch "$rem"; rc=$?
+      # a clone of one branch, or an unrelated ref in the way: ask for Flow's own
+      if [ $rc -ne 137 ] && { [ $rc -ne 0 ] || behind_server; }; then
+        set -- "+refs/heads/work/*:refs/remotes/$rem/work/*" "+refs/heads/quick/*:refs/remotes/$rem/quick/*"
+        case $'\n'"$far"$'\n' in *$'\trefs/heads/'"$def"$'\n'*) set -- "$@" "+refs/heads/$def:refs/remotes/$rem/$def" ;; esac
+        fetch "$rem" "$@"; more=$?; [ $rc -ne 0 ] || rc=$more
+      fi
+      case $rc in 0) ;; 137) said="$said, the fetch took over 60 seconds" ;; *) said="$said, the fetch failed" ;; esac
+      echo "$said"
+    else
+      far=""
+      case $rc in 137) said="no answer in 8 seconds" ;; *) said="it could not be reached" ;; esac
+      echo "remote: $rem not checked, $said"
     fi
-    case $rc in
-      0) checked=y; echo "remote: $rem checked" ;;
-      137) far=""; echo "remote: $rem not checked, $limit" ;;
-      *) far=""; echo "remote: $rem not checked, it could not be reached" ;;
-    esac
-    prs=$([ $rc -eq 0 ] && bounded 15 gh pr list --state all --limit 500 --json headRefName,headRefOid,state --jq '.[]|[.headRefOid,.state,.headRefName]|@tsv') ||
+    prs=$([ -n "$checked" ] && bounded 15 gh pr list --state all --limit 500 --json headRefName,headRefOid,state --jq '.[]|[.headRefOid,.state,.headRefName]|@tsv') ||
       { prs=""; echo "pull requests: not checked"; }
   fi
-  def=$(git symbolic-ref --short "refs/remotes/$rem/HEAD" 2>/dev/null); def=${def#"$rem/"}
-  def=${def:-$(git config init.defaultBranch)}; defs=$(sides "$def")
+  def=$(default_branch); defs=$(sides "$def")
   [ -n "$defs" ] || echo "default branch: not known, so what it merged can't be told"
-  while IFS=$S read -r name here hclass hdate tree there tclass tdate hroot troot flowbase asks waits open prmerged twin who; do
+  while IFS=$S read -r name here hclass hdate tree there tclass tdate hroot troot flowbase asks waits open prmerged twin unread who; do
     kind=${name%%/*}; slug=${name#*/}; keys=""; mosides=""; mo=""; st=""; phase=""; adopted=""
     old=""; if [ -n "$here" ] && [ -n "$there" ] && [ "$here" != "$there" ] && under "$here" "$there"; then old=y; fi
     if [ -n "$here" ] && [ -z "$old" ]; then tip=$here; last=$hdate; root=$hroot; else tip=$there; last=$tdate; root=$troot; fi
@@ -213,7 +253,10 @@ branches() {
       case $phase in ""|done) closed=$((closed + 1)); continue ;; esac
     fi
     if [ "$v" = empty ] && [ -n "$here" ]; then d=$(git log -g -1 --date=format:'%Y-%m-%d %H:%M' --format=%gd "refs/heads/$name"); d=${d##*@\{}; last=${d%\}}; last=${last:-$hdate}; fi
-    [ -n "$here" ] && [ -n "$there" ] && key copy both || { [ -n "$here" ] && key copy here || { key copy remote; key by "$who"; }; }
+    if [ -n "$unread" ]; then key copy both; key remote "not read"
+    elif [ -n "$here" ] && [ -n "$there" ]; then key copy both
+    elif [ -n "$here" ]; then key copy here
+    else key copy remote; key by "$who"; fi
     if [ -n "$here" ] && [ -n "$there" ] && [ "$here" != "$there" ]; then
       read -r d d2 <<< "$(git rev-list --left-right --count "$here...$there")"; key ahead "$d"; key behind "$d2"
     fi
@@ -225,7 +268,7 @@ branches() {
     case $slug in *[!a-z0-9-]*) key pick no ;; esac
     row "$last" "$kind" "$name" "${st:--}" "$v"
   done < <(
-    { [ -z "$far" ] || printf '%s\n' "$far" | sed 's#^[^/]*refs/heads/#F'"$S"'#'
+    { [ -z "$far" ] || printf '%s\n' "$far" | sed "s#^\([0-9a-f]*\)$T""refs/heads/\(.*\)#F$S\2$S\1#"
       git for-each-ref --format="H%1f%(refname:lstrip=2)%1f%(objectname)%1f%(committerdate:format:%Y-%m-%d %H:%M)%1f%(worktreepath)" refs/heads/work refs/heads/quick
       git for-each-ref --format="R%1f%(refname:lstrip=3)%1f%(objectname)%1f%(committerdate:format:%Y-%m-%d %H:%M)%1f%(authorname)" "refs/remotes/$rem/work" "refs/remotes/$rem/quick"
       git for-each-ref --format='%(objectname)' refs/heads/work refs/heads/quick "refs/remotes/$rem/work" "refs/remotes/$rem/quick" | sort -u |
@@ -237,7 +280,7 @@ branches() {
         git for-each-ref --merged "$x" --format='I%1f%(objectname)' refs/heads/work refs/heads/quick "refs/remotes/$rem/work" "refs/remotes/$rem/quick"
       done
     } | one=$one checked=$checked awk -F "$S" '
-      $1 == "F" && $2 ~ /^(work|quick)\/./ { far[$2]; names[$2] }
+      $1 == "F" && $2 ~ /^(work|quick)\/./ { far[$2] = $3; names[$2] }
       $1 == "H" { names[$2]; here[$2] = $3; hdate[$2] = $4; tree[$2] = $5 }
       $1 == "R" { there[$2] = $3; tdate[$2] = $4; who[$2] = $5 }
       $1 == "L" { line[$2]; n = split($3, p, " "); for (i = 2; i <= n; i++) by[p[i]] = p[1] }
@@ -250,11 +293,16 @@ branches() {
       function class(t) { return t == "" ? "" : t in line ? "self" : t in by ? by[t] : t in taken ? "in" : "out" }
       END { for (n in names) {
         if (ENVIRON["one"] != "" && n != ENVIRON["one"]) continue
-        if (ENVIRON["checked"] != "" && !(n in far)) there[n] = ""
+        unread = ""
+        # the server decides: gone there, or at a commit this clone did not fetch
+        if (ENVIRON["checked"] != "") {
+          if (!(n in far)) there[n] = ""
+          else if (there[n] != far[n]) {
+            if (far[n] == here[n]) { there[n] = here[n]; tdate[n] = hdate[n] } else { there[n] = ""; if (here[n] != "") unread = "y" } } }
         s = n; sub(/^[^\/]*\//, "", s); q = "quick/" s; w = "work/" s
         printf "%s", n; x = here[n]; y = there[n]
         z = x FS class(x) FS hdate[n] FS tree[n] FS y FS class(y) FS tdate[n] FS (x in root ? root[x] : "docs") FS (y in root ? root[y] : "docs") FS base[n]
-        z = z FS count[n, "request"] + 0 FS count[n, "waiting"] + 0 FS open[n] FS oids[n] FS (n == q && w in names ? w : "") FS who[n]
+        z = z FS count[n, "request"] + 0 FS count[n, "waiting"] + 0 FS open[n] FS oids[n] FS (n == q && w in names ? w : "") FS unread FS who[n]
         print FS z } }'
   )
   [ -n "$one" ] || echo "closed: $closed, not listed"
