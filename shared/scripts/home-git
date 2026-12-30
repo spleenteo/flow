@@ -1,0 +1,116 @@
+#!/bin/bash
+# home-git v1
+#
+# Tells how the home of a project stands with git, and pushes its branch.
+# Rules: shared/work.md, "A project in git". Bash 3.2 and git only.
+#
+# Usage: home-git <<'EOF'              home-git push <tip> <<'EOF'
+#        <the home, absolute>          <the home, absolute>
+#        EOF                           <the target as the push: line shows it>
+#                                      EOF
+#   no argument  reads only: no fetch, no file, no commit. The home may not
+#                exist yet
+#   push         after the user's ok: publishes <tip>, the full sha of the tip:
+#                line, and only while HEAD and the target are still those
+#
+# Lines, `key: value`, the ones that apply:
+#   git: plain | ignored | root | inside | unknown, <why>
+#     ignored: in a repo that ignores it; root: the repo's own root;
+#     inside: a folder of the repo; unknown: git gave no answer
+#   top: <path>      the repo's root
+#   code: <file>     a file at the root says the repo holds code
+#   commits: yes | no, <why>   detached HEAD; a merge or a rebase in progress
+#   branch: <name>
+#   remote: none
+#   push: nothing | by hand, <why> | <n> to <remote>/<branch>[, not seen there],
+#     then the commits, address: <where it goes>, tip: <sha>
+#   behind: <n>      commits there and not here, as of the last fetch
+# Exit 1 when a push is refused, here or by git; 2 on bad usage.
+
+usage() { echo "usage: home-git [push <full sha>], the home's path on standard input" >&2; exit 2; }
+mode=${1:-}; want=${2:-}
+case $mode in
+  -h|--help) sed -n '3,28p' "$0"; exit 0 ;;
+  "") [ $# -eq 0 ] || usage ;;
+  push) case $want in ""|*[!0-9a-f]*) usage ;; esac; [ $# -eq 2 ] || usage; case ${#want} in 40|64) ;; *) usage ;; esac ;;
+  *) usage ;;
+esac
+export LC_ALL=C GIT_TERMINAL_PROMPT=0
+IFS= read -r h; IFS= read -r shown
+case $h in /*) ;; *) usage ;; esac
+while [ "$h" != / ] && [ "${h%/}" != "$h" ]; do h=${h%/}; done
+
+# names and subjects come from other people: printed clean, never run
+say() { local c=${1//$'\302'[$'\200'-$'\237']/ }; printf '%s\n' "${c//[[:cntrl:]]/ }"; }
+# the end of a reading; a push that gets here is refused
+stop() { [ -z "$mode" ] || { echo "home-git: not pushed" >&2; exit 1; }; exit 0; }
+byhand() { say "push: by hand, $1"; stop; }
+
+# the nearest folder that exists, as it is on disk
+rest=""; d=$h
+while [ ! -d "$d" ]; do rest="/${d##*/}$rest"; d=${d%/*}; d=${d:-/}; done
+cd -P -- "$d" || exit 2
+if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
+  why=$(git rev-parse --show-toplevel 2>&1 | head -n 1)
+  case $why in *"not a git repository"*) echo "git: plain" ;; *) say "git: unknown, $why" ;; esac
+  stop
+fi
+# a file inside the home: a pattern like `Kitchen/` matches no missing folder
+if git check-ignore -q -- "$PWD$rest/STATUS.md"; then kind=ignored
+elif [ -z "$rest" ] && [ -z "$(git rev-parse --show-prefix)" ]; then kind=root
+else kind=inside; fi
+echo "git: $kind"; say "top: $top"
+for f in "$top"/package.json "$top"/astro.config.* "$top"/config/application.rb "$top"/.flow.yml; do
+  [ -f "$f" ] || continue
+  case $f in */application.rb) [ -f "$top/Gemfile" ] || continue ;; esac
+  say "code: ${f#"$top"/}"
+done
+[ $kind != ignored ] || stop
+
+g=$(git rev-parse --absolute-git-dir); b=$(git symbolic-ref -q HEAD); b=${b#refs/heads/}; why=""
+if [ -d "$g/rebase-merge" ] || [ -d "$g/rebase-apply" ]; then why="a rebase is in progress"
+elif [ -f "$g/MERGE_HEAD" ] || [ -f "$g/CHERRY_PICK_HEAD" ] || [ -f "$g/REVERT_HEAD" ]; then why="a merge is in progress"
+elif [ -z "$b" ]; then why="detached HEAD"; fi
+if [ -n "$why" ]; then echo "commits: no, $why"; stop; fi
+echo "commits: yes"; say "branch: $b"
+if [ -z "$(git remote)" ]; then echo "remote: none"; stop; fi
+if ! tip=$(git rev-parse -q --verify HEAD); then echo "push: nothing"; stop; fi
+
+# where a push goes: the upstream, else the same name on the remote. A setting
+# that would send it elsewhere, or to several places, is left to the user
+r=$(git config "branch.$b.remote"); ref=$(git config --get-all "branch.$b.merge"); up=$ref
+if [ -z "$r" ]; then r=$(git remote | grep -x origin || git remote | head -n 1); fi
+if [ -n "$up" ]; then seen=$(git for-each-ref --format='%(upstream)' "refs/heads/$b")
+else ref=refs/heads/$b; seen=refs/remotes/$r/$b; fi
+case $r in -*) byhand "the remote's name" ;; esac
+git remote | grep -qxF -e "$r" || byhand "the branch follows no named remote"
+case $ref in *$'\n'*) byhand "the branch follows several" ;; refs/heads/*) ;; *) byhand "the branch follows no branch" ;; esac
+p=$(git config "branch.$b.pushRemote" || git config remote.pushDefault)
+[ -z "$p" ] || [ "$p" = "$r" ] || byhand "another remote is set for pushing"
+url=$(git remote get-url --push --all "$r")
+case $url in ""|*$'\n'*) byhand "the remote has no single push address" ;; esac
+case $url in
+  *://*) a=${url#*://}; w=${a%%/*}; url="${url%%://*}://${w##*@}${a#"$w"}" ;;
+  *) a=${url%%:*}; case $a in "$url"|*/*) ;; *@*) url=${url##"${a%@*}@"} ;; esac ;;  # user@host:path
+esac
+
+to=$r/${ref#refs/heads/}; new=""
+if [ -n "$seen" ] && git show-ref --verify --quiet "$seen"; then set -- "$seen..HEAD"
+else set -- HEAD --not "--remotes=$r"; new=", not seen there"; fi
+n=$(git rev-list --count "$@")
+if [ "$n" -eq 0 ]; then echo "push: nothing"
+elif [ -n "$mode" ]; then
+  if [ "$want" != "$tip" ] || [ "$shown" != "$to" ]; then echo "changed since it was shown: read it again"; stop; fi
+  out=$(git push --no-follow-tags --no-recurse-submodules "$r" "$want:$ref" </dev/null 2>&1); rc=$?
+  printf '%s\n' "$out" | while IFS= read -r l; do say "$l"; done
+  [ $rc -eq 0 ] || stop
+  [ -n "$up" ] || git branch -q -u "$r/$b" "$b" 2>/dev/null
+  say "pushed: $n to $to"; exit 0
+else
+  say "push: $n to $to$new"
+  git -c log.showSignature=false log -n 20 --no-color --format='  %h %s' "$@" | while IFS= read -r l; do say "$l"; done
+  [ "$n" -le 20 ] || echo "  and $((n - 20)) more"
+  say "address: $url"; echo "tip: $tip"
+fi
+[ -n "$new" ] || { m=$(git rev-list --count "HEAD..$seen"); [ "$m" -eq 0 ] || echo "behind: $m"; }
+[ -z "$mode" ] || stop
