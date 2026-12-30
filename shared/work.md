@@ -346,7 +346,7 @@ Code, changelog and version land on the target in one changeset, and the archive
 **repo.** Checked in this order before switching to another branch; a stop switches nothing.
 
 1. A rebase is open, `test -d "$(git rev-parse --git-path rebase-merge)" || test -d "$(git rev-parse --git-path rebase-apply)"` exits 0: say to finish or abort it, stop.
-2. On `work/<slug>`, `git ls-files ':/<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/STATUS.md' | while IFS= read -r f; do grep '^step: execute' "$f"; done` reads its state file, from any folder (quoted, so zsh doesn't expand it). A match: the runner owns the checkout; say so, stop.
+2. On `work/<slug>`, `git ls-files ':/<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/STATUS.md' | while IFS= read -r f; do grep '^step: execute' "$f"; done` reads its state file, from any folder (quoted, so zsh doesn't expand it; `<root>` without a leading `./`, and with `root: .` the path is `:/work/…`). A match: the runner owns the checkout; say so, stop.
 3. `git worktree list --porcelain | grep -B2 -x 'branch refs/heads/<branch>'` matches, `<branch>` being the one to switch to: it is open in another worktree; name the folder, stop.
 4. Uncommitted changes: ask.
 5. `docs/design/` holds files: ask to save and close them in the design tool.
