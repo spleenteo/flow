@@ -210,7 +210,7 @@ Open with what you reloaded, in five lines — work, phase and slice, cost so fa
 
 One message, five questions, each with the answer this skill proposes from what it already knows. The user corrects what's wrong and answers what's missing. If the request touches a sensitive area of the profile, the message also carries the raise (`## Profile`).
 
-1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (`flow-base` set, from `/flow:quick`), propose the requests of `git config --get-all branch.work/<slug>.flow-request`.
+1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (`flow-base` set, from `/flow:quick`), propose the requests of its quick file and config, read as the work reference, § The quick file, **Reading**, says, with the arguments of § Creating the home › A branch adopted from /flow:quick.
 2. **Code name?** On an adopted branch it is settled: the branch's slug. Otherwise propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
 3. **Source material?** Call transcripts, threads, notes. If yes, the frame starts from them with `framing-doc`.
 4. **The visible-outcome test.** *Can you already say in one sentence what changes for the product's users, without answering "it depends"?* **Yes** → technical work: skip to slicing. **No** → product work: start from the frame. State your reading: *"I read this as product work: describing the outcome I'd say 'it depends on which pages change'. If it's already defined for you, I'll skip to slicing."*
@@ -226,7 +226,7 @@ If the doubt is about the domain (what the code does today, which rule applies),
 
 The work opens on branch `work/<slug>` in the current checkout, with its dated folder under `docs/work/`. No worktree unless the user asks. Commands: the work reference, § Creating the home.
 
-An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how).
+An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how). The quick file leaves in the commit that holds `STATUS.md`, which takes over its requests and context.
 
 Then write the profile's answers (`## Profile`, § Writing) and commit them there. Write `STATUS.md` in it as § `STATUS.md` (repo) says: `description` is the answer to question 1, **Entry** is the visible-outcome test answer, and `base:` records the branch the work was cut from, `stacks:` the confirmed stacks, `tests:` only when the user accepted a raise. `phase:`, `slice:` and `step:` are kept current as that section says: without them an interrupted work shows up the next morning as finished, or as never started.
 
