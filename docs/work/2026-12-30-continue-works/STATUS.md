@@ -1,8 +1,8 @@
 ---
 status: open
 phase: slice
-slice: V1
-step: execute
+slice: V2
+step: plan
 work: continue-works
 stacks: [generic]
 base: main
@@ -19,7 +19,7 @@ description: "Pick up any open work without remembering which command started it
 
 ## Slices
 
-- [ ] V1 — `/flow:quick` keeps a file while the branch is open, and resumes from anywhere
+- [x] V1 — `/flow:quick` keeps a file while the branch is open, and resumes from anywhere
 - [ ] V2 — `/flow:continue`
 - [ ] V3 — `/flow:project` in a git repo
 
@@ -36,3 +36,4 @@ description: "Pick up any open work without remembering which command started it
 - 2026-12-30 — impact — two agents, 43 findings before merging duplicates, all applied to V1-V3; project lenses: none; the `$0` bug in `/flow:dev` ships apart as 0.7.1 — remaining: bring 0.7.1 in, then plan V1
 - 2026-12-30 — V1 plan — 14 tasks, 5 deviations recorded; v0.7.1 merged in — remaining: plan review
 - 2026-12-30 — V1 plan review — 11 findings (1 high, 4 medium, 6 low), all fixed in the plan — remaining: execute V1
+- 2026-12-30 — V1 closed — 14 tasks, Gate green at e9f3039; the owner's live run found two gaps, both fixed and run again — remaining: plan V2 — runner 53 min

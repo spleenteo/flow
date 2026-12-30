@@ -56,6 +56,14 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 - `shared/work.md` § Changelog outside a work held no path to the way out, so it gains one instead of having one updated.
 - The pull request case runs headless with a stub `gh`; the user checks the real one.
 
+**V1 — done on 2026-12-30**
+
+`/flow:quick` keeps `<root>/work/quick/<slug>.md` while a quick branch is open: written with the approved changes, removed at the close, read back from the branch's history, moved into `STATUS.md` on a hand-over. A branch resumes by name, also from another computer. The skill was cut first, with design help and the way out in `on-demand.md`, and ends at 12,177 bytes. Git scripts and headless runs on throwaway repos passed every Done item.
+
+The hard part was telling a closed branch from an open one when it has two copies: three fix rounds on T2, one more from the final review, and a last sentence reworded in session. A `work/<slug>` pushed before `/flow:dev` adopted it was left open and given to V2.
+
+The owner's live run, on a real pull request, passed (same request, one entry, one version, no file) and found two gaps the automatic runs had not: a request typed during the close was lost when the session stopped at Flow's question about it, and an answer that led to no change was asked again. A request is now recorded as waiting before any question (`flow-waiting`), and an answer with nothing to commit goes in the message of the commit that removes the file. Both cases were run again headless and pass. Known limit: an answer given after that commit is not kept.
+
 ## V2 — `/flow:continue`
 
 **In**
