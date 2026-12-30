@@ -22,7 +22,7 @@ Then the search, alone in its Bash call, timeout 120000, from the current folder
 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work"
 ```
 
-Outside a repository it exits 1 and still lists the projects: not an error.
+Outside a repository it says `not a git repository` and lists the projects only.
 
 ## Show
 
