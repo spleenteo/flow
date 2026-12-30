@@ -1,6 +1,7 @@
 ---
 name: quick
 description: "Use for a small change whose outcome is clear: a small feature, a frontend redesign, a new section, a component, a small query in a controller or presenter. Triggers include \"/flow:quick\" and \"quick change\". One branch per request, atomic commits, a merge into the branch you started from. For anything whose outcome depends on open choices, /flow:dev."
+allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" *)
 ---
 
 # Flow: quick
@@ -33,7 +34,7 @@ In this order:
 
 1. The old configuration file, named by the row above. Present, even beside `.flow.yml`: stop and point to `/flow:dev`, which upgrades it.
 2. The release check (§ Release check), once, with the installed version in `${CLAUDE_PLUGIN_ROOT}/.version`.
-3. A name: when the whole argument may be the slug of an open `quick/<slug>`, § The quick file, **By name**, before any check on the current branch; anything else is a request. After a switch, step 1 again on that branch, then on.
+3. A name: when the whole argument matches `^[a-z0-9-]+$`, run `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" quick/<slug>`, alone in its Bash call, timeout 120000, and follow § The quick file, **By name**, before any check on the current branch; anything else is a request. After a switch, step 1 again on that branch, then on.
 4. `.flow.yml` alone: `root` (default `docs`), `stacks`, `merge`, `changelog`, `territories`. Resolve the territories (§ Resolution) before any file under `docs/` is read.
 5. The guidelines file, the `applies: always` files and those whose globs match the request's likely paths (§ Guidelines folder; on a territory the contract's Reads rows for `/flow:quick`). Matched again on the files touched.
 6. Test level, sensitive areas and Gate: from the guidelines file, else the presets merged (§ Presets), else asked and held for this session only. Nothing is written; `/flow:dev` records them. The presets' `## Rules` apply to every edit.
@@ -41,7 +42,7 @@ In this order:
 
 ## Branch
 
-On `quick/*`, not merged (§ The quick file, **By name**, has the test; with `merge: pr`, the pull request's state decides, else ask): resume with **On a resume** (1), then **Reading**, then the rest of **On a resume**. Show the dates, mother, context, requests done, still to do and waiting, `git log --oneline <mother>..HEAD` and `git status --short`. A new request there, the close included: first record it (§ The quick file, **Waiting**), then ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so, name its waiting requests and start from its mother.
+On `quick/*`, not merged by its row (step 3's call, with this slug; `possibly` or `merged, newer commits …`: ask): resume with **On a resume** (1), then **Reading**, then the rest of **On a resume**. Show the dates, mother, context, requests done, still to do and waiting, `git log --oneline <mother>..HEAD` and `git status --short`. A new request there, the close included: first record it (§ The quick file, **Waiting**), then ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so, name its waiting requests and start from its mother.
 
 With `branch.quick/<slug>.flow-entry` set, take the changelog entry out (§ Changelog outside a work) before another commit, a rebase, a merge of the mother or the way out.
 
@@ -60,7 +61,7 @@ EOF
 git config --add branch.quick/<slug>.flow-request "$l"
 ```
 
-`<request>` is typed on one line, any line breaks as spaces, here and in the quick file. Later requests are added with the last four lines only. The quick file comes with the first commit. `quick/*` stays out of every `work/*` scan. For the whole skill: § Before a switch before every switch; before a rebase, when `docs/design/` holds files, ask the user to save and close them in the design tool.
+`<request>` is typed on one line, any line breaks as spaces, here and in the quick file. Later requests are added with the last four lines only. The quick file comes with the first commit. `quick/*` stays out of every `work/*` scan. For the whole skill: `cd "$(git rev-parse --show-toplevel)"` first in each call but the script's; § Before a switch before every switch; before a rebase, when `docs/design/` holds files, ask the user to save and close them in the design tool.
 
 ## Loop
 
