@@ -1,6 +1,6 @@
 ---
 name: project
-description: Use when planning and running a project that isn't software, where people do the work over weeks or months. A renovation, a client engagement, a strategy, a personal plan. Triggers include "/flow:project", "let's plan X", "open the project X", "resume X", "next slice of X". Lives in a folder, never in a code repo; a slice that turns out to be software hands off to /flow:dev.
+description: Use when planning and running a project that isn't software, where people do the work over weeks or months. A renovation, a client engagement, a strategy, a personal plan. Triggers include "/flow:project", "let's plan X", "open the project X", "resume the project X", "next slice of X". Lives in a folder, never in a code repo; a slice that turns out to be software hands off to /flow:dev.
 ---
 
 # Flow: project
@@ -78,14 +78,24 @@ Right after the dependency check: the work reference, § Release check, with the
 
 ## On start: open or resume
 
-The dependency check (`## Dependencies`) and the release check have already run. Once the home is known, check it and its sub-projects for old traces as the work reference, § Upgrade, says. When there are some, follow that section: one message, one question, and the run ends there, opening or resuming nothing.
+The dependency check (`## Dependencies`) and the release check have already run.
+
+**Called with a path.** The argument is an absolute path to a folder whose `STATUS.md`, opened with the Read tool, has a `project:` line: that folder is the home (with `parent:` set and not `null`, the folder above is). The path answers "Resume there, or open a new project?": resume without asking it. Anything else is a request.
+
+Once the home is known, check it and its sub-projects for old traces as the work reference, § Upgrade, says. When there are some, follow that section: one message, one question, and the run ends there, opening or resuming nothing.
+
+The line between the two `EOF` is the home, as it is:
 
 ```bash
-rg "^phase:" <home>/STATUS.md <home>/*/STATUS.md 2>/dev/null
+IFS= read -r h <<'EOF'
+<home>
+EOF
+find "$h" -maxdepth 2 -name STATUS.md | while IFS= read -r f; do printf '%s  %s\n' "$f" "$(grep -m1 '^phase:' "$f")"; done
 ```
 
 - No `STATUS.md` → new project (Step 1).
-- `phase:` other than `done` → say so and ask:
+- `phase: done` → the archive offer of Step 6.
+- `phase:` other than `done` → say so and ask (called with a path: say so and resume):
 
 > "`Kitchen-renovation` is at slice **S3**, step **execute**, last log 2026-08-28. Resume there, or open a new project?"
 
