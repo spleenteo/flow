@@ -6,3 +6,6 @@
 - What the user says is recorded before Flow asks a question about it: a session can stop at any question.
 - An interruption is tested at a question Flow asks, not only between two steps.
 - A search in a branch's history excludes both sides of its mother, local and remote.
+- A path that jumps into a later step lists again what the earlier steps would have read.
+- A new way into a closing step is tried with each value of the settings that step reads, `merge: pr` with a request already open included.
+- A value read from git, a branch name included, is checked for its characters before it is pasted into a shell command.

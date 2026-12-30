@@ -1,8 +1,8 @@
 ---
 status: open
 phase: slice
-slice: V2
-step: execute
+slice: V3
+step: plan
 work: continue-works
 stacks: [generic]
 base: main
@@ -20,7 +20,7 @@ description: "Pick up any open work without remembering which command started it
 ## Slices
 
 - [x] V1 — `/flow:quick` keeps a file while the branch is open, and resumes from anywhere
-- [ ] V2 — `/flow:continue`
+- [x] V2 — `/flow:continue`
 - [ ] V3 — `/flow:project` in a git repo
 
 ## Pending proposals
@@ -40,3 +40,4 @@ description: "Pick up any open work without remembering which command started it
 - 2026-12-30 — V2 plan — 13 tasks, 6 deviations recorded — remaining: plan review
 - 2026-12-30 — V2 plan review — 14 findings (2 high); plan rewritten around a script, 16 tasks — remaining: second review
 - 2026-12-30 — V2 plan, second review — 16 findings (1 high), fixed in the draft script and the plan, one search for all; the draft passes 125 checks — remaining: execute V2
+- 2026-12-30 — V2 closed — 14 tasks, Gate green, three lows fixed after the runner; the owner's live run on GitHub passed — remaining: plan V3 — runner 68 min

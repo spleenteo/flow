@@ -111,6 +111,12 @@ The owner's live run, on a real pull request, passed (same request, one entry, o
 - From V1: `/flow:quick <name>` on a branch that is only on the remote now asks before switching.
 - Still listed: a merged branch with requests waiting, a work merged before its last slice whose home is still open where it was merged. Listed but not handed over: a name outside `[a-z0-9-]`, a branch not fetched. `README.md` holds no count of the commands: its table gains a row.
 
+**V2 — done on 2026-12-30**
+
+What is open is computed by one script, `shared/scripts/open-work`: `/flow:continue` lists from it, `/flow:dev`, `/flow:quick` and `/flow:changelog` read a branch's row. The plan was written twice: the first version left the search in prose, and its review found a remote branch name that ran commands and an archived work adopted again. Execution showed that the risk sits where a command enters a sequence halfway: resuming an archived or closed work skipped the `applies: always` guidelines (two more rounds on T6, and one headless run of three still read them late), and a work archived with its pull request open was told to propose one. Rulings: the project search follows a symlinked home (`find -H`); the check tasks had no task review.
+
+After the runner, three of its lows were fixed: an unchecked branch name no longer enters the `open-work` command (three headless runs on a hostile name stop before using it), the callers wait 180 seconds, past the script's own 143, and the README opens a named work with `/flow:dev <name>`. The other lows stay open, in [V2-ledger.md](V2-ledger.md). The owner's live run on GitHub passed: the squashed branch not listed, the open one resumed by its number, a "continua" inside a step going on with it, no permission prompt seen (the session's permission mode wasn't noted). Not tried: Linux, and the pick of an archived work with an open request on GitHub.
+
 ## V3 — `/flow:project` in a git repo
 
 **In**
