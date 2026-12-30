@@ -1,6 +1,6 @@
 ---
-status: open
-phase: slice
+status: closed
+phase: done
 slice: null
 step: null
 work: quick-dev
@@ -37,3 +37,4 @@ description: "A quick path for micro features, without shaping and with fewer te
 - 2026-12-29 — V1 closed — /flow:quick up to the merge, five live runs, Gate green — remaining: V2 plan — wall-clock not measured (live runs included) — cost not measured
 - 2026-12-30 — V2 plan and review — two rounds, 16 findings (1 high, 7 medium, 8 low), all fixed in the plan; the entry moves before the one Gate — remaining: execute V2 — agents 15 min — cost not measured
 - 2026-12-30 — V2 closed — the changelog from a quick branch and changelog: none, live closes passed, Gate green — remaining: the closing sequence — execution 24 min — cost not measured
+- 2026-12-30 — closed — two slices done; the site shows the quick path and gains a page for the commands, asked at the close — remaining: changelog, archive, merge — wall-clock and cost not measured
