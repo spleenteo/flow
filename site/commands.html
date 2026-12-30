@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Commands · Flow</title>
-  <meta name="description" content="The eight commands of Flow, a Claude Code plugin: when to use each one, what to type and what happens next.">
+  <meta name="description" content="The nine commands of Flow, a Claude Code plugin: when to use each one, what to type and what happens next.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Commands · Flow">
   <meta property="og:description" content="When to use each Flow command, what to type and what happens next.">
@@ -40,7 +40,7 @@
       <a class="pill-link" href="https://github.com/spleenteo/flow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>spleenteo/flow</a>
     </nav>
     <div class="container">
-      <h1>Eight commands.<br>Most days you need two.</h1>
+      <h1>Nine commands.<br>Most days you need two.</h1>
       <p class="subhead">Use <a href="#dev"><code>/flow:dev</code></a> for work that needs thinking through and <a href="#quick"><code>/flow:quick</code></a> for small changes. Type them in Claude Code, inside your project, with your request after them if you like.</p>
     </div>
   </header>
@@ -52,7 +52,7 @@
         <ul class="pick-list">
           <li><a href="#dev"><span>Build a feature, or anything with open choices</span><code>/flow:dev</code></a></li>
           <li><a href="#quick"><span>Make a small change you can describe in one sentence</span><code>/flow:quick</code></a></li>
-          <li><a href="#dev"><span>Pick up a work from another day</span><code>/flow:dev</code></a></li>
+          <li><a href="#continue"><span>Pick up a work from another day</span><code>/flow:continue</code></a></li>
           <li><a href="#project"><span>Plan something that isn't software</span><code>/flow:project</code></a></li>
           <li><a href="#brainstorm"><span>Turn a vague idea into a description</span><code>/flow:brainstorm</code></a></li>
           <li><a href="#grill"><span>Find the holes in a plan</span><code>/flow:grill</code></a></li>
@@ -75,7 +75,7 @@
             <h3>What to type</h3>
             <pre class="type"><code>/flow:dev
 /flow:dev let customers reorder a past order
-resume mobile-menu</code></pre>
+/flow:dev mobile-menu</code></pre>
             <h3>What happens</h3>
             <ol>
               <li>Asks five short questions, each with a proposed answer, and searches what the project already knows.</li>
@@ -131,6 +131,27 @@ resume mobile-menu</code></pre>
             </ol>
             <h3>What it leaves</h3>
             <p>A folder you choose, never inside a code repo. A slice that is software goes to <code>/flow:dev</code>.</p>
+          </div>
+        </article>
+        <article class="doc" id="continue">
+          <header>
+            <code class="command">/flow:continue</code>
+            <h2>Pick up what you left open</h2>
+            <p>You come back to a work, a small change or a project and don't remember its name, or which command started it.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:continue
+/flow:continue mobile-menu</code></pre>
+            <p>The last one goes straight to the open item with that name.</p>
+            <h3>What happens</h3>
+            <ol>
+              <li>Looks for open branches, here and on the remote, and for projects in the current folder and two levels below.</li>
+              <li>Lists them with where each one stands. A branch only on the remote is listed apart, with its last author.</li>
+              <li>Hands the one you pick to <code>/flow:dev</code>, <code>/flow:quick</code> or <code>/flow:project</code>, which resumes it.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>Nothing: it writes no file and switches no branch. The command it hands over to does the work.</p>
           </div>
         </article>
         <article class="doc" id="brainstorm">

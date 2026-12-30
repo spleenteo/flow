@@ -1,6 +1,6 @@
 # Architecture
 
-`flow` is a Claude Code plugin that runs work one slice at a time and keeps its state on disk. `/flow:dev` takes software work in a repository from idea to a branch merged after an ok (locally, or by pull request when configured), and `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan, and `/flow:project` runs a project that people carry out over weeks or months; `/flow:brainstorm` and `/flow:grill` are the dialogue for an idea that isn't clear, `/flow:design` draws a work's screens or artifacts (from the project's design system, or as a Claude artifact), and `/flow:changelog` and `/flow:archive` close a software work. The conductors run planning, review, impact and execution on Flow's own agents, and hand shaping, breadboarding and framing to the `shaping-skills` plugin, which they check for at start but never install.
+`flow` is a Claude Code plugin that runs work one slice at a time and keeps its state on disk. `/flow:dev` takes software work in a repository from idea to a branch merged after an ok (locally, or by pull request when configured), and `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan, and `/flow:project` runs a project that people carry out over weeks or months; `/flow:continue` lists what is open and hands the chosen one to its command; `/flow:brainstorm` and `/flow:grill` are the dialogue for an idea that isn't clear, `/flow:design` draws a work's screens or artifacts (from the project's design system, or as a Claude artifact), and `/flow:changelog` and `/flow:archive` close a software work. The conductors run planning, review, impact and execution on Flow's own agents, and hand shaping, breadboarding and framing to the `shaping-skills` plugin, which they check for at start but never install.
 The repository, the marketplace and the plugin are all named `flow`.
 
 The skills are the source of truth. This page describes them and links to them; where the two disagree, the skill wins. Plugin skills are invoked as `/plugin-name:skill-name`, hence `/flow:dev` ([skills](https://code.claude.com/docs/en/skills)). Skills that aren't user-invocable (`flow:docs`, the stack presets, the design adapters such as `flow:design-pen`) and Flow's agents are named `flow:<name>`, without a slash.
@@ -148,6 +148,10 @@ Taken from [`skills/dev/SKILL.md`](../skills/dev/SKILL.md) and [`shared/work.md`
 - **Changelog.** Asked after the review and before the Gate, every time, only when the mother is the default branch and something changes for the product's users, or a guideline asks for a version at this merge; otherwise one line says why it is skipped. `flow:docs` composes the entry; the repo, or the adapter of a `changelog` territory, stores it. When the Gate is red or the mother moves, the entry is taken out (dropped while it is the unpushed tip, else reverted) and written again before the Gate runs again. `changelog: none` turns entry and version off. The steps: [Changelog outside a work](../shared/work.md#changelog-outside-a-work).
 - **Way out.** A migration, a new dependency, a sensitive area or an outcome that depends proposes `/flow:dev`. On a yes the branch is renamed `work/<slug>`; `/flow:dev` adopts it, moving the quick file's content to `STATUS.md`, and its close merges into the mother, not the default branch.
 
+## Picking up what is open
+
+`/flow:continue` ([`skills/continue/SKILL.md`](../skills/continue/SKILL.md)) is for resuming when you don't remember which command started something. It runs one script, [`shared/scripts/open-work`](../shared/scripts/open-work), which finds the `work/*` and `quick/*` branches, here and on the remote, and the projects in the current folder and two levels below. Closed ones are counted, not listed; a branch only on the remote is listed apart, with its last author. You pick a number or a name, and `/flow:continue` hands over to `/flow:dev`, `/flow:quick` or `/flow:project`, which holds the rules for resuming. `/flow:continue` itself writes nothing and switches no branch. `/flow:dev` and `/flow:quick` read the same script's rows to resume by name. How a row reads: [Finding what is open](../shared/work.md#finding-what-is-open); when a branch counts as merged: [Merged](../shared/work.md#merged).
+
 ## What a project holds
 
 ```mermaid
@@ -230,7 +234,7 @@ flowchart LR
   subgraph plugin["plugin copy, CLAUDE_PLUGIN_ROOT"]
     deplist["dependencies.md"]
     agentdir["agents: planner, plan-reviewer, impact, slice-runner, executor, task-reviewer, change-reviewer, screen-checker"]
-    skilldir["skills: dev, quick, project, brainstorm, grill, changelog, archive, docs, design, design adapters, stack presets"]
+    skilldir["skills: dev, quick, project, continue, brainstorm, grill, changelog, archive, docs, design, design adapters, stack presets"]
     shared["shared/work.md, shared/territories.md"]
   end
   subgraph session["the session"]
