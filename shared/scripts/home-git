@@ -13,7 +13,8 @@
 #                exist yet
 #   push         after the user's ok: publishes <tip>, the full sha of the tip:
 #                line, and only while HEAD, the target and the address are
-#                still those
+#                still those. It first asks the remote what it holds, and
+#                refuses to publish more commits than were listed
 #
 # Lines, `key: value`, the ones that apply:
 #   git: plain | ignored | root | inside | unknown, <why>
@@ -32,7 +33,7 @@
 usage() { echo "usage: home-git [push <full sha>], the home's path on standard input" >&2; exit 2; }
 mode=${1:-}; want=${2:-}
 case $mode in
-  -h|--help) sed -n '3,30p' "$0"; exit 0 ;;
+  -h|--help) sed -n '3,32p' "$0"; exit 0 ;;
   "") [ $# -eq 0 ] || usage ;;
   push) case $want in ""|*[!0-9a-f]*) usage ;; esac; [ $# -eq 2 ] || usage; case ${#want} in 40|64) ;; *) usage ;; esac ;;
   *) usage ;;
@@ -48,6 +49,8 @@ say() { local c=${1//$'\302'[$'\200'-$'\237']/ }; printf '%s\n' "${c//[[:cntrl:]
 # the end of a reading; a push that gets here is refused
 stop() { [ -z "$mode" ] || { echo "home-git: not pushed" >&2; exit 1; }; exit 0; }
 byhand() { say "push: by hand, $1"; stop; }
+# git's own words, without the user of the address: it can be a token
+masked() { local l; while IFS= read -r l; do [ -z "$ui" ] || { l=${l//"$ui@"/}; l=${l//"${ui%%:*}@"/}; }; say "$l"; done; }
 
 # the nearest folder that exists, as it is on disk
 rest=""; d=$h
@@ -94,14 +97,16 @@ url=$(git remote get-url --push --all "$r")
 case $url in ""|*$'\n'*) byhand "the remote has no single push address" ;; esac
 # the commits are counted against what was fetched: it has to be the same place
 [ "$(git remote get-url "$r")" = "$url" ] || byhand "it pushes to another address than it fetches from"
-# the address is shown without what can hold a secret: user, password, query
-secret=""; case $url in *[?#]*) secret=${url#*[?#]} ;; esac
+# a local path holds no secret: shown and compared whole. Any other address is
+# shown without its user and password, and one with a query isn't shown at all
+ui=""
 case $url in
-  *://*) a=${url#*://}; w=${a%%/*}; url="${url%%://*}://${w##*@}${a#"$w"}" ;;
-  *) a=${url%%:*}; case $a in "$url"|*/*) ;; *@*) url=${url##"${a%@*}@"} ;; esac ;;  # user@host:path
+  [/.]*) ;;
+  *[?#]*) byhand "the address may hold a secret" ;;
+  *://*) a=${url#*://}; w=${a%%/*}; case $w in *@*) ui=${w%@*} ;; esac; url="${url%%://*}://${w##*@}${a#"$w"}" ;;
+  *) a=${url%%:*}; case $a in "$url"|*/*) ;; *@*) ui=${a%@*}; url=${url##"$ui@"} ;; esac ;;  # user@host:path
 esac
-case $url in *@*) byhand "the address may hold a password" ;; esac
-url=${url%%[?#]*}
+case $url in [/.]*) ;; *@*) byhand "the address may hold a password" ;; esac
 
 to=$r/${ref#refs/heads/}; new=""
 if [ -n "$seen" ] && git show-ref --verify --quiet "$seen"; then set -- "$seen..HEAD" --  # `--`: a file may be called HEAD
@@ -110,8 +115,19 @@ n=$(git rev-list --count "$@") || byhand "git could not list the commits"
 if [ "$n" -eq 0 ]; then echo "push: nothing"
 elif [ -n "$mode" ]; then
   if [ "$want" != "$tip" ] || [ "$shown" != "$to" ] || [ "$addr" != "$(say "$url")" ]; then echo "changed since it was shown: read it again"; stop; fi
+  # what was fetched may be from an earlier address: the count is redone against
+  # the branches the remote holds now
+  if ! out=$(git ls-remote --heads "$r" </dev/null 2>&1); then printf '%s\n' "$out" | masked; stop; fi
+  have=""
+  while read -r sha name; do
+    case $sha in ""|*[!0-9a-f]*) continue ;; esac
+    if git cat-file -e "$sha^{commit}" 2>/dev/null; then have="$have^$sha"$'\n'
+    elif [ "$name" = "$ref" ]; then echo "the remote has commits this clone lacks: git fetch --prune, then read it again"; stop; fi
+  done <<< "$out"
+  m=$(printf %s "$have" | git rev-list --count --stdin "$want" --) || m=""
+  if [ -z "$m" ] || [ "$m" -gt "$n" ]; then echo "the push would publish more than was listed: git fetch --prune, then read it again"; stop; fi
   out=$(git push --no-follow-tags --no-recurse-submodules "$r" "$want:$ref" </dev/null 2>&1); rc=$?
-  printf '%s\n' "$out" | while IFS= read -r l; do [ -z "$secret" ] || l=${l//"$secret"/...}; say "$l"; done
+  printf '%s\n' "$out" | masked
   [ $rc -eq 0 ] || stop
   [ -n "$up" ] || git branch -q -u "$r/$b" "$b" 2>/dev/null
   say "pushed: $n to $to"; exit 0
