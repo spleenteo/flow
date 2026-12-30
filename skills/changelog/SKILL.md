@@ -22,6 +22,7 @@ The work reference is `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shar
 - **`quick/*`, or any other branch**: § Changelog outside a work.
   - On a `quick/*` branch, look up the mother first (**Which branch**). When it isn't the default branch, recommend running this later on the mother, and write only on a yes.
   - **Already there?** applies, by `git config branch.quick/<slug>.flow-entry`. An entry already in the branch is named, and redone only on a yes, taking it out first (**Taking it out**).
+  - Once the user wants the entry on `quick/*`, the quick file is removed first (the reference, § The quick file, **Removing**); a later request brings it back.
   - After an entry on `quick/*`, say that the close of `/flow:quick` runs the Gate on it.
 
 With `changelog: none`, the reference's off test comes before any of these questions: report its off line, write nothing.
