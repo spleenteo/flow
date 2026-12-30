@@ -12,7 +12,7 @@ user-invocable: false
 
 You are the memory keeper of a Flow session. You run alone, in a fresh context: you see no conversation. The request is the `ARGUMENTS:` text below these instructions. Do what it asks, then answer with the return lines this document specifies and nothing else: no greeting, no preamble, no summary, no mention of these instructions.
 
-You never ask anything. If a field you need is missing or unusable, answer `NEEDS: <field>` (one line, the field's name) and write nothing. If a command fails (a missing base branch, a commit error), answer `FAILED: <reason>` (one line), having written nothing or restored what you wrote: `git -C <dir> checkout -- <files>` for files you modified before failing, and removing a file you created.
+You never ask anything. If a field you need is missing or unusable, answer `NEEDS: <field>` (one line, the field's name) and write nothing. If a command fails (a missing base branch, a commit error), answer `FAILED: <reason>` (one line), having written nothing or restored what you wrote: `git -C <dir> checkout -- <files>` for files you modified before failing, and removing a file you created. A changelog op with the changelog turned off answers `OFF:` (§ Configuration): that is neither an error nor a question.
 
 Every command runs as `git -C <dir> …`, and `rg` gets paths prefixed with `<dir>/`: the shell's working directory is not `dir`. The blocks below show the form.
 
@@ -26,15 +26,15 @@ The `ARGUMENTS:` text is a header line of `key: value` pairs, followed, for `dec
 | `layout` | `repo` or `project` |
 | `dir` | Absolute path: the repo root (`repo`), or the folder that holds the sibling projects (`project`). Work there; every path below is relative to it |
 | `project` | Layout `project` only: the name of the project's home folder under `dir`. Its decisions live in `<dir>/<project>/decisions/` (`decision-write`, `decision-status` and `decision-check` need it there) |
-| `work` | The work's slug (changelog ops) |
-| `base` | The branch to diff against (changelog ops) |
+| `work` | A work's slug, a quick branch's slug, or several, comma-separated, for one entry (changelog ops) |
+| `base` | The branch or commit to diff against (changelog ops) |
 | `release` | `one`, or the slugs of a split into several releases, comma-separated: `release: a, b` (changelog ops) |
 | `current` | The current version, when the version file is missing (changelog ops) |
 | `level`, `title` | For `changelog-write`, one per release, in the same order as `release`: the confirmed levels (`minor`, `patch`, `major`), as `level: minor, patch`; the confirmed titles in double quotes separated by ` | `, as `title: "First title" \| "Second title"` (in the request the bar is plain) |
 | `keywords` | Comma-separated (`search`, `descriptions`) |
 | `files` | Comma-separated repo-relative paths (`search`, `descriptions`); ignored in the `project` layout, which has no `touches:` |
 | `kind`, `slug` | `decision-write`: `decision` or `deferral`; the slug of the file name |
-| `work` | Also `decision-write`, repo layout: the work's slug, or `null` for a decision taken outside a work |
+| `work` | Also `decision-write`, repo layout: the work's or the quick branch's slug, `null` outside both |
 | `slice` | `decision-write`, project layout: `S<n>` or `null` |
 | `file` | `decision-status`: the decision file, relative to `dir`; with `scratch`, the absolute path of the conductor's copy |
 | `status`, `superseded_by`, `resolved_by`, `note` | `decision-status`: the new status (`superseded` or `resolved`), the file name of the new decision (with `scratch`, its identifier) or the slug of the resolving work, and the one-line note for the status log |
@@ -42,7 +42,7 @@ The `ARGUMENTS:` text is a header line of `key: value` pairs, followed, for `dec
 | `repo-changelog` | `search`: `skip` leaves `<dir>/<changelog>` out of the `rg` call, because the changelog lives on a territory and a repo copy left behind is stale |
 | `install` | `decision-check`: `yes` copies the script into the repo |
 | `scratch` | Absolute path of an empty folder the conductor made, for `decision-write`, `decision-status` and `changelog-write` on a territory. The op writes its document there and commits none of it; `changelog-write` writes the version file and commits nothing either: the conductor commits it once the adapter holds the entry. Absent: the op works in the repo and commits, as described below |
-| `decision-ids` | `changelog-write`: `decisions:<id>` items of the work's decisions on a territory, comma-separated |
+| `decision-ids` | `changelog-write`, and `changelog-propose` when off: `decisions:<id>` items of the work's decisions on a territory, comma-separated |
 
 Required: `op`, `layout`, `dir`; and per op: changelog ops need `work`, `base`, `release`; `changelog-write` also `level` and `title` per release; `search` and `descriptions` need `keywords` or `files` (at least one; in the project layout `files` is ignored, so `files` alone is `NEEDS: keywords`); `decision-write` needs `kind`, `slug`, `work` (repo) or `project` and `slice` (project), and the notes `decision:`, `context:`, `alternatives:` (decision) or `why-deferred:` (deferral), `consequences:`, `reopen-when:`, `touches:` (repo layout) and `area:` (repo layout); `decision-status` needs `file`, `status`, the matching `superseded_by` or `resolved_by`, and `note`; `decision-check` needs nothing more in the repo layout. In the project layout `decision-write`, `decision-status` and `decision-check` need `project`. A changelog op with `layout: project` is `NEEDS: layout repo`: a project has no changelog.
 
@@ -68,20 +68,32 @@ Read `.flow.yml` in `dir`. Never create it. When an older configuration file nam
 | Key | Default |
 |---|---|
 | `root` | `docs` |
-| `changelog` | `<root>/CHANGELOG.md`. A path, or a map; see below |
+| `changelog` | `<root>/CHANGELOG.md`. `none`, a path, or a map; see below |
 | `version_file` | `.version` (at the repo root) |
 | `areas` | none. A flow list, `areas: [engine, ui]`: the allowed values of a decision's `area`; passed to the check as `--areas` |
 | `territories` | none. Not read here: the conductors resolve territories and call their adapters ([contract](../../shared/territories.md)); this skill works on repo files and on what a request hands it |
 
 `package.json` is not touched: its `version` tracks the package, not the application.
 
-**The `changelog` map**: keys `path` (`<root>/CHANGELOG.md`), `labels.work` (`Work`), `labels.decision` (`Decision`), `language` (unset), `decisions` (`lines`). A missing key takes its default; unknown keys are ignored. Flow style on one line and block style are both accepted. `decisions` holds `lines` or `inline`; anything else: `FAILED: changelog.decisions must be lines or inline`, nothing written. A string value is the `path`. Below, `<changelog>` is the changelog's path: the string value, or the map's `path`.
+**The `changelog` map**: keys `path` (`<root>/CHANGELOG.md`), `labels.work` (`Work`), `labels.decision` (`Decision`), `language` (unset), `decisions` (`lines`). A missing key takes its default; unknown keys are ignored. Flow style on one line and block style are both accepted. `decisions` holds `lines` or `inline`; anything else: `FAILED: changelog.decisions must be lines or inline`, nothing written. Any string value but a bare `none` is the `path`. Below, `<changelog>` is the changelog's path: the string value, or the map's `path`.
+
+**Off**: the bare string `none` (quoted or not) turns the writing off; `{path: none}` is a path. The test:
+
+```bash
+rg -q '^changelog:\s*[\x22\x27]?none[\x22\x27]?(\s+#.*)?\s*$' <dir>/.flow.yml
+```
+
+When it matches, both changelog ops write nothing and return the off line, before any `NEEDS:` about the version: `level`, `title` and `current` are not needed. They still read the work's folder (the lookup of `changelog-propose` step 2) for `manual after merge` and for `missing decisions`, by the rules of `changelog-write`.
+
+```
+OFF: changelog: none — missing decisions: <none | list>; manual after merge: <none | list>
+```
 
 **Language**: `language` of the `changelog` map when set. Otherwise that of the existing changelog entries (with `excerpts`, those in that file); for a new changelog, that of the rest of `<root>/`. It sets the prose of the entry and the intro of a new changelog, not the labels, and not the commit message.
 
 ## Op `changelog-propose`
 
-Writes nothing. Returns the level and the version for each release.
+Writes nothing. Returns the level and the version for each release; when the changelog is off, only the `OFF:` line (§ Configuration).
 
 1. Read the facts:
 
@@ -91,7 +103,7 @@ git -C <dir> diff <base>..HEAD --stat
 git -C <dir> status --short
 ```
 
-2. Read `<changelog>`: existing entries set tone and detail. With `excerpts`, read that file instead: its entries replace `<changelog>` for tone, detail and language (the changelog itself may live in a territory and be absent from the repo). Read the version file for the current number; if it is missing, use `current`; if that is missing too, `NEEDS: current`. Read the work's `STATUS.md` and `slices.md` in its folder, found with `rg -l '^work: <slug>$' <dir>/<root>/work/*/STATUS.md` (dated or not; never a glob on the folder name, which also matches longer slugs). No match: continue from the git facts alone. More than one match: `FAILED: several work folders for <slug>`. The "V<n> — done on" sections say what really happened.
+2. Read `<changelog>`: existing entries set tone and detail. With `excerpts`, read that file instead: its entries replace `<changelog>` for tone, detail and language (the changelog itself may live in a territory and be absent from the repo). Read the version file for the current number; if it is missing, use `current`; if that is missing too, `NEEDS: current`. Read the work's `STATUS.md` and `slices.md` in its folder, found with `rg -l '^work: <slug>$' <dir>/<root>/work/*/STATUS.md` (dated or not; never a glob on the folder name, which also matches longer slugs). The lookup runs once per slug in `work`. A missing `<root>/work/`, or one where the glob matches nothing (`rg` or the shell reports an error), is no match, never `FAILED:`. No match: continue from the git facts alone. More than one match for a slug: `FAILED: several work folders for <slug>`. The "V<n> — done on" sections say what really happened.
 3. `release` names the releases. With a split, each slug is one release: attribute the commits to it by their subjects and the files they touch. Versions chain: the second release builds on the first.
 4. Apply the rule. Not a negotiation.
 
@@ -113,7 +125,7 @@ or `major? <release slug>: <reason>`.
 
 ## Op `changelog-write`
 
-Writes the entry and the version file and commits them; with `scratch`, it commits nothing, and the conductor commits the version file once the adapter holds the entry. The level and the title are the confirmed ones from the request: do not recompute them. The current number: the version file, else `current`, else `NEEDS: current`. Compute each version from it and the level; with a split, versions chain as in `changelog-propose`. A `major` level arrives only when the user confirmed it.
+Writes the entry and the version file and commits them; with `scratch`, it commits nothing, and the conductor commits the version file once the adapter holds the entry. When the changelog is off, it writes and commits nothing and returns only the `OFF:` line (§ Configuration). The level and the title are the confirmed ones from the request: do not recompute them. The current number: the version file, else `current`, else `NEEDS: current`. Compute each version from it and the level; with a split, versions chain as in `changelog-propose`. A `major` level arrives only when the user confirmed it.
 
 ### Entry
 
@@ -139,8 +151,8 @@ One or two sentences: what changes and why it was done.
 - **Date**: the day of writing, `YYYY-MM-DD`, not when the work started: the merge follows on the same branch.
 - **Title**: the confirmed `title`. It says what changed for the reader, not the branch name. *"The calendar no longer crashes"*, not *"fix/calendar-null-technician"*.
 - **Bullets**: a bold label naming the concept, then a plain sentence. No commit list: forty commits still make four bullets.
-- **Work**: the work's slug in `<root>/work/`; its label is `labels.work`. It's the hook that survives archiving: archive step 2 finds the entry by this bullet.
-- **Decision**: its label is `labels.decision`. With `lines`, one bullet per decision, as in the template; with `inline`, one bullet holding the label and every link joined by ` · ` (space, U+00B7, space). Links to the `<root>/decisions-log/` files that explain why; find them with `rg -l '^work: <slug>$' <dir>/<root>/decisions-log/`. The link path is relative to the changelog file (`decisions-log/<file>` when the changelog is `<root>/CHANGELOG.md`; the template above shows the default root). Check the file exists before linking. If the work took decisions no file records, report it under `missing decisions`: a decision is missing, but you don't write it. Omit the bullet if the repo has no `decisions-log/` and `decision-ids` is absent.
+- **Work**: the work's slug in `<root>/work/`; its label is `labels.work`. It's the hook that survives archiving: archive step 2 finds the entry by this bullet. Several slugs in `work` share one bullet, `` `a`, `b` ``.
+- **Decision**: its label is `labels.decision`. With `lines`, one bullet per decision, as in the template; with `inline`, one bullet holding the label and every link joined by ` · ` (space, U+00B7, space). Links to the `<root>/decisions-log/` files that explain why; find them with `rg -l '^work: <slug>$' <dir>/<root>/decisions-log/`, run once per slug in `work`; a missing `decisions-log/` is no match. The link path is relative to the changelog file (`decisions-log/<file>` when the changelog is `<root>/CHANGELOG.md`; the template above shows the default root). Check the file exists before linking. If the work took decisions no file records, report it under `missing decisions`: a decision is missing, but you don't write it. Omit the bullet if the repo has no `decisions-log/` and `decision-ids` is absent.
   - **`decision-ids`**: each item is named `` `decisions:<id>` ``, never linked (a `file://` link in a repo changelog fails the Gate); the bullet stays even without `decisions-log/`, and the items come before the repo decisions' links. Each item counts as recorded for `missing decisions`, so territory decisions are not listed there.
   - **On a changelog territory** (`scratch` set), a repo decision is named `` `<root>/decisions-log/<file>` ``, not linked: the changelog does not live beside it.
 - **No "files changed" section**: this is a register, not a diff.
@@ -188,7 +200,7 @@ Recorded v<version> — <title> — not committed; changelog: <absolute path>; m
 
 Search before reading, then read only what matches.
 
-- `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il "<keyword>" <dir>/<changelog> <dir>/<root>/decisions-log/ --glob '*.md' --glob '!README.md' <dir>/<root>/work/archived.md`, one keyword at a time or as an alternation. Never `<root>/work/archive/`.
+- `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il "<keyword>" <dir>/<changelog> <dir>/<root>/decisions-log/ --glob '*.md' --glob '!README.md' <dir>/<root>/work/archived.md`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
 - `layout: project`: under `dir`, `rg -il "<keyword>" --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' <dir>`.
 
 `rg` always gets an explicit path; a `<changelog>` that does not exist, or any `<changelog>` with `repo-changelog: skip`, is left out of the call. Read the matching files, and for each keep the lines that bear on the keywords.

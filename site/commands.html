@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commands · Flow</title>
+  <meta name="description" content="The eight commands of Flow, a Claude Code plugin: when to use each one, what to type and what happens next.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Commands · Flow">
+  <meta property="og:description" content="When to use each Flow command, what to type and what happens next.">
+  <meta property="og:image" content="https://spleenteo.github.io/flow/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0B0F14">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&family=Geist+Mono&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  </svg>
+
+  <header class="page-head">
+    <nav class="nav" aria-label="Main">
+      <a class="nav-logo" href="./" aria-label="Flow home"><img src="assets/brand/flow-logo-on-dark.svg" alt="flow" width="106" height="27"></a>
+      <ul class="nav-links">
+        <li><a href="./#kinds">Kinds of work</a></li>
+        <li><a href="./#slices">How a slice goes</a></li>
+        <li><a href="./#state">State on disk</a></li>
+        <li><a href="commands.html" aria-current="page">Commands</a></li>
+        <li><a href="./#install">Install</a></li>
+      </ul>
+      <a class="pill-link" href="https://github.com/spleenteo/flow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>spleenteo/flow</a>
+    </nav>
+    <div class="container">
+      <h1>Eight commands.<br>Most days you need two.</h1>
+      <p class="subhead">Use <a href="#dev"><code>/flow:dev</code></a> for work that needs thinking through and <a href="#quick"><code>/flow:quick</code></a> for small changes. Type them in Claude Code, inside your project, with your request after them if you like.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section light pick" aria-labelledby="pick-title">
+      <div class="container">
+        <h2 id="pick-title">I want to…</h2>
+        <ul class="pick-list">
+          <li><a href="#dev"><span>Build a feature, or anything with open choices</span><code>/flow:dev</code></a></li>
+          <li><a href="#quick"><span>Make a small change you can describe in one sentence</span><code>/flow:quick</code></a></li>
+          <li><a href="#dev"><span>Pick up a work from another day</span><code>/flow:dev</code></a></li>
+          <li><a href="#project"><span>Plan something that isn't software</span><code>/flow:project</code></a></li>
+          <li><a href="#brainstorm"><span>Turn a vague idea into a description</span><code>/flow:brainstorm</code></a></li>
+          <li><a href="#grill"><span>Find the holes in a plan</span><code>/flow:grill</code></a></li>
+          <li><a href="#design"><span>See a screen before it is built</span><code>/flow:design</code></a></li>
+          <li><a href="#changelog"><span>Write the changelog entry you skipped</span><code>/flow:changelog</code></a></li>
+          <li><a href="#archive"><span>Clear away a finished work</span><code>/flow:archive</code></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section light-2" aria-label="The commands">
+      <div class="container docs">
+        <article class="doc" id="dev">
+          <header>
+            <code class="command">/flow:dev</code>
+            <h2>Build software, from idea to merge</h2>
+            <p>A feature, a fix or a rework in a repository, when some choices are still open or the work takes more than one sitting.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:dev
+/flow:dev let customers reorder a past order
+resume mobile-menu</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Asks five short questions, each with a proposed answer, and searches what the project already knows.</li>
+              <li>Defines the work with you, skipping the phases it doesn't need, and cuts it into slices.</li>
+              <li>Plans each slice and has the plan reviewed. <strong>First stop:</strong> you approve the plan.</li>
+              <li>Builds it task by task, each one reviewed, and runs your checks. <strong>Second stop:</strong> you decide whether to go on.</li>
+              <li>Closes with the changelog, the version, the archive and the merge, asking before each one.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>A branch <code>work/&lt;name&gt;</code> and a folder in <code>docs/work/</code> with the state, so any later session can resume. A bugfix is a work with one slice.</p>
+          </div>
+        </article>
+        <article class="doc" id="quick">
+          <header>
+            <code class="command">/flow:quick</code>
+            <h2>Make a small change, without planning</h2>
+            <p>You can say the outcome in one sentence, and it needs no migration, no new dependency and nothing in a sensitive area.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:quick
+/flow:quick add the opening hours under the bread list</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Cuts <code>quick/&lt;name&gt;</code> from the branch you are on.</li>
+              <li>Makes one change, shows it to you and commits it on your ok. Then asks: something else, or close?</li>
+              <li>At the close, brings the branch up to date with origin and offers a review by a fresh agent.</li>
+              <li>Asks about a changelog entry when you started from the default branch and users will notice the change.</li>
+              <li>Runs your checks once and merges after your ok, only if nothing moved in the meantime. Push is a separate question.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>Only the commits and the merge: no work folder, no state file. If the change turns out bigger, <code>/flow:dev</code> takes over the same branch and merges it back where it started. For frontend work it can use the optional <code>impeccable</code> plugin.</p>
+          </div>
+        </article>
+        <article class="doc" id="project">
+          <header>
+            <code class="command">/flow:project</code>
+            <h2>Run a project that people carry out</h2>
+            <p>Work that isn't software and lasts weeks or months: a renovation, a client engagement, a strategy, a personal plan.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:project
+/flow:project plan the kitchen renovation</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Sets what you are willing to spend, in time and money, and what can't change.</li>
+              <li>Cuts the project into slices and checks them against reality: money, time, people, permissions.</li>
+              <li>Plans the actions of one slice at a time, then records what happened. People do the work.</li>
+              <li>Ends with a report: what was done, what it cost, what was learned.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>A folder you choose, never inside a code repo. A slice that is software goes to <code>/flow:dev</code>.</p>
+          </div>
+        </article>
+        <article class="doc" id="brainstorm">
+          <header>
+            <code class="command">/flow:brainstorm</code>
+            <h2>Find out what you want</h2>
+            <p>You have an idea and can't describe it clearly yet.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:brainstorm</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Asks one open question at a time, starting from a real moment.</li>
+              <li>Describes back what it understood, in short parts you can correct.</li>
+              <li>Writes a description someone could plan from.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>One document. <code>/flow:dev</code> and <code>/flow:project</code> run it themselves when the problem isn't clear.</p>
+          </div>
+        </article>
+        <article class="doc" id="grill">
+          <header>
+            <code class="command">/flow:grill</code>
+            <h2>Test a plan before you commit to it</h2>
+            <p>You have a plan, a draft or one doubt, and want the weak points out now.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:grill
+/flow:grill docs/launch-plan.md</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Asks numbered questions in rounds, each with a recommended answer. Answer "yes" to accept it.</li>
+              <li>Looks up facts by itself and asks you only for decisions.</li>
+              <li>Stops when nothing is left assumed.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>The settled answers, in the file you name.</p>
+          </div>
+        </article>
+        <article class="doc" id="design">
+          <header>
+            <code class="command">/flow:design</code>
+            <h2>Draw a screen before building it</h2>
+            <p>You want to see a screen, a page or a flow before anyone writes the code.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:design</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Proposes the medium: a Claude artifact you can click through, or a file in your design tool.</li>
+              <li>Draws from your project's own design system. Screens in a design file are checked by a second agent.</li>
+              <li>Adds the components you approve to the design system.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>The files and their index, in <code>docs/design/</code>. It never commits: that stays with you.</p>
+          </div>
+        </article>
+        <article class="doc" id="changelog">
+          <header>
+            <code class="command">/flow:changelog</code>
+            <h2>Record what shipped</h2>
+            <p>A finished work, or a branch that gathered several quick changes, still needs its changelog entry and version.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:changelog</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Proposes the version, the title and the reason, and waits for your objections.</li>
+              <li>Writes the entry, bumps the version and commits both.</li>
+              <li>Lists the decisions nobody wrote down and the steps to do by hand after the merge.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>An entry in <code>docs/CHANGELOG.md</code> and the new number in <code>.version</code>. <code>/flow:dev</code> and <code>/flow:quick</code> already ask for this when they close; run it by hand when you skipped it.</p>
+          </div>
+        </article>
+        <article class="doc" id="archive">
+          <header>
+            <code class="command">/flow:archive</code>
+            <h2>Put a finished work away</h2>
+            <p>A work or a project is closed and its folder is in the way.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:archive
+/flow:archive mobile-menu</code></pre>
+            <h3>What happens</h3>
+            <ol>
+              <li>Moves the folder to the archive.</li>
+              <li>In a repo, adds a line to the index and repairs the links that pointed to the folder.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>Everything, in the archive. Nothing is deleted.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section dark" id="settings" aria-labelledby="settings-title">
+      <div class="container settings">
+        <div>
+          <h2 id="settings-title">Settings, when you need them</h2>
+          <p class="intro">Flow works with none. To change a default, add a <code>.flow.yml</code> at the root of the project. These are the ones people change most.</p>
+          <p class="intro"><a href="https://github.com/spleenteo/flow#configuration">All the settings</a> are in the README.</p>
+        </div>
+        <dl class="options">
+          <div><dt><code>merge: pr</code></dt><dd>Close with a pull request in place of a local merge.</dd></div>
+          <div><dt><code>changelog: none</code></dt><dd>No changelog entry and no version. You still hear about the steps to do by hand after a merge.</dd></div>
+          <div><dt><code>stacks: [astro, datocms]</code></dt><dd>Which stacks the project uses, when the detected ones are wrong.</dd></div>
+          <div><dt><code>design: pen</code></dt><dd>Lets <code>/flow:design</code> draw in design files, not only in Claude artifacts.</dd></div>
+        </dl>
+      </div>
+      <footer class="footer container">
+        <img src="assets/brand/flow-logo-on-dark.svg" alt="flow" width="86" height="22">
+        <p>A Claude Code plugin by spleenteo · <a href="https://github.com/spleenteo/flow/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/spleenteo/flow/blob/main/CREDITS.md">Credits</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

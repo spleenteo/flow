@@ -6,12 +6,13 @@ A dependency counts as present when a skill listed in the session has its name, 
 
 | Source | Install as | Skills | Need | Used by |
 |---|---|---|---|---|
-| shaping-skills | `shaping-skills@flow` | `shaping`, `breadboarding`, `framing-doc` | required for the definition phases | both flows |
+| shaping-skills | `shaping-skills@flow` | `shaping`, `breadboarding`, `framing-doc` | required for the definition phases | `/flow:dev` and `/flow:project` |
 | shaping-skills | `shaping-skills@flow` | `kickoff-doc` | required for its phase | `/flow:project` only |
 | datocms | `datocms@datocms-skills` | `datocms-cda`, `datocms-frontend-integrations`, `datocms-structured-text`, `datocms-cli`, `datocms-content-modeling` | optional (datocms) | `flow:stack-datocms` preset |
 | rails-development | `rails-development@skills` | `rails-patterns`, `testing-patterns` | optional (rails) | `flow:stack-rails` preset |
+| impeccable | `impeccable@impeccable` | `impeccable` | optional | `/flow:quick` and `/flow:dev` |
 
-Per-stack rows (Need `optional (<stack>)`) are reported only in a project of that stack.
+Per-stack rows (Need `optional (<stack>)`) are reported only in a project of that stack. A plain `optional` row is reported in every repo.
 
 The design tool (the Pencil app or its `pen` CLI for `design: pen`) is not a skill and is not listed here: `/flow:design` checks it through its adapter's `## Requires`, and `install.sh` does not.
 
@@ -58,6 +59,21 @@ claude plugin marketplace add thoughtbot/skills --scope project
 claude plugin install rails-development@skills --scope project
 ```
 
+### impeccable
+
+Provides `impeccable`, the design skill `/flow:quick` proposes on frontend requests. It is served by the `impeccable` marketplace, from the GitHub repository `pbakaus/impeccable`, so the marketplace is added first. `/flow:quick` prints these commands when a frontend request meets it missing and goes on without it; `/flow:dev` only reports it.
+
+```bash
+# user scope
+claude plugin marketplace add pbakaus/impeccable --scope user
+claude plugin install impeccable@impeccable --scope user
+# project scope
+claude plugin marketplace add pbakaus/impeccable --scope project
+claude plugin install impeccable@impeccable --scope project
+```
+
 ## How the conductors use this file
 
 `/flow:dev` and `/flow:project` read it at the start, before writing anything, and report what is missing in one message. They check again at the phase that invokes a dependency and stop that phase with these commands if it is absent. They never install.
+
+`/flow:project` skips the rows whose **Used by** doesn't name it. `/flow:quick` checks only the impeccable row, on a frontend request: it prints its commands and goes on without it.

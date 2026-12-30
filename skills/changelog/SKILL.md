@@ -1,11 +1,11 @@
 ---
 name: changelog
-description: Use to run by hand the changelog and version step for a finished `/flow:dev` work: record it in the changelog and bump the version. Triggers include "/flow:changelog", "write the changelog", "bump the version". The rules for the entry and the version live in `flow:docs`. Never runs on its own initiative.
+description: Use to run by hand the changelog and version step for a finished `/flow:dev` work, a quick branch or a branch that gathered several: record it in the changelog and bump the version. Triggers include "/flow:changelog", "write the changelog", "bump the version". The rules for the entry and the version live in `flow:docs`. Never runs on its own initiative.
 ---
 
 # Flow: changelog
 
-Records a finished `/flow:dev` work in the changelog and bumps the version, on the work's branch before the merge.
+Records a finished `/flow:dev` work, a quick branch or a branch that gathered several in the changelog and bumps the version: on the work's or quick branch before the merge, or on the branch that gathered them.
 
 ## When it runs
 
@@ -13,8 +13,17 @@ By hand, on the user's request. The close of `/flow:dev` follows the same step i
 
 ## Procedure
 
-When an older configuration file is present (the work reference, § Upgrade, names it), even beside `.flow.yml`, stop and point to `/flow:dev`, which upgrades it. Otherwise:
+When an older configuration file is present (the work reference, § Upgrade, names it), even beside `.flow.yml`, stop and point to `/flow:dev`, which upgrades it.
 
-Follow `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shared/work.md](../../shared/work.md)) § Closing a work (repo), step 2, in full: ask the questions it lists, then send the requests it describes to `flow:docs`.
+The work reference is `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shared/work.md](../../shared/work.md)). Pick the path by the current branch, or by the work the user names, and follow it in full: ask the questions it lists, then send the requests it describes to `flow:docs`.
+
+- **`work/<slug>` handed over by `/flow:quick`** (`git config branch.work/<slug>.flow-base` prints a mother and the work has no home, as § Creating the home › A branch adopted from /flow:quick says): stop, `/flow:dev` adopts it first.
+- **Any other `work/<slug>`**, its home present, archived or gone, **or a work the user names**: § Closing a work (repo), step 2, with that slug. It asks for `base` when no `STATUS.md` is readable. The run ends with step 2.
+- **`quick/*`, or any other branch**: § Changelog outside a work.
+  - On a `quick/*` branch, look up the mother first (**Which branch**). When it isn't the default branch, recommend running this later on the mother, and write only on a yes.
+  - **Already there?** applies, by `git config branch.quick/<slug>.flow-entry`. An entry already in the branch is named, and redone only on a yes, taking it out first (**Taking it out**).
+  - After an entry on `quick/*`, say that the close of `/flow:quick` runs the Gate on it.
+
+With `changelog: none`, the reference's off test comes before any of these questions: report its off line, write nothing.
 
 Nothing else of its own: the entry format, the version rule and the commit are `flow:docs`'s (with a `changelog` territory, the reference commits the version file once the adapter holds the entry), the flow is the reference's.

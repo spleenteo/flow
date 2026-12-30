@@ -26,7 +26,7 @@ The date is when the decision was taken; the file name carries the same date as 
 | `status` | `active` or `superseded` (decision); `open` or `resolved` (deferral) |
 | `superseded_by` | decision: `null` while active, the file name of the new decision once superseded |
 | `resolved_by` | deferral: `null` while open, the slug of the work that resolved it |
-| `work` | repo layout: the work's slug, or `null` for a decision taken outside a work |
+| `work` | repo layout: the work's or the quick branch's slug, `null` outside both |
 | `project`, `slice` | project layout, instead of `work`: the project's name and `S<n>` (or `null`) |
 | `area` | one kebab-case word. From `areas:` in `.flow.yml` when the project declares one, free otherwise. Required in the repo layout, optional in the project layout |
 | `touches` | repo layout only: the paths and symbols the decision constrains, a non-empty list. A path matches a file it equals or contains; whole segments only |

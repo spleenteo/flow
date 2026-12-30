@@ -42,12 +42,12 @@ This skill keeps the thread: it opens the work's home, picks the path, invokes e
 | Guidelines | `docs/development-guidelines.md` | Read if present, after § Territories; it goes whole into every context packet. Template in `${CLAUDE_SKILL_DIR}/development-guidelines.template.md` |
 | Guidelines folder | `docs/guidelines/` | Read if present, after § Territories, unless `guidelines` is on a territory (then its documents come through the adapter, § Guidelines folder): each file's frontmatter (`description`, `applies`); the files chosen per slice go into its packet (§ Guidelines folder) |
 | Decisions | `docs/decisions-log/` | Read by impact and review; proposed here at the close of a step, written by `flow:docs` on a yes (on a territory, the contract's § Writes). Criterion and requests: the work reference, § Decisions |
-| Changelog | `docs/CHANGELOG.md` | Written by `flow:docs`; searched at opening. An existing one is adopted, not replaced |
+| Changelog | `docs/CHANGELOG.md` | Written by `flow:docs`, unless `changelog: none`; searched at opening. An existing one is adopted, not replaced |
 | Work reference | `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shared/work.md](../../shared/work.md)) | The how of a work's home, `STATUS.md`, slice-close bookkeeping, close, merge and archive. This skill says when; the reference says how. Read it when a step points to it |
 | Impact lenses | Common lenses in `${CLAUDE_SKILL_DIR}/common-lenses.md`, always; plus each resolved preset's `## Lenses` (Profile, § Presets); the stacks without a preset in the same file | The common lenses and the preset lenses of each of the project's stacks |
 | Project lenses | `docs/impact-lenses.md` | Read if present, after § Territories, by impact and every plan review, on top of the common and stack lenses. Template in `${CLAUDE_SKILL_DIR}/impact-lenses.template.md` |
 
-Configuration lives in `.flow.yml` at the project root. A project can override the defaults with `.flow.yml`: keys `root`, `stacks` (a flow list: `stacks: [astro, node]`; an older `stack: <name>` is converted by the upgrade, the work reference § Upgrade), `changelog` (a path, or a map `{path, labels: {work, decision}, language, decisions: lines | inline}`; the entry rules are `flow:docs`'s), `version_file`, `merge` (`local` | `pr`, default `local`), `areas` (the area words a decision may carry, as a flow list: `areas: [engine, ui]`), `presets` (per stack or `design`, a flow list of `stack=skill` pairs: `presets: [astro=my-stacks:astro, design=my-tools:design-x]`; see Profile, § Presets), `design` (the design tool `/flow:design` uses: `design: pen`), `territories` (per kind, `{adapter, where, write}`; see § Territories below). Read `.flow.yml` alone, right after the upgrade check (§ Profile's order). The skill writes it only through the profile (below), on the work's branch, or through the upgrade (the work reference, § Upgrade). Paths in this document assume the default root. `.version` stays at the repo root: one line, read by tools.
+Configuration lives in `.flow.yml` at the project root. A project can override the defaults with `.flow.yml`: keys `root`, `stacks` (a flow list: `stacks: [astro, node]`; an older `stack: <name>` is converted by the upgrade, the work reference § Upgrade), `changelog` (`none`, a path, or a map `{path, labels: {work, decision}, language, decisions: lines | inline}`; `changelog: none` writes no entry and no version; the entry rules are `flow:docs`'s), `version_file`, `merge` (`local` | `pr`, default `local`), `areas` (the area words a decision may carry, as a flow list: `areas: [engine, ui]`), `presets` (per stack or `design`, a flow list of `stack=skill` pairs: `presets: [astro=my-stacks:astro, design=my-tools:design-x]`; see Profile, § Presets), `design` (the design tool `/flow:design` uses: `design: pen`), `territories` (per kind, `{adapter, where, write}`; see § Territories below). Read `.flow.yml` alone, right after the upgrade check (§ Profile's order). The skill writes it only through the profile (below), on the work's branch, or through the upgrade (the work reference, § Upgrade). Paths in this document assume the default root. `.version` stays at the repo root: one line, read by tools.
 
 **Guidelines folder.** Optional: `docs/guidelines/` holds the project's prose guidance, one Markdown file per concern, at any depth; sub-folders are free and mean nothing to Flow. `docs/development-guidelines.md` (the guidelines file) keeps the template's four sections and always travels whole; the folder adds its share per slice. When `guidelines` is declared under `territories:`, the repo folder is neither listed nor read, and no message names it. On a territory, the documents come from the adapter, `op: list`, then `op: read` with `name` for the chosen ones; selection and skips below apply to the `list` lines in place of the frontmatter, as the contract maps them (`applies: null` is no `applies`; `description: null`, an `applies` that is neither globs, `always` nor `null`, and the name `document` are skips) (the contract's § Reads › Guidelines on a territory). Otherwise it is read from the checkout after § Territories, never before.
 
@@ -66,7 +66,7 @@ Configuration lives in `.flow.yml` at the project root. A project can override t
 
 | File | What it holds | When this skill reads it |
 |---|---|---|
-| `docs/CHANGELOG.md` | What shipped, by version, with the work slug | At opening, to see whether the request touches something already built |
+| `docs/CHANGELOG.md` | What shipped, by version, with the work slug | At opening, to see whether the request touches something already built; with `changelog: none` too, if the file exists |
 | `docs/decisions-log/` | Why things are the way they are: alternatives discarded, problems deferred | At opening, in the impact lens "Memory and debt", in every plan review |
 | `docs/work/archived.md` | Which works existed and where their outcome is | At opening, to check the slug and find related works |
 | `docs/development-guidelines.md` | The test level and areas, the gate, the references, the deviations | Whole, in every plan, review, execution and close |
@@ -99,6 +99,8 @@ Flow's agents are in `${CLAUDE_PLUGIN_ROOT}/agents/` (dispatched as `flow:<name>
 ## Dependencies
 
 Runs first, on every invocation: before anything else in this skill and before any file is written. The skills this one hands work to are listed in `${CLAUDE_PLUGIN_ROOT}/dependencies.md` (in the repo: [dependencies.md](../../dependencies.md)). Read it and compare it with the skills listed in the session: a dependency is present when a listed skill has its name, or its segment after `:` equals it. Rows whose Need is `optional (<stack>)` are checked only when `<stack>` is one of the project's stacks, from the `stacks:` line only (`rg -n '^stacks:' .flow.yml`), else detection, so they show up only in a project of that stack. **Until § Territories resolves, no `docs/` file is read (no `find` or `ls` of `docs/`, no `STATUS.md`, no guidelines, no changelog); the `stacks:` line, stack detection's files (§ Conventions, no configuration), the upgrade check's git commands and `.flow.yml` read alone are allowed, and, when the check printed the configuration line § Upgrade › Asking starts from, the reads of the work reference, § Upgrade › Asking and Writing (lines, `.flow.yml` and frontmatter blocks, never a file's body, before the ok; the moved files themselves on the upgrade branch, after it).**
+
+Plain `optional` rows are checked in every repo and reported last. `impeccable` (`impeccable:impeccable`) is one of them: `/flow:quick` uses it for frontend requests, and no phase here needs it.
 
 If any are missing, report them in one message, required first, then optional. For each: the install commands from `dependencies.md` at user and project scope and the phase that needs it (from this skill's tables). Never install anything, and don't block the start: the check at each phase stops it if needed.
 
@@ -163,7 +165,7 @@ ls -d docs docs/work docs/decisions-log docs/guidelines docs/development-guideli
 
 **`docs/` doesn't exist** → say that `docs/work/` will be created with the work's home, and ask the offers below.
 
-**`docs/` exists** → it's already someone's namespace. Say what this skill will add inside it (`work/`, `decisions-log/`, `development-guidelines.md`, `CHANGELOG.md`, and optionally `impact-lenses.md`), report any collision (one of those paths already present with content this skill didn't write; an existing `CHANGELOG.md` is adopted, not a collision); when `guidelines` is not on a territory, an existing `docs/guidelines/` (a docs site may have one) is reported too: its files with a `description` become guidelines Flow may choose per slice, and it is never moved or edited. With a territory, the repo folder is ignored and not named. Then ask:
+**`docs/` exists** → it's already someone's namespace. Say what this skill will add inside it (`work/`, `decisions-log/`, `development-guidelines.md`, `CHANGELOG.md` unless the changelog is off (`changelog: none` turns it off; a user who asks for that gets the key in `.flow.yml` with the profile's write), and optionally `impact-lenses.md`), report any collision (one of those paths already present with content this skill didn't write; an existing `CHANGELOG.md` is adopted, not a collision); when `guidelines` is not on a territory, an existing `docs/guidelines/` (a docs site may have one) is reported too: its files with a `description` become guidelines Flow may choose per slice, and it is never moved or edited. With a territory, the repo folder is ignored and not named. Then ask:
 
 1. **Keep `docs/` (recommended).** The flow's folders sit next to the existing ones. If something collides, the user moves or renames it first: the flow never moves files it doesn't own.
 2. **Use a top-level `flow/` folder (discouraged).** Documentation splits in two places, and readers look in `docs/` first. If chosen, `root: flow` goes into the configuration file with the profile's write, and the home is created under it.
@@ -173,6 +175,8 @@ Whether or not `docs/` exists, the message also holds, for each of `guidelines` 
 ## On start: open or resume
 
 Order: `## Profile`; on a resume, § Upgrade, Resume on an old file, runs before any write. Find the open works as the work reference, § Finding open works, says: the current checkout and every `work/*` branch.
+
+First, check for an adopted branch as the work reference, § Creating the home › A branch adopted from /flow:quick, says: the current branch is `work/<slug>` and `git config branch.work/<slug>.flow-base` prints a mother, and no `docs/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/` folder exists (the date anchored). It is a new work (Step 1): a `work/*` mother whose `STATUS.md` is in the checkout is not offered as a resume, and a `work/menu` whose only neighbour is `2026-09-02-mobile-menu/` is adopted, not taken for opened. A branch without `flow-base` follows the cases below. Handed-over branches not checked out are looked for too, as that section says. On a `quick/*` branch not merged (as `${CLAUDE_PLUGIN_ROOT}/skills/quick/SKILL.md` § Branch defines merged): say a quick change is open there and offer to finish it with `/flow:quick` or hand it over by that file's § Way out, after which this run goes on with the adopted branch; never cut a work from it silently. A merged one: offer to switch to its mother and open the work there.
 
 - No work other than `done`, and no pending-archive match → new work (Step 1, in the same message as the profile's questions).
 - One or more works with `phase:` other than `done` → say so and ask, in the same message:
@@ -206,19 +210,23 @@ Open with what you reloaded, in five lines — work, phase and slice, cost so fa
 
 One message, five questions, each with the answer this skill proposes from what it already knows. The user corrects what's wrong and answers what's missing. If the request touches a sensitive area of the profile, the message also carries the raise (`## Profile`).
 
-1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter.
-2. **Code name?** Propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
+1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (`flow-base` set, from `/flow:quick`), propose the requests of `git config --get-all branch.work/<slug>.flow-request`.
+2. **Code name?** On an adopted branch it is settled: the branch's slug. Otherwise propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
 3. **Source material?** Call transcripts, threads, notes. If yes, the frame starts from them with `framing-doc`.
 4. **The visible-outcome test.** *Can you already say in one sentence what changes for the product's users, without answering "it depends"?* **Yes** → technical work: skip to slicing. **No** → product work: start from the frame. State your reading: *"I read this as product work: describing the outcome I'd say 'it depends on which pages change'. If it's already defined for you, I'll skip to slicing."*
 5. **If product work: is the problem already clear?** Yes → skip the frame, start from shaping. No → the definition path: `flow:brainstorm` (path `<work dir>/brainstorm.md`), then `flow:grill` (target `brainstorm.md`; `layout: repo`, `dir`, `work` and `area` (from `areas:` in the configuration file, else a free kebab-case word per the work reference § Decisions; no slice yet) for decision candidates), then the frame. After the grill returns, add a pending line for each `proposed <link> (decisions:<name>)` it hands back (the work reference, § Decisions › On a territory).
 
 Before sending the message, check the project memory with the key words of the request (`flow:docs`, `op: search`, `layout: repo`, `dir`). When a `decisions`, `changelog` or `archive` territory is declared, this call is not optional. First make the adapter invocation with the Step 1 rows of the contract's § Reads (for `archive`, its `search` and its `list`). Then always send `flow:docs` `op: search` with `excerpts:` (plus `repo-changelog: skip` with a `changelog` territory), even when the repo has no `decisions-log/`. Never read the territory's files directly instead. If a changelog entry, a decision or an archived work touches the same area, say so in the same message: *"v1.9 moved the list filters into `FilterBar`; the decision of 2026-06-12 rules out server-side filtering. I'll take both into account."*
 
+On an adopted branch the message also lists `git log --oneline <mother>..HEAD`, the commits already there.
+
 If the doubt is about the domain (what the code does today, which rule applies), the answer is in the repo: read it before asking.
 
 ## Step 2 — Create the home
 
 The work opens on branch `work/<slug>` in the current checkout, with its dated folder under `docs/work/`. No worktree unless the user asks. Commands: the work reference, § Creating the home.
+
+An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how).
 
 Then write the profile's answers (`## Profile`, § Writing) and commit them there. Write `STATUS.md` in it as § `STATUS.md` (repo) says: `description` is the answer to question 1, **Entry** is the visible-outcome test answer, and `base:` records the branch the work was cut from, `stacks:` the confirmed stacks, `tests:` only when the user accepted a raise. `phase:`, `slice:` and `step:` are kept current as that section says: without them an interrupted work shows up the next morning as finished, or as never started.
 
@@ -382,14 +390,16 @@ When the last slice is closed and the user confirms the work is complete, run th
 Mechanics of each move: the work reference, § Closing a work (repo) and § Archive, repo (on a territory too).
 
 1. **Close the work.** Mark it closed, final Log line, commit.
-2. **Docs.** Ask, then follow the work reference, § Closing a work (repo), step 2: the questions, the `flow:docs` requests (`changelog-propose`, then `changelog-write`) and the report. Changelog entry and `.version`, committed on the branch. On a failed changelog write (`unmet`, `unreachable`, `FAILED:`) the close stops here, before the archive, and its report names the next move (the work reference, § Closing a work, step 2, item 7).
+2. **Docs.** Ask, then follow the work reference, § Closing a work (repo), step 2: the questions, the `flow:docs` requests (`changelog-propose`, then `changelog-write`) and the report. Changelog entry and `.version`, committed on the branch. With `changelog: none`, ask nothing, follow the reference's **Off.** (§ Closing a work, step 2) and go on to move 3. On a failed changelog write (`unmet`, `unreachable`, `FAILED:`) the close stops here, before the archive, and its report names the next move (the work reference, § Closing a work, step 2, item 7).
 3. **Archive.** Ask, then invoke `/flow:archive`, committed on the branch, as the work reference's § Closing a work, step 3 says. On `proposed`, the close stops before the merge (a later `/flow:dev` finds it, § On start); on `archived`, the close goes on at move 4.
 4. **Merge.** Ask. Find the target and merge as the reference says: with `merge: local` (the default) propose the local merge and run it after an ok; with `merge: pr` propose a pull request and merge nothing. Push and tag each need their own ok. The branch is deleted only on request.
-5. **Report.** Where the work lived, phases done and skipped (with why), slice count, what the verifications found, version assigned, total wall-clock and cost from the Log, and what was merged, pushed or tagged (or that nothing was), and, only when `territories:` is declared, the `Pending proposals (as recorded, not re-checked):` line, as the work reference's § Closing a work, step 5 says.
+5. **Report.** Where the work lived, phases done and skipped (with why), slice count, what the verifications found, version assigned (or `changelog off`), total wall-clock and cost from the Log, and what was merged, pushed or tagged (or that nothing was), and, only when `territories:` is declared, the `Pending proposals (as recorded, not re-checked):` line, as the work reference's § Closing a work, step 5 says.
 
 Code, changelog and version land on the target in one changeset, and the archived work with them once the archive has run. If something after the close needs the work's documents, the reference says how to move them back.
 
 ## The short path
+
+For a change whose outcome is already clear and that needs no migration, new dependency or sensitive area, use `/flow:quick`: it opens no work.
 
 **A bugfix is a one-slice work.** Same skill: the visible-outcome test sends it straight to slicing (`slices.md` with V1 and its Done), impact if it touches more than one file, then the loop once. No frame, shaping, breadboard or design.
 
@@ -399,6 +409,7 @@ Code, changelog and version land on the target in one changeset, and the archive
 
 | Moment | Skill | Owner |
 |---|---|---|
+| A small change, no work opened | `/flow:quick` | the `flow` plugin |
 | Opening, definition, slice loop | `/flow:dev` | the `flow` plugin |
 | A slice's plan, review and impact | Flow's agents (`flow:planner`, `flow:plan-reviewer`, `flow:impact`) | the `flow` plugin |
 | A plan's execution | Flow's agent `flow:slice-runner`, dispatching `flow:executor` and `flow:task-reviewer` | the `flow` plugin |

@@ -21,6 +21,7 @@ Rows marked optional (<stack>) are shown only when the current directory has tha
 stack: from .flow.yml (stacks: or stack:) in the checkout, else from signals
 (Gemfile + config/application.rb, astro.config.*, package.json dependencies).
 Only the checkout's .flow.yml is read: not other branches.
+Plain optional rows are always shown and never change the exit code.
 USAGE
 }
 

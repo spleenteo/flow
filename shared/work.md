@@ -5,7 +5,7 @@ The shared definition of a work's home, state, close and archive, read by `/flow
 - **repo**: a code repository; works live in `<root>/work/`, where `<root>` is `docs` unless `.flow.yml` sets `root`. Used by `/flow:dev`.
 - **project**: a folder the user names when opening a project, never a code repo's `docs/`. Used by `/flow:project`.
 
-Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
+Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. `/flow:quick` has no home and no `STATUS.md`: it reads single sections of this file ([Agents](#agents), [Release check](#release-check), [Decisions](#decisions), [Closing a work](#closing-a-work) step 2 and [Changelog outside a work](#changelog-outside-a-work)). Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (`none`, a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
 
 ## Home
 
@@ -22,6 +22,12 @@ mkdir -p <root>/work/$(date +%Y-%m-%d)-<slug>
 Record `$base` as `base:` in `STATUS.md`: the close needs it to find the merge target in a repo without a remote. A git worktree only when the user asks for one (two works in parallel, a busy checkout); never by default. The user's dev server, editor and browser see the work as it is.
 
 **project.** The home is the folder the user named; inside a documents vault, propose `<vault>/<Name>/`. Create it with `mkdir -p "<home>"` and touch nothing outside it. A slice too big for one plan becomes a sub-project: `S<n>-<slug>/` inside the home, with its own `STATUS.md` and `parent:` set.
+
+#### A branch adopted from /flow:quick
+
+When the current branch is `work/<slug>`, `git config branch.work/<slug>.flow-base` prints a mother, and `<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/` doesn't exist, the branch was renamed from `quick/<slug>` by `/flow:quick`'s way out. Cut nothing: `base:` is that mother (ask when that branch no longer exists). Create the dated folder; `STATUS.md` gets `adopted: quick/<slug>` in its frontmatter. After the commit holding `STATUS.md`, run `git config --unset branch.work/<slug>.flow-base`. The opening lists the stashes whose message starts `quick/<slug>:` (`git stash list`).
+
+A handed-over branch is found on every branch, not only the checked-out one: `git config --get-regexp '^branch\.work/.*\.flow-base$'`, keeping those whose branch still exists (`git rev-parse --verify --quiet refs/heads/<name>`) and has no home. Offer `git switch` to it, asking first when there are uncommitted changes. For a branch that isn't checked out, the home is looked for on that branch: `git ls-tree -d --name-only <branch> <root>/work/`, with the same dated pattern.
 
 ### Finding open works
 
@@ -55,6 +61,7 @@ work: <slug>
 stacks: [<detected>]
 tests: <level, only when raised>
 base: <branch the work was cut from>
+adopted: <quick/slug, only for a branch taken over from /flow:quick>
 updated: YYYY-MM-DD
 tags: [work, <slug>]
 description: "<what the user wants to build, in their words>"
@@ -139,7 +146,7 @@ description: "<what the user wants to achieve>"
 
 **Propose, never write unasked.** At the close of a step, and during execution when one shows up: *"This choice discarded X. Record it?"* One question, with the candidate's gist. Decisions are written when taken, never in bulk at the end: by then the reason has faded.
 
-**On a yes**, invoke the Skill tool with skill `flow:docs` and args a header line plus one note line per item (a repeated label gives several items), self-contained since the fork sees no conversation. Repo layout (`work` is the slug, or `null` outside a work; `area` is required: one of `areas` in `.flow.yml`, or a free kebab-case word when the project declares none):
+**On a yes**, invoke the Skill tool with skill `flow:docs` and args a header line plus one note line per item (a repeated label gives several items), self-contained since the fork sees no conversation. Repo layout (`work` is the work's slug, the quick branch's slug on `quick/*`, `null` outside both; `area` is required: one of `areas` in `.flow.yml`, or a free kebab-case word when the project declares none):
 
 ```
 op: decision-write, layout: repo, dir: <absolute repo root>, kind: decision, slug: <what-was-decided>, work: <slug>
@@ -190,8 +197,9 @@ Flow's own agents live in the plugin's `agents/` folder, one file per role, disp
 | Screen checker | `flow:screen-checker` | mid | A drawn screen's check, from exported images (/flow:design) |
 | Slice runner | `flow:slice-runner` | mid | A slice's execution and the close's drafts (/flow:dev) |
 | Task reviewer | `flow:task-reviewer` | mid | A task's commits; top tier for a `critical` task, the final review and a third fix round |
+| Change reviewer | `flow:change-reviewer` | top | A quick branch's whole change, before its merge (/flow:quick) |
 
-**Tiers.** The conductors speak of the top tier (planner, plan-reviewer, impact, the fidelity check, a `critical` task's review, the final review, a third fix round) and the mid tier (slice runner, executor, other task reviews, the screen checker). Only the agent definitions name model aliases.
+**Tiers.** The conductors speak of the top tier (planner, plan-reviewer, impact, the fidelity check, a `critical` task's review, the final review, a third fix round, the change reviewer) and the mid tier (slice runner, executor, other task reviews, the screen checker). Only the agent definitions name model aliases.
 
 **Nesting.** The slice runner dispatches the executor and the task reviewer, so it relies on nested subagents: they nest three layers by default, and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` turns it off ([nested subagents](https://code.claude.com/docs/en/sub-agents#let-subagents-spawn-their-own-subagents), [env vars](https://code.claude.com/docs/en/env-vars)). With fork mode on, the default, the runner runs in the background and Claude can't wait for it ([foreground or background](https://code.claude.com/docs/en/sub-agents#run-subagents-in-foreground-or-background), [fork mode](https://code.claude.com/docs/en/sub-agents#turn-fork-mode-on-or-off)). The permission prompts of background subagents surface in the main session ([background subagents](https://code.claude.com/docs/en/sub-agents#tools-permissions-and-results-of-background-subagents)). A subagent can resume another with `SendMessage` ([resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)), which, when deferred, it loads through `ToolSearch`, and stop one with `TaskStop` ([tools reference](https://code.claude.com/docs/en/tools-reference)). When the runner can't dispatch, it returns `NO_NESTING` and the conductor runs the loop in session.
 
@@ -221,7 +229,11 @@ Two environment variables beat all of this, and Flow can't see past them: `CLAUD
 **repo.** When the last slice is closed and the user confirms the work is complete. Each step asks before running; the user may stop at any point.
 
 1. **Close.** `phase: done`, `status: closed`, final Log line, commit.
-2. **Changelog.** Entry and the version file, committed on the branch. The rules (level, entry format, version, commit) belong to `flow:docs`, a forked skill that never asks anything: this step is where the questions are asked and the requests sent. The close of `/flow:dev` and `/flow:changelog` both follow it. In order:
+2. **Changelog.** Entry and the version file, committed on the branch. The rules (level, entry format, version, commit) belong to `flow:docs`, a forked skill that never asks anything: this step is where the questions are asked and the requests sent. The close of `/flow:dev` and `/flow:changelog` both follow it.
+
+   **Off.** Run the off test first, at the repo root: `rg -q '^changelog:\s*[\x22\x27]?none[\x22\x27]?(\s+#.*)?\s*$' .flow.yml`. Exit 0 is off; anything else, a missing `.flow.yml` included, is on. When it matches and a `changelog` territory is declared, stop as [shared/territories.md](territories.md) § Resolution says. When it matches alone, ask nothing about the release or the version; send one `changelog-propose` (`layout`, `dir`, `work`, `base`, `release`, and, with a `decisions` territory, `decision-ids` from the list and match of item 4), with `base` found as item 4 says; report `changelog off (changelog: none): no entry, no version`, with the missing decisions and manual steps of the `OFF:` line; go on to step 3.
+
+   In order:
    1. Show `git status --short`, so the user sees what the commit will and won't hold.
    2. The version file missing (`.version` at the repo root, or `version_file` in `.flow.yml`): ask the current version, suggesting `0.1.0` if nothing has been released and `1.0.0` if the product is in production. The answer goes into the requests as `current`.
    3. The branch holds works unrelated to this one: ask whether they ship as one release or two. Two means one slug per release.
@@ -231,17 +243,20 @@ Two environment variables beat all of this, and Flow can't see past them: `CLAUD
       op: changelog-propose, layout: repo, dir: <absolute repo root>, work: <slug>, base: <the work's base: in STATUS.md>, release: one[, current: <version>]
       ```
 
+      With no readable `STATUS.md` (no folder, or an archived one, which is walled), ask for `base`, proposing the default branch. When `branch.work/<slug>.flow-entry-territory` is set, first follow [Changelog outside a work](#changelog-outside-a-work), **On a territory**.
+
       `release` is `one`, or the slugs of the split, comma-separated; `current` is sent only when the version file is missing. It writes nothing and returns one line per release: `<level> → <version>: <title> — <reason>`.
    5. Show those lines and wait for objections. On a `major? …` line, ask: a product generation is the user's call, never the skill's. Adjust level or title as the user says.
    6. Write. Same skill, `op: changelog-write` (with `layout`, `dir`, `work`, `base`, `release`, and `current` and `excerpts` when sent before; with a `changelog` territory, also `scratch: <a fresh mktemp -d "<session scratch folder>/w.XXXXXX">`; with `decisions` declared, `decision-ids: decisions:<id>, …` from the match above), plus `level: <minor | patch | major>` and `title: "<title>"` per release, in the order of `release` and as the user saw them (with a split: `level: minor, patch`, `title: "First" | "Second"`). `major` only if the user confirmed it.
    7. Handle the answer, of the proposal and of the write alike. `NEEDS: <field>`: ask the user for it and resend the request. `FAILED: <reason>`: report it and stop; nothing was written. With `scratch`, `changelog-write` writes the version file without committing it and returns `not committed` in place of the sha; then make the adapter `write` before reporting: `op: write; kind: changelog; where: <where>[; write: <word>]; file: <the changelog: path>`, with no `name`; nothing is handed to the adapter on `NEEDS:` or `FAILED:`. On `written` or `proposed <link>`, first commit the version file alone: `git -C <dir> add <version_file> && git -C <dir> commit -m "Bump the version to vX.Y.Z" -- <version_file>`, whose sha the report carries. Then `written` is reported as `changelog:document`, and `proposed <link>` adds `- YYYY-MM-DD — changelog:document — <link>` under `## Pending proposals`, the check run before the append and the commit as in § Decisions › **On a territory**, message `Note a pending proposal on changelog`. On `unmet`, `unreachable` or `FAILED:`, nothing is recorded: run `git -C <dir> ls-files --error-unmatch <version_file>`: when it finds the file tracked, restore it with `git -C <dir> checkout -- <version_file>`; otherwise (untracked: the write created it) remove it with `git -C <dir> clean -f -q -- <version_file>`, so a re-run asks `current` again. Then report the adapter's line and the `changelog:` path. Skip step 8. Run alone by `/flow:changelog`, the run ends here; inside a work close, the close stops before step 3 (the archive), and the report names the next move: `/flow:changelog` again on the work's branch once the territory is reachable, then `/flow:archive`, then the merge of `work/<slug>` (§ Closing a work, step 4).
    8. Report each returned line `Recorded v<version> — <title> — <sha>; changelog: <absolute path>; missing decisions: …; manual after merge: …` (the `changelog:` path only with `scratch`; with `scratch`, the sha is the version commit's): the version recorded, the decisions the work took that no file records, the manual steps for after the merge. Say that `/flow:archive` comes next.
-3. **Archive.** `/flow:archive`, following [Archive, repo](#archive-repo), or [Archive, repo, on a territory](#archive-repo-on-a-territory) when an `archive` territory is declared, committed on the branch. On `proposed`, the close stops before the merge: once the proposal is accepted, the user runs `/flow:archive` again on the work's branch, on its own (its report then offers the merge) or through `/flow:dev`, whose resume finds the closed work by its `— archive:<dir> — ` line (its § On start); on `archived`, the close goes on at step 4.
+3. **Archive.** First read `adopted:` and `base:` from the work's `STATUS.md`, since the archive moves the folder, and carry them into step 4. `/flow:archive`, following [Archive, repo](#archive-repo), or [Archive, repo, on a territory](#archive-repo-on-a-territory) when an `archive` territory is declared, committed on the branch. On `proposed`, the close stops before the merge: once the proposal is accepted, the user runs `/flow:archive` again on the work's branch, on its own (its report then offers the merge) or through `/flow:dev`, whose resume finds the closed work by its `— archive:<dir> — ` line (its § On start); on `archived`, the close goes on at step 4.
 4. **Merge.** Find the target:
-   1. `git symbolic-ref refs/remotes/origin/HEAD`, with `refs/remotes/origin/` stripped;
-   2. else the work's `base:`;
-   3. else `init.defaultBranch`, only if `git rev-parse --verify <name>` finds it;
-   4. else ask.
+   1. a work with `adopted:` in `STATUS.md` (read at step 3, before the archive): its `base:`; with `merge: pr`, that is the pull request's base;
+   2. else `git symbolic-ref refs/remotes/origin/HEAD`, with `refs/remotes/origin/` stripped;
+   3. else the work's `base:`;
+   4. else `init.defaultBranch`, only if `git rev-parse --verify <name>` finds it;
+   5. else ask.
 
    With `merge: local` (the default), propose the merge. When `docs/design/` holds files, ask the user to save and close them in the design tool first: a tool holding a file open can write its copy back over the switched branch. Run the merge after an ok:
 
@@ -260,6 +275,34 @@ Code, changelog and version land on the target in one changeset, and the archive
 1. `phase: done`, `status: closed`, final Log line.
 2. Write `report.md`: what was done, time and money spent against the appetite, the decisions taken (linked), the lessons, what was left out and why. Written for someone who reads it in a year.
 3. Offer to archive, following [Archive, project](#archive-project). Never on your own initiative.
+
+### Changelog outside a work
+
+**repo.** The changelog step where there is no `STATUS.md`: the close of `/flow:quick`, and `/flow:changelog` on a quick branch or on a branch that gathered several.
+
+- **Which branch.** First the default branch: `git symbolic-ref refs/remotes/origin/HEAD` without its `refs/remotes/origin/` prefix, else `init.defaultBranch` when `git rev-parse --verify <name>` finds it, else ask.
+  - On `quick/<slug>`: that slug, and `base:` is `git config branch.quick/<slug>.flow-base`, the mother; the default branch decides whether the entry is asked for.
+  - On any other branch that isn't `work/<slug>`: after a fetch, the default branch's side is `<default>`, or `origin/<default>` when that is ahead of it (`git merge-base --is-ancestor <default> origin/<default>`), and `base:` is that ref. When `git merge-base --is-ancestor <that ref> HEAD` fails, say the number may collide and recommend bringing that ref in first. When `git log --format='%h %s' <base>..HEAD -- <version_file>` already prints a commit, say which and propose the newest as `base:`. The slugs come from `git log --merges --format=%s <base>..HEAD | rg -o 'quick/[a-z0-9-]+' | sort -u`, without `quick/`; none found, the branch's name with `/` as `-`.
+  - On the default branch, a detached `HEAD` or an empty `<base>..HEAD`: one line, nothing written.
+- **Off.** Run the off test first, whatever the mother and before **Already there?**, so nothing is asked when it is off. The same test and the same stop as step 2; no request is sent. One line, `changelog off (changelog: none)`, plus the steps to do by hand after the merge and the decisions taken, both as this session knows them: the steps, and the decisions no file records.
+- **Already there?** On a quick branch, with `<entry>` from `git config branch.quick/<slug>.flow-entry`:
+  - key set and `git merge-base --is-ancestor <entry> quick/<slug>` exits 0: skip, the entry is there;
+  - key set and the commit missing: **Taking it out** first, then write;
+  - no key: stop and ask for the entry.
+
+  The answer holds for the rest of that close: after a no, nothing is asked again; after a yes, an entry taken out is written again and its new lines are shown for objections.
+- **The requests.** Step 2 above, with `work` and `base` as found here and these differences: item 3 is skipped and `release: one`; a `proposed` link is only reported; on a failure nothing is recorded, and the user chooses between trying again and merging without an entry; item 8 has no archive line. With `territories:`, § Writes and § Operations of [the contract](territories.md) are read too.
+- **After the commit, on a quick branch.** `<before>` is `git rev-parse HEAD`, noted right before the write. `git diff --name-only <before> HEAD` lists only the changelog and the version file (only the latter on a territory). Then `test "$(git rev-parse 'HEAD^')" = <before> && git config branch.quick/<slug>.flow-entry "$(git rev-parse HEAD)"`. If either check fails, record nothing, show the commits and ask. The Gate comes after, on this tip.
+- **Taking it out.** Before another commit, a rebase, a merge of the mother or the way out. Four separate steps, each result read before the next; `<mother>` is the branch's `flow-base`.
+  - (a) `test "$(git branch --show-current)" = quick/<slug>`. If it fails, stop and offer `git switch quick/<slug>`; no other command runs.
+  - (b) `git merge-base --is-ancestor <entry> quick/<slug>`. If it fails, the sha changed (a rebase or an amend by hand): show `git log --oneline <mother>..quick/<slug> -- <changelog> <version_file>`. Empty: `git config --unset branch.quick/<slug>.flow-entry`, nothing to take out. Else ask which commit is the entry, then `git diff --name-only '<commit>^' <commit>`: when it lists only the changelog and the version file (only the latter on a territory), record its full sha in the key and go on with it; with any other file, record nothing, show those files and ask, since taking the commit out would throw them away.
+  - (c) After a fetch, `test "$(git rev-parse quick/<slug>)" = <entry> && test -z "$(git for-each-ref --contains <entry> refs/remotes)"`.
+  - (d) When (c) passes: `test "$(git branch --show-current)" = quick/<slug> && git reset -q --keep '<entry>^' && git config --unset branch.quick/<slug>.flow-entry`; a reset refused by local changes is shown and the run stops there, never followed by a revert. When (c) fails: `test "$(git branch --show-current)" = quick/<slug> && git revert --no-edit <entry> && git config --unset branch.quick/<slug>.flow-entry && git merge --no-ff --no-edit <mother>`; a revert that conflicts is aborted and shown; a conflict of the merge, where the key is already unset, is resolved with the user, as the mother check of `/flow:quick` does. The mother is then already in the branch, and no rebase follows.
+
+  After either path, `git merge-base --is-ancestor <mother> quick/<slug>` again: `git rebase <mother>` only when it fails, and on a branch already pushed ask first, as the mother check of `/flow:quick` does (refused, `git merge --no-ff --no-edit <mother>`). Then the fix, if any, and the changelog step again from the proposal; a `current` already answered is reused.
+- **A Gate red because of the entry** (the failure is in the changelog or the version file): take the entry out, show the failure, and let the user choose between a new title or level and merging without an entry.
+- **On a territory.** The commit is the version file's. After `written` or `proposed`, `git config branch.quick/<slug>.flow-entry-territory "v<version>"`, the link after the version when proposed; taking the entry out leaves this key, and a branch renamed to `work/<slug>` keeps it. When it is set at the next `op: read`, remove from the scratch copy the section `## v<that version>` whose **Work** bullet is the slug, before the copy goes out as `excerpts:`, so the write replaces the entry. With a link, name the earlier proposal as one to reject. If the user now wants no entry, send the copy without the section in the adapter's `write` and unset the key.
+- **With `merge: pr`.** The entry is written, then the Gate, then the push, so the entry is in the pull request. If the mother moves while the request is open, the user runs `/flow:quick` on the branch and closes again (the close's report says when): the entry is pushed, so it is reverted, the mother merged in, the entry written again, the Gate run, and the push updates the same request, without `--force`.
 
 ## Archive
 
@@ -306,7 +349,7 @@ for f in docs/work/*/STATUS.md; do
 done
 ```
 
-**2. Check the outcome is recorded elsewhere.** With a `changelog` or `decisions` territory declared, that kind's check below runs on what its adapter returns, as [Archive, repo, on a territory](#archive-repo-on-a-territory) step 1 says; a kind not declared runs as written. `<changelog>` is the changelog's path: the string value of `changelog:` in `.flow.yml`, or the `path` of its map, default `<root>/CHANGELOG.md`. `<label>` is `labels.work` (default `Work`). ``rg -n -F -x -e '- **<label>**: `<slug>`' <changelog>``: with no match, run the looser `rg -n -F -e '<slug>' <changelog>`, whose hit counts as recorded and is named in the report as a loose match; if both are absent, the outcome is recorded nowhere; flag it and propose `/flow:changelog` first. `rg -l '^work: <slug>$' <root>/decisions-log/ 2>/dev/null`: the decisions stay out of the archive. If either is missing, don't block: report it and ask whether to archive anyway.
+**2. Check the outcome is recorded elsewhere.** With a `changelog` or `decisions` territory declared, that kind's check below runs on what its adapter returns, as [Archive, repo, on a territory](#archive-repo-on-a-territory) step 1 says; a kind not declared runs as written. `<changelog>` is the changelog's path: the string value of `changelog:` in `.flow.yml`, or the `path` of its map, default `<root>/CHANGELOG.md`. `<label>` is `labels.work` (default `Work`). ``rg -n -F -x -e '- **<label>**: `<slug>`' <changelog>``: with no match, run the looser `rg -n -F -e '<slug>' <changelog>`, whose hit counts as recorded and is named in the report as a loose match; if both are absent, the outcome is recorded nowhere; flag it and propose `/flow:changelog` first. With `changelog: none` (the off test, [Closing a work](#closing-a-work) step 2), `<changelog>` is `<root>/CHANGELOG.md`: a hit counts as above, while no file or no hit is not missing, is not flagged, and `/flow:changelog` isn't proposed. The decisions check is the same either way. `rg -l '^work: <slug>$' <root>/decisions-log/ 2>/dev/null`: the decisions stay out of the archive. If either is missing, don't block: report it and ask whether to archive anyway.
 
 **3. Census of inbound links.** `grep -rn "work/<dir>/" --include="*.md" docs README.md .claude 2>/dev/null`. Each becomes `work/archive/<dir>/`. If the count is high, say so before proceeding.
 
@@ -327,6 +370,8 @@ Always `git mv`, never `mv`: the rename stays readable in history.
 | `<slug>` | <closing date> | <one sentence on what it did> | <changelog entries> · <n> decisions |
 ```
 
+With `changelog: none`, the last column is `changelog off · <n> decisions`.
+
 **7. Commit and report.**
 
 ```bash
@@ -346,7 +391,7 @@ With an `archive` territory declared in `.flow.yml`'s `territories:` (repo layou
 
 1. **Pick the work and check the outcome.** As [Archive, repo](#archive-repo) step 1, then its step 2 through the adapters, since `territories:` is declared. Read the contract (`shared/territories.md`) and make the session scratch folder first; this is an obligation, not an option. Send one invocation per adapter before anything is touched: `op: read; kind: changelog` when `changelog` is declared, `op: list; kind: decisions` when `decisions` is declared, and `op: none` for every other declared kind, `archive` included, so `Requires` is checked first. The changelog check runs on the conductor's copy of the returned file. The decisions check is the contract's anchored match (§ Operations) on the returned block. Stop as [shared/territories.md](territories.md) § Resolution says, with nothing archived. A kind that is not declared keeps its repo check.
 2. **Clean check.** `git status --porcelain --ignored -- <root>/work/<dir>` must print nothing: `git rm -r` leaves untracked and ignored files behind, and the territory would get files the commit does not hold. If it prints anything, list it and ask the user to commit, move or delete those files, then run the check again; never go past this step while it prints anything.
-3. **Keep the pending lines.** Note the lines under the work's `## Pending proposals` in `STATUS.md` other than `archive:<dir>`: the folder leaves the repo, and the report carries them. On any re-run where `STATUS.md` holds a `— archive:<dir> — ` line, clear it first, so the folder matches the container the accepted proposal produced: run `git ls-files --error-unmatch <root>/work/<dir>/STATUS.md && git diff --quiet HEAD -- <root>/work/<dir>/STATUS.md`, the guard of the contract's pending line (it holds after step 2); then remove that line and, when it was the section's only entry, the `## Pending proposals` heading and the blank lines the append added, so `STATUS.md` is exactly what was sent; then run `git add <root>/work/<dir>/STATUS.md && git commit -m "Clear the pending proposal on archive" -- <root>/work/<dir>/STATUS.md && git rev-parse HEAD` and keep the sha it prints as `<clear commit>` for step 6. If the guard exits non-zero, stop and report, with nothing sent. With no such line, go on to step 4.
+3. **Keep the pending lines.** Note `adopted:` and `base:` from `STATUS.md`'s frontmatter, for the report when it offers step 4 (step 7 removes the folder). Note the lines under the work's `## Pending proposals` in `STATUS.md` other than `archive:<dir>`: the folder leaves the repo, and the report carries them. On any re-run where `STATUS.md` holds a `— archive:<dir> — ` line, clear it first, so the folder matches the container the accepted proposal produced: run `git ls-files --error-unmatch <root>/work/<dir>/STATUS.md && git diff --quiet HEAD -- <root>/work/<dir>/STATUS.md`, the guard of the contract's pending line (it holds after step 2); then remove that line and, when it was the section's only entry, the `## Pending proposals` heading and the blank lines the append added, so `STATUS.md` is exactly what was sent; then run `git add <root>/work/<dir>/STATUS.md && git commit -m "Clear the pending proposal on archive" -- <root>/work/<dir>/STATUS.md && git rev-parse HEAD` and keep the sha it prints as `<clear commit>` for step 6. If the guard exits non-zero, stop and report, with nothing sent. With no such line, go on to step 4.
 4. **Census of inbound links.** `grep -rn "work/<dir>/" --include="*.md" docs README.md .claude 2>/dev/null | grep -v "^docs/work/<dir>/"`.
 5. **Sibling census.** `grep -rn "\.\./<dir>/" --include="*.md" <root>/work | grep -v "^<root>/work/<dir>/"`: other works link it as `../<dir>/`.
 6. **Archive.** First run `test -f <root>/work/<dir>/STATUS.md && grep -qx 'status: closed' <root>/work/<dir>/STATUS.md && grep -qx 'phase: done' <root>/work/<dir>/STATUS.md`; if it exits non-zero, stop there with nothing sent. Then send `op: archive; kind: archive; where: <where>[; write: <word>]; folder: <absolute path of <root>/work/<dir>>`, with `op: none` lines for the adapter's other declared kinds. `archived <name>` goes on. `proposed <link>` ends the procedure here: nothing is removed or rewritten, `- YYYY-MM-DD — archive:<dir> — <link>` goes under the work's `## Pending proposals` by the contract's § Writes › The pending line (message `Note a pending proposal on archive`). The report says to run `/flow:archive` again once the proposal is accepted. `unmet`, `unreachable` or `FAILED: <reason>` is reported and the archive stops, with nothing removed. When step 3 cleared a line: on `unmet`, `unreachable` or `FAILED:`, restore it first with `git checkout <clear commit>^ -- <root>/work/<dir>/STATUS.md && git commit -m "Restore the pending proposal on archive" -- <root>/work/<dir>/STATUS.md`; on the guard's stop, run that line only if `git diff --quiet <clear commit> HEAD -- <root>/work/<dir>/STATUS.md && git diff --quiet <clear commit> -- <root>/work/<dir>/STATUS.md` exits 0, else touch nothing. Either way the report names the cleared line, since the proposal may still be open.
@@ -362,7 +407,7 @@ With an `archive` territory declared in `.flow.yml`'s `territories:` (repo layou
 
 A re-run follows the contract's § Writes › Archive.
 
-Report: the work, `archive:<name>`, the number of links rewritten, and the pending lines kept, which [Closing a work](#closing-a-work) step 5 reports in place of `STATUS.md`, and that links held on other territories were not rewritten. The way back: `git checkout <archive commit>^ -- <root>/work/<dir>`. The report ends with the next move, the merge of `work/<slug>`. Invoked from `/flow:dev`'s close, the close goes on at Step 6 move 4. Otherwise, offer to run [Closing a work](#closing-a-work) step 4 (`/flow:dev` Step 6 move 4) now: the merge as `merge:` says, after its own ok, with push and tag each asking separately; if the user declines, give step 4's commands instead.
+Report: the work, `archive:<name>`, its `adopted:` and `base:` (when it offers step 4), the number of links rewritten, and the pending lines kept, which [Closing a work](#closing-a-work) step 5 reports in place of `STATUS.md`, and that links held on other territories were not rewritten. The way back: `git checkout <archive commit>^ -- <root>/work/<dir>`. The report ends with the next move, the merge of `work/<slug>`. Invoked from `/flow:dev`'s close, the close goes on at Step 6 move 4. Otherwise, offer to run [Closing a work](#closing-a-work) step 4 (`/flow:dev` Step 6 move 4) now: the merge as `merge:` says, after its own ok, with push and tag each asking separately; if the user declines, give step 4's commands instead.
 
 ### Archive, project
 
@@ -373,7 +418,7 @@ Report: the work, `archive:<name>`, the number of links rewritten, and the pendi
 
 ## Release check
 
-Tells the user when a newer Flow is out. Runs once per invocation of `/flow:dev` and `/flow:project`, right after the dependency check; it never blocks, asks or installs. The installed version is the plugin's `.version` (the skill gives its path); the latest release is the highest `v*` tag of Flow's public repo:
+Tells the user when a newer Flow is out. Runs once per invocation of `/flow:dev` and `/flow:project`, right after the dependency check, and of `/flow:quick`, right after its old configuration check; it never blocks, asks or installs. The installed version is the plugin's `.version` (the skill gives its path); the latest release is the highest `v*` tag of Flow's public repo:
 
 ```bash
 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 ls-remote --tags --refs https://github.com/spleenteo/flow 'v*' 2>/dev/null |
@@ -384,7 +429,7 @@ When the latest is higher than the installed version, compared number by number,
 
 ## Upgrade
 
-Old traces are what an earlier version of this plugin left behind under other names. The upgrade rewrites the ones Flow owns, and the files `sources:` names, and points at the ones it doesn't. It is a run of its own: when `/flow:dev` or `/flow:project` finds old traces, it says so, offers the upgrade, and nothing else happens in that run (no profile, no first-run questions, no work opened or resumed). The next run starts on the upgraded state. `/flow:changelog`, `/flow:archive` and `flow:docs` never upgrade: facing an older configuration file, they stop and point to `/flow:dev`.
+Old traces are what an earlier version of this plugin left behind under other names. The upgrade rewrites the ones Flow owns, and the files `sources:` names, and points at the ones it doesn't. It is a run of its own: when `/flow:dev` or `/flow:project` finds old traces, it says so, offers the upgrade, and nothing else happens in that run (no profile, no first-run questions, no work opened or resumed). The next run starts on the upgraded state. `/flow:quick`, `/flow:changelog`, `/flow:archive` and `flow:docs` never upgrade: facing an older configuration file, they stop and point to `/flow:dev`.
 
 **repo.** Looked for on the default branch (the target of Closing a work, step 4), not in the checkout, by one `bash` block that prints names or lines only (`<default>` is that branch). `.flow.yml` is listed first so its `root:` wins; the default root is `docs`:
 

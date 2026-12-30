@@ -32,18 +32,19 @@
     <nav class="nav" aria-label="Main">
       <a class="nav-logo" href="./" aria-label="Flow home"><img src="assets/brand/flow-logo-on-dark.svg" alt="flow" width="106" height="27"></a>
       <ul class="nav-links">
-        <li><a href="#kinds">Two kinds of work</a></li>
+        <li><a href="#kinds">Kinds of work</a></li>
         <li><a href="#slices">How a slice goes</a></li>
         <li><a href="#state">State on disk</a></li>
+        <li><a href="commands.html">Commands</a></li>
         <li><a href="#install">Install</a></li>
       </ul>
       <a class="pill-link" href="https://github.com/spleenteo/flow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>spleenteo/flow</a>
     </nav>
 
     <div class="statement">
-      <p class="eyebrow">A plugin for Claude Code</p>
+      <a class="eyebrow" href="commands.html#quick">New in 0.7: /flow:quick, for small changes</a>
       <h1>From idea to done,<br><span class="nowrap">one <em>slice</em> at a time.</span></h1>
-      <p class="subhead">Flow runs a piece of work and keeps its state on disk, so it picks up days later in a new session. It comes back to you at two points in every slice.</p>
+      <p class="subhead">Flow is a Claude Code plugin. It runs a piece of work and keeps its state on disk, so it picks up days later in a new session. It comes back to you at two points in every slice.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#install">Install the plugin<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
         <a class="btn btn-secondary" href="#slices">How it works</a>
@@ -89,10 +90,10 @@ replaceable-skills.md
     <section id="kinds" class="section light">
       <div class="container">
         <header class="section-header">
-          <p class="eyebrow-plain">Two kinds of work</p>
-          <h2>One flow, whether you write code or run a project.</h2>
+          <p class="eyebrow-plain">Kinds of work</p>
+          <h2>One flow for a feature, a quick change or a whole project.</h2>
         </header>
-        <div class="kinds">
+        <div class="kinds three">
           <article class="kind">
             <code class="command">/flow:dev</code>
             <h3>Software work, in a repository</h3>
@@ -101,6 +102,16 @@ replaceable-skills.md
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Resumes an interrupted work in a new session</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Plans, builds and reviews with its own agents</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Records the changelog and the version</span></li>
+            </ul>
+          </article>
+          <article class="kind">
+            <code class="command">/flow:quick</code>
+            <h3>Small changes, no planning</h3>
+            <p>For a change you can describe in one sentence: a small feature, a new section, a redesign, a component. One branch, one commit at each ok, then a merge back into the branch you started from.</p>
+            <ul class="points">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Checks origin and rebases before the merge</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Offers a review, then runs your checks once</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Hands over to <code>/flow:dev</code> when the change grows</span></li>
             </ul>
           </article>
           <article class="kind">
@@ -114,6 +125,7 @@ replaceable-skills.md
             </ul>
           </article>
         </div>
+        <p class="more"><a href="commands.html">See every command and when to use it<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
       </div>
     </section>
 
@@ -173,7 +185,7 @@ replaceable-skills.md
           <h2>Close the session. The work stays.</h2>
           <p class="lead">Everything Flow knows about a work is a file in your repo or your project folder. A new session reads it and picks up where the last one stopped, days later.</p>
           <dl class="keeper">
-            <div><dt>Changelog and version</dt><dd>Each finished work is recorded, and the version is bumped.</dd></div>
+            <div><dt>Changelog and version</dt><dd>Each finished work is recorded, and the version is bumped. If another tool does that for you, <code>changelog: none</code> turns both off.</dd></div>
             <div><dt>Decisions</dt><dd>Written, updated and checked against the code, one file each.</dd></div>
             <div><dt>Memory search</dt><dd>Looks through a repo's, or a folder of projects', memory before anything new is written.</dd></div>
             <div><dt>Your guidelines</dt><dd>One Markdown file per concern in <code>docs/guidelines/</code>, each with a one-line description. Every slice gets the ones that concern it, next to your stack's preset.</dd></div>
@@ -208,7 +220,7 @@ development-guidelines.md</span></pre>
           <div class="command-row"><span class="prompt">$</span><code>claude plugin install flow@flow --scope user</code><button class="copy" type="button" aria-label="Copy command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
           <div class="command-row"><span class="prompt">$</span><code>claude plugin install shaping-skills@flow --scope user</code><button class="copy" type="button" aria-label="Copy command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         </div>
-        <p class="note">Then run <code>/flow:dev</code> in the project you'll work in. The start check lists what's missing, with the commands to run. Coming from an older Flow? The <a href="https://github.com/spleenteo/flow#upgrading-from-an-older-flow">README</a> has the upgrade steps.</p>
+        <p class="note">Then run <code>/flow:dev</code> in the project you'll work in. The start check lists what's missing, with the commands to run. The <a href="commands.html">commands page</a> says what to type next. Coming from an older Flow? The <a href="https://github.com/spleenteo/flow#upgrading-from-an-older-flow">README</a> has the upgrade steps.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/spleenteo/flow">View on GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
           <a class="btn btn-secondary" href="https://github.com/spleenteo/flow/blob/main/docs/architecture.md">Read the architecture</a>
