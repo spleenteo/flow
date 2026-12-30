@@ -1,6 +1,7 @@
 ---
 name: changelog
 description: Use to run by hand the changelog and version step for a finished `/flow:dev` work, a quick branch or a branch that gathered several: record it in the changelog and bump the version. Triggers include "/flow:changelog", "write the changelog", "bump the version". The rules for the entry and the version live in `flow:docs`. Never runs on its own initiative.
+allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" *)
 ---
 
 # Flow: changelog
@@ -17,7 +18,7 @@ When an older configuration file is present (the work reference, § Upgrade, nam
 
 The work reference is `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shared/work.md](../../shared/work.md)). Pick the path by the current branch, or by the work the user names, and follow it in full: ask the questions it lists, then send the requests it describes to `flow:docs`.
 
-- **`work/<slug>` handed over by `/flow:quick`** (`git config branch.work/<slug>.flow-base` prints a mother and the work has no home, as § Creating the home › A branch adopted from /flow:quick says): stop, `/flow:dev` adopts it first.
+- **`work/<slug>` handed over by `/flow:quick`** (on a `work/*` branch with no home whose row says `handed over`, as § Creating the home › A branch adopted from /flow:quick says): stop, `/flow:dev <slug>` adopts it first. Run `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" work/<slug>`, alone in its Bash call, timeout 120000, only when `git ls-files ':/<root>/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/STATUS.md'` prints nothing.
 - **Any other `work/<slug>`**, its home present, archived or gone, **or a work the user names**: § Closing a work (repo), step 2, with that slug. It asks for `base` when no `STATUS.md` is readable. The run ends with step 2.
 - **`quick/*`, or any other branch**: § Changelog outside a work.
   - On a `quick/*` branch, look up the mother first (**Which branch**). When it isn't the default branch, recommend running this later on the mother, and write only on a yes.
