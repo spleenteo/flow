@@ -36,7 +36,7 @@ Versions are assigned after the merge, for example by a release tool, so the bra
 
 ## References
 
-- [slices](../work/2026-12-29-quick-dev/slices.md)
+- [slices](../work/archive/2026-12-29-quick-dev/slices.md)
 
 ## Status log
 

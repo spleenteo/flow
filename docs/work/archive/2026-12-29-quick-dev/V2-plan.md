@@ -8,9 +8,9 @@ description: "Plan of V2: the changelog entry of a quick branch and of the branc
 
 # V2 — The changelog: from a quick branch, and `changelog: none` · plan
 **Mandate**: [slices.md](slices.md) § V2.
-**Guidelines**: [development-guidelines.md](../../development-guidelines.md) and the four files of `docs/guidelines/`. Level `none`: no test files.
+**Guidelines**: [development-guidelines.md](../../../development-guidelines.md) and the four files of `docs/guidelines/`. Level `none`: no test files.
 **Lessons**: [lessons.md](lessons.md).
-**Execution rules**: [executor.md](../../../agents/executor.md).
+**Execution rules**: [executor.md](../../../../agents/executor.md).
 **Summary**:
 1. T1 teaches `flow:docs` the `OFF:` return, several slugs in one entry, and a repo with no `work/` folder.
 2. T2 writes the how in `shared/work.md`: the off switch, a new § Changelog outside a work, the archive check. T3 aligns the territories contract.

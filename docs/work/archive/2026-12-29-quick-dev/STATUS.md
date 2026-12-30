@@ -7,6 +7,7 @@ work: quick-dev
 stacks: [generic]
 base: main
 updated: 2026-12-30
+archived: 2026-12-30
 tags: [work, quick-dev]
 description: "A quick path for micro features, without shaping and with fewer tests"
 ---

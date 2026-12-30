@@ -35,7 +35,7 @@ Works are often opened from a branch other than the default one and users expect
 
 ## References
 
-- [slices](../work/2026-12-29-quick-dev/slices.md)
+- [slices](../work/archive/2026-12-29-quick-dev/slices.md)
 
 ## Status log
 

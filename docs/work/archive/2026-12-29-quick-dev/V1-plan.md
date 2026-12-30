@@ -8,9 +8,9 @@ description: "Plan of V1: /flow:quick from the request to the merge, its reviewe
 
 # V1 — `/flow:quick`, from the request to the merge · plan
 **Mandate**: [slices.md](slices.md) § V1; the request-to-command table in [shaping.md](shaping.md) § B3.
-**Guidelines**: [development-guidelines.md](../../development-guidelines.md) and the four files of `docs/guidelines/`. Level `none`: no test files.
+**Guidelines**: [development-guidelines.md](../../../development-guidelines.md) and the four files of `docs/guidelines/`. Level `none`: no test files.
 **Lessons**: none yet.
-**Execution rules**: [executor.md](../../../agents/executor.md).
+**Execution rules**: [executor.md](../../../../agents/executor.md).
 **Summary**:
 1. T1 adds the optional impeccable row, and makes `/flow:project` skip rows it doesn't use.
 2. T2 writes the read-only agent `flow:change-reviewer`; T3 teaches the shared references the quick path: the agent's row, the adopted branch, the territory moments.
