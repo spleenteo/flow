@@ -29,3 +29,4 @@ description: "Pick up any open work without remembering which command started it
 
 <!-- date — step — done — remaining — wall-clock — cost -->
 - 2026-12-30 — opening — home created, frame skipped — remaining: shaping
+- 2026-12-30 — shaping — shape A proposed (a thin finder, a quick file removed at the close, git stated in /flow:project), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
