@@ -15,6 +15,7 @@ A small change with a clear outcome no longer needs a whole work: `/flow:quick` 
 - **Work**: `quick-dev`
 - **Decision**: [An adopted quick work merges into its mother branch](decisions-log/2026-12-29-adopted-works-merge-into-their-mother.md)
 - **Decision**: [The quick entry is written before the one Gate](decisions-log/2026-12-30-quick-entry-is-written-before-the-one-gate.md)
+- **Decision**: [The path for small changes is its own skill, `/flow:quick`](decisions-log/2026-12-30-quick-path-is-a-separate-skill.md)
 
 ---
 
