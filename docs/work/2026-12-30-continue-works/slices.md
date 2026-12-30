@@ -9,15 +9,20 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 ## V1 — `/flow:quick` keeps a file while the branch is open, and resumes from anywhere
 
 **In**
-- `skills/quick/SKILL.md` is cut first: what it repeats from a shared section goes, what is needed only at one moment moves to `shared/work.md`. It ends within 12,500 bytes with this slice's additions in.
-- `shared/work.md`, a new section on the quick file, `<root>/work/quick/<slug>.md`: frontmatter `opened`, `updated`, `mother`, `status`; body with the requests word for word, the context in two or three lines, what is done, what is left.
+- `skills/quick/SKILL.md` is cut first: the way out and the design help table move to a file beside the skill, keeping the triggers and the pointer in it. It ends within 12,500 bytes with this slice's additions in. Every citation of what moves is updated in the same commit (`skills/dev/SKILL.md` § On start, `shared/work.md` § Changelog outside a work).
+- `shared/work.md`, a new `## ` section on the quick file (its own heading, so the skill's changelog extraction doesn't print it), listed among the sections `/flow:quick` reads. The file is `<root>/work/quick/<slug>.md`: frontmatter `opened`, `updated`, `mother`; body with the requests word for word, the context in two or three lines, what is done, what is left.
   - Written in the commit of the first approved change, updated in the commit of each later one. Before it, the requests are in the git config, as today.
   - Removed by one commit at the close, after the review's fixes and before the changelog entry and the Gate.
-  - The file wins over the config; with no file, the config is read as in 0.7.0. The entry's sha stays in the config only.
-- **Resume by name.** `/flow:quick <slug>` from another branch switches to `quick/<slug>`, asking first with uncommitted changes. On another computer, where the branch exists only on the remote, it creates the local branch and takes the mother from the file.
-- **Hand-over.** `/flow:dev`'s adoption reads the file, moves requests and context into `STATUS.md` and removes it in the commit that opens the work.
+  - The file wins for the mother, the dates and the context. The requests are the union of file and config; one found only in the config is shown as still to do. With no file, now or in the branch's history, the config is read as in 0.7.0.
+  - Read back from history only within the branch's own range: `git log -1 --format=%H --diff-filter=D <mother>..HEAD -- <file>`, then `git show <sha>^:<file>`. A hit also tells a 0.8.0 branch from a 0.7.0 one.
+  - The close checks the file at the start of the entry step and removes it if present; the merge call and the `merge: pr` sha test refuse a tip that still holds it.
+- **Resume by name.** `/flow:quick <slug>` resumes only when the whole argument is the slug of an open `quick/<slug>`, local or remote; anything else is a request. The name is resolved before the checks on the current branch. It switches to the branch, asking first with uncommitted changes.
+- **Before any switch**, a shared rule: on a `work/*` branch whose `STATUS.md` says `step: execute`, say so and stop, since the runner owns the checkout; during a rebase, say to finish or abort it; a branch open in another worktree is named with its folder.
+- **On another computer**, where the branch exists only on the remote: create the local branch; rebuild `flow-base` and `flow-request` in the config from the file, so their other readers (changelog, review packet, hand-over) need no change; create the local mother from its remote side, asking when it was never pushed. With no `flow-entry`, look for the entry in `<mother>..HEAD` with the check of § Changelog outside a work, "Taking it out" (b), before asking for one.
+- **Hand-over.** `/flow:dev`'s adoption reads the file, moves requests and context into `STATUS.md` and removes it in the commit that opens the work. A `quick/<slug>` left on the remote beside a `work/<slug>` is not resumed: the work is named instead.
+- `/flow:dev`'s first run (Step 0) is told by a dated folder or `archived.md` under `<root>/work/`, not by the folder itself.
 - `agents/change-reviewer.md` leaves the file out of what it reviews.
-- `README.md`, `docs/architecture.md`: the file, where it is and when it goes.
+- `README.md`, `docs/architecture.md`, `site/commands.html` ("no state file"): the file, where it is and when it goes.
 
 **Out**
 - `/flow:continue` (V2). Finding open quick branches from `/flow:quick` itself, without a name.
@@ -25,7 +30,10 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 **Done**
 - In a throwaway repo with a bare `origin`: after two approved changes the file holds both requests, and the branch has two commits, not more; after the close the mother's files don't hold it, the branch's history does, and the branch has one commit more than in 0.7.0.
 - A red Gate after the removal, and a mother that moves after it, end with one entry, one version and no file.
-- From a second clone, after a push, `/flow:quick <slug>` resumes with the requests, the context and the mother.
+- From a second clone, after a push, `/flow:quick <slug>` resumes with the requests, the context and the mother, and goes on to a full close; another one goes to a hand-over.
+- From a second clone made with the pull request open (file removed, entry pushed), closing again leaves one entry and one version.
+- A request asked and not yet committed survives an interrupted session.
+- `/flow:quick b` typed on `quick/a` resumes `b`; typed on a work at `step: execute`, it stops.
 - A branch opened with 0.7.0 (config, no file) resumes and closes.
 - A hand-over ends with requests and context in `STATUS.md` and no quick file.
 
@@ -33,23 +41,28 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 - One more request after the removal brings the file back from the branch's history, in that change's commit.
 - A close interrupted after the removal: the resume finds no file and reads the last version from history; it must not take the branch for a 0.7.0 one.
 - The entry's take-out (`git reset --keep`, or a revert) acts on the entry's commit only: the removal is a commit of its own, under it.
-- `<root>/work/` may not exist yet: the quick file creates it, and `/flow:dev`'s first run is recognised by its absence.
+- `<root>/work/` may not exist yet: the quick file creates it.
 - The file is committed and may be pushed to a public repo: the context says nothing the user wouldn't publish.
 - A pull request merged by squash loses the file's history: accepted.
+- `/flow:changelog` by hand on an open quick branch writes the entry over the file: it removes the file first.
+- A slug can be reused after a close: a search of the file's history without the range finds the old branch's.
+- These rules of `/flow:quick` survive the cut word for word: the case with no branch cut yet, a separate request closes the branch first, `stash -u` with its message, `--unset-upstream` naming the remote branch left behind, looking for `impeccable` before proposing it.
 
 ## V2 — `/flow:continue`
 
 **In**
 - `skills/continue/SKILL.md`, new and short: it finds, lists and hands over, with no resume rule of its own.
   - **Where it looks.** Local `work/*` and `quick/*` branches, handed-over ones included; `STATUS.md` files with a `project:` line in the current folder and up to two levels below; after a fetch, `work/*` and `quick/*` branches that exist only on the remote, listed apart.
-  - **What it drops.** Finished works already merged, quick branches already merged, archived projects. A finished work waiting for its merge or its archive is listed as waiting.
+  - **What it drops.** Finished works already merged, quick branches already merged, archived projects, and a remote `quick/<slug>` beside a `work/<slug>`. A finished work waiting for its merge or its archive is listed as waiting: a `work/*` branch not merged, with no `flow-base` and no home outside `archive/`, told from the branch and path names alone.
+  - **Merged** has one rule: the tip is the second parent of a merge on the mother or on its remote side; else one `gh pr list` call for all the branches; without `gh`, "possibly merged". Never `--is-ancestor` on a quick branch: one with no commits would look merged.
   - **What it shows.** One line each: name, kind, where it stands, last activity; newest first. One open: it names it and asks. Several: the user picks a number or a name. None: it says so and names the three commands that start one.
   - **`/flow:continue <name>`** goes straight there; a name that matches two asks which.
-  - **Hand over.** It invokes `/flow:dev`, `/flow:quick` or `/flow:project` with the name; that command runs its own checks, its switch of branch and its questions.
-- The searches it needs live in `shared/work.md` § Finding open works, extended to quick branches and projects.
-- `/flow:dev` and `/flow:project` accept a name to resume where they don't already.
-- The descriptions of `/flow:dev` and `/flow:project`: "resume X" keeps working when the command is known; a bare "what did I leave open?" goes to `/flow:continue`.
-- `README.md`, `docs/architecture.md`, `site/index.html`, `site/commands.html`: the ninth command; "Pick up a work from another day" points to it.
+  - **Hand over.** It invokes `/flow:dev`, `/flow:quick` or `/flow:project` with the name, or with the home's absolute path for a project; that command runs its own checks and its switch of branch.
+- The searches live in `shared/work.md` under a heading of their own, read only by `/flow:continue`; § Finding open works stays `/flow:dev`'s and is corrected: `<root>` in place of `docs`, from the repo's root, only the home whose slug is the branch's, no shell glob that zsh cancels (also in `skills/project/SKILL.md` § On start).
+- `/flow:dev <name>` resolves the name before the checks on the current branch, creates the local branch of a work that exists only on the remote, after asking, and resumes a closed work not yet merged: not archived, at Step 6 move 3; archived, at move 4. `/flow:project` accepts the home's path.
+- **No question twice.** A name that matches exactly answers "resume or new?" and, with a clean tree, the switch. Uncommitted changes, open design files and another session's runner are still asked, by the command only.
+- The descriptions: `/flow:dev` says "resume the work X", `/flow:project` "resume the project X"; `/flow:continue` takes "what did I leave open?" and "resume X" when the kind isn't known, and not a "continue" inside a running Flow step.
+- `README.md`, `docs/architecture.md`, `site/index.html`, `site/commands.html`: the ninth command; "Pick up a work from another day" points to it. The count is in `site/commands.html`'s meta description and heading and in `README.md`; the diagram in `docs/architecture.md`; the "New in 0.7" pill in `site/index.html`.
 
 **Out**
 - A list of projects outside the current folder. Switching to a work checked out in another git worktree: it is listed with its folder.
@@ -60,20 +73,29 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 - One open work: proposed without a list. None: said, with the three commands.
 - In a folder with two projects, it lists both, with their slice.
 - Offline: the local list, and a line saying the remote wasn't checked.
+- A work archived and not merged is listed as waiting, and picking it lands at the merge.
+- A work cut from another work, and a quick branch cut from a work, are each listed once. The same list comes from a subfolder, in zsh, and with `root:` set.
+- `/flow:dev <name>` still selects the `applies: always` guidelines.
 
 **Gotchas**
 - It must not run the dependency, release and upgrade checks: the command it hands over to does, and they would run twice.
 - A quick branch merged by a squashed pull request doesn't look merged to git: ask the host when `gh` is there, else list it as possibly merged.
 - `phase: done` on a branch not merged is a work waiting, not a finished one.
 - A sub-project is shown under its project, not as a project of its own.
+- The text of a skill holds no bare `$0` or `$1`: Claude Code replaces them with the arguments (fixed for `/flow:dev` in 0.7.1).
+- `/continue` is Claude Code's own alias for `/resume`: always write `/flow:continue` in full.
 - Branches by other people on the remote are listed apart and never switched to without asking.
 
 ## V3 — `/flow:project` in a git repo
 
 **In**
 - The wording, wherever it says or implies "no git": a folder, plain or in a git repo of documents; never inside a repo that holds code. In `skills/project/SKILL.md` (description, conventions, opening), `shared/work.md`, `README.md`, `docs/architecture.md`, `site/index.html`, `site/commands.html`.
-- **Opening**, question 3: it says what it found. The folder is in a repo: Flow commits there, on the current branch. A plain folder: `git init` is offered, and a no is kept. For a repo on GitHub it prints the command, private by default, and the user runs it.
-- **Push.** With a remote, the slice's close and the project's close each ask whether to push, naming the branch and the commits it publishes.
+- The places: `README.md` ("in a folder outside any repo"), `docs/architecture.md` ("outside any repo", "writes nothing in a repo"), `skills/project/SKILL.md` (description, Home row, question 3), `shared/work.md` (the project layout), and the project's card on both site pages.
+- **Opening**, question 3: it says what it found in the proposed folder; another folder named in the answer is checked and gets one short follow-up before Step 2. Under version control means `git -C <home> rev-parse --show-toplevel` answers and `git check-ignore` doesn't match: an ignored home is a plain folder, and it says so. The folder is in a repo: Flow commits there, on the current branch. A plain folder: `git init` is offered, and a no is kept. For a repo on GitHub it prints the command, private by default, and the user runs it.
+- **Push.** With a remote, the slice's close and the project's close each ask whether to push, naming the branch and the commits it publishes. At a slice, the question is part of the second stop's message.
+- **Commits** at the project's close (`report.md`, `phase: done`) and at its archive, before the push question: today neither commits.
+- **Archive.** A home that is the repo's root is marked archived in place, not moved; a home in a subfolder moves with `git mv`, its sibling `archive/` and `archived.md` being the two paths outside the home it may touch. `skills/archive/SKILL.md` tests for a `project:` line before the repo layout.
+- One optional key in the project's `STATUS.md` keeps the answers about git (a no to `git init`, the repo is private), so they aren't asked again.
 - The current branch is used, with no branch per project, and said at the opening.
 
 **Out**
@@ -82,10 +104,10 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 **Done**
 - In three throwaway folders (plain, in a repo, in a repo with a remote) the opening says which case it is; the plain one with a no stays plain, with a yes has a first commit.
 - A slice closed in the repo with a remote ends with one commit and the push asked; nothing is pushed unasked.
-- A folder inside a repo that holds code: the opening says so and asks for another one.
+- A folder inside a repo that holds code (told by `/flow:dev`'s stack signals): the opening says so and asks for another one, and the user can confirm the first.
+- A home that is the repo's root closes and archives with its commits, nothing moved out of the repo. A home ignored by git closes a slice as a plain folder.
 
 **Gotchas**
-- Telling a repo of documents from a repo of code needs a rule the user can overrule, not a guess that blocks.
 - The repo may hold other files and other projects: explicit `git add`, only the home's paths.
 - `constraints.md` holds money and people: before the first push to a remote, say so and ask whether the repo is private.
 - `git init` inside a synced folder (a cloud drive) can go wrong: say it before offering.
