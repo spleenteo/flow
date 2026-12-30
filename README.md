@@ -9,7 +9,7 @@ A Claude Code plugin that runs a piece of work from idea to done, one slice at a
 
 Flow brings its own dialogue for an idea that isn't clear (`/flow:brainstorm`, `/flow:grill`), its own agents for planning, review, impact and execution, and its own memory keeper for the changelog and the decisions. Shaping, breadboarding and framing come from the `shaping-skills` plugin. The detailed plan of each slice is written right before it starts, so it carries what the previous slices taught. Plans are reviewed by a fresh agent, and the flow returns to you at two points per slice. `/flow:dev` works with any stack and adds nothing to your project's `CLAUDE.md`. A project can keep its decisions, changelog, guidelines or product context in another tool, through an adapter another plugin provides ([Configuration](#configuration)).
 
-How it fits together: [`docs/architecture.md`](docs/architecture.md). The website: [spleenteo.github.io/flow](https://spleenteo.github.io/flow/), built from [`site/`](site/).
+How it fits together: [`docs/architecture.md`](docs/architecture.md). The website: [spleenteo.github.io/flow](https://spleenteo.github.io/flow/), built from [`site/`](site/), with a page on [the commands](https://spleenteo.github.io/flow/commands.html).
 
 ## Install
 
