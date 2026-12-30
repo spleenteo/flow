@@ -42,7 +42,7 @@ In this order:
 
 ## Branch
 
-On `quick/*`, not merged by its row (step 3's call, with this slug; `possibly` or `merged, newer commits …`: ask): resume with **On a resume** (1), then **Reading**, then the rest of **On a resume**. Show the dates, mother, context, requests done, still to do and waiting, `git log --oneline <mother>..HEAD` and `git status --short`. A new request there, the close included: first record it (§ The quick file, **Waiting**), then ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so, name its waiting requests and start from its mother.
+On `quick/*`, not merged by its row (step 3's call, with this slug; `possibly`, `merged, newer commits …` or **By name**'s unchecked pull request: ask): resume with **On a resume** (1), then **Reading**, then the rest of **On a resume**. Show the dates, mother, context, requests done, still to do and waiting, `git log --oneline <mother>..HEAD` and `git status --short`. A new request there, the close included: first record it (§ The quick file, **Waiting**), then ask whether it belongs to this branch; on a yes, append it. If it doesn't belong, it gets a branch cut from this one's mother, once this one is clean. A merged `quick/*` is closed, not resumable: say so, name its waiting requests and start from its mother.
 
 With `branch.quick/<slug>.flow-entry` set, take the changelog entry out (§ Changelog outside a work) before another commit, a rebase, a merge of the mother or the way out.
 
