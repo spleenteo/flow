@@ -16,7 +16,7 @@ First, how the rows read:
 awk '/^## /{p=0} /^## Finding what is open$/{p=1} p' "${CLAUDE_PLUGIN_ROOT}/shared/work.md"
 ```
 
-Then the search, alone in its Bash call, timeout 120000, from the current folder:
+Then the search, alone in its Bash call, timeout 180000, from the current folder:
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work"
