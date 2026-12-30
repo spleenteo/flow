@@ -2,7 +2,7 @@
 status: open
 phase: slice
 slice: V2
-step: plan
+step: execute
 work: continue-works
 stacks: [generic]
 base: main
@@ -37,3 +37,6 @@ description: "Pick up any open work without remembering which command started it
 - 2026-12-30 — V1 plan — 14 tasks, 5 deviations recorded; v0.7.1 merged in — remaining: plan review
 - 2026-12-30 — V1 plan review — 11 findings (1 high, 4 medium, 6 low), all fixed in the plan — remaining: execute V1
 - 2026-12-30 — V1 closed — 14 tasks, Gate green at e9f3039; the owner's live run found two gaps, both fixed and run again — remaining: plan V2 — runner 53 min
+- 2026-12-30 — V2 plan — 13 tasks, 6 deviations recorded — remaining: plan review
+- 2026-12-30 — V2 plan review — 14 findings (2 high); plan rewritten around a script, 16 tasks — remaining: second review
+- 2026-12-30 — V2 plan, second review — 16 findings (1 high), fixed in the draft script and the plan, one search for all; the draft passes 125 checks — remaining: execute V2

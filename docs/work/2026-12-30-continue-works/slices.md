@@ -103,6 +103,14 @@ The owner's live run, on a real pull request, passed (same request, one entry, o
 - `/continue` is Claude Code's own alias for `/resume`: always write `/flow:continue` in full.
 - Branches by other people on the remote are listed apart and never switched to without asking.
 
+**Deviations found while planning V2**
+- The searches are a script, `shared/scripts/open-work`; `shared/work.md` keeps the rules and how a row reads. `/flow:dev` and `/flow:quick` read a row by name, so the search isn't `/flow:continue`'s alone.
+- § Finding open works no longer has a search of its own to correct: `/flow:dev` reads the script's `work/*` rows, so there is one search.
+- **Merged** is V1's rule (the merge brought in the branch's state file), not only "second parent", extended to works, pull requests and squashes. "Possibly merged" is said only when git gives a sign, not for every unmerged branch without `gh`; a line says when pull requests weren't checked.
+- An archived work is told by names, but its `base:` and `adopted:` are read from the last commit before the archive, outside `archive/`: without them an adopted work would merge into the wrong branch.
+- From V1: `/flow:quick <name>` on a branch that is only on the remote now asks before switching.
+- Still listed: a merged branch with requests waiting, a work merged before its last slice whose home is still open where it was merged. Listed but not handed over: a name outside `[a-z0-9-]`, a branch not fetched. `README.md` holds no count of the commands: its table gains a row.
+
 ## V3 — `/flow:project` in a git repo
 
 **In**
