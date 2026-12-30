@@ -1,0 +1,31 @@
+---
+status: open
+phase: shaping
+slice: null
+step: null
+work: continue-works
+stacks: [generic]
+base: main
+updated: 2026-12-30
+tags: [work, continue-works]
+description: "Pick up any open work without remembering which command started it: /flow:continue, a state file for quick branches, and git made explicit in /flow:project"
+---
+
+# Status — Continue works
+
+> Update at the **end of every session**: done, remaining, blockers.
+
+**Entry**: product, decided on 2026-12-30 because what the user sees depends on open choices (the list, the content of the quick file, how much git `/flow:project` handles). The problem is clear, so the frame is skipped.
+
+## Slices
+
+<!-- filled at slicing -->
+
+## Pending proposals
+
+<!-- date — kind:name — link, when an adapter returns proposed -->
+
+## Log
+
+<!-- date — step — done — remaining — wall-clock — cost -->
+- 2026-12-30 — opening — home created, frame skipped — remaining: shaping
