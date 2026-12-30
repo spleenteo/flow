@@ -36,7 +36,7 @@ A handed-over branch is found on every branch, not only the checked-out one: `gi
 - To resume or offer: rows with a copy here. The one the user picks is switched to and resumed as **By name** says.
 - `copy=remote`: one line with how many, "`/flow:continue` lists them".
 - `handed over`: [A branch adopted from /flow:quick](#a-branch-adopted-from-flowquick).
-- `closed`: its close stopped on a proposed archive when `git show "work/<slug>:<home>/STATUS.md" | grep -c -F -e '— archive:<dir> — '` prints 1 or more, `<home>` from the row and `<dir>` its last segment (with `current=yes`, run the `grep` on the file itself, from the repo root). Any other `closed` row, and an `archived` one, isn't offered: it resumes by name.
+- `closed`: its close stopped on a proposed archive when `git show "work/<slug>:<home>/STATUS.md" | grep -c -F -e '— archive:<dir> — '` prints 1 or more, `<home>` from the row and `<dir>` its last segment (with `current=yes`, run the `grep` on the file itself, from the repo root). Any other `closed` row, and an `archived` one, isn't offered: not merged, it resumes by name.
 - A `remote:` line saying `not checked`, or that the fetch failed or took too long, is said with why; the local rows stand.
 - A home whose branch is gone has no row: `git ls-files ':(top,glob)<root>/work/*/STATUS.md' | while IFS= read -r f; do printf '%s  %s\n' "$f" "$(grep -m1 '^phase:' "$f")"; done`. A dated one, not `done`, in no row, is offered too, resumed on the current branch.
 
@@ -45,7 +45,7 @@ A handed-over branch is found on every branch, not only the checked-out one: `gi
 - `pick=no`, as a `not fetched` row has: say to fetch it by hand, stop.
 - A `remote:` line saying `not checked`, or that the fetch failed or took too long: say it, with why. `remote=not read`: say that the remote's copy couldn't be read, before anything is resumed, since no `behind` is shown.
 - A line `pull requests: not checked`: say it. With `merge: pr` in the checkout's `.flow.yml` and verdict `open`, ask whether it was merged before going on; a yes: it is closed, say so, stop.
-- Verdict `open` or `empty` (nothing committed yet) goes on, and `merged` with a `phase …` or `slice …` state. Any other `merged` is closed: say so, stop. `merged, newer commits …` or `possibly`: say so and ask.
+- Verdict `open` or `empty` (nothing committed yet) goes on, and `merged` with a `phase …` or `slice …` state. Any other `merged` is closed: say so, name its waiting requests (`git config --get-all branch.work/<slug>.flow-waiting`), offer the first as a `/flow:quick` change, stop. `merged, newer commits …` or `possibly`: say so and ask.
 - `copy=remote`: name `by` and the last activity, and ask. On a yes, [Before a switch](#before-a-switch), then `git switch -c work/<slug> --track <remote>/work/<slug>`. A single-branch clone refuses it (`starting point … is not a branch`): `git switch --no-track -c work/<slug> <remote>/work/<slug>`, and say the branch has no upstream.
 - `current=yes`: no switch.
 - Else [Before a switch](#before-a-switch), then `git switch work/<slug>`. With nothing to ask there, no question.
