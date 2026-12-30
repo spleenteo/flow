@@ -60,7 +60,7 @@ EOF
 git config --add branch.quick/<slug>.flow-request "$l"
 ```
 
-Later requests are added with the last four lines only. The quick file comes with the first commit. `quick/*` stays out of every `work/*` scan. For the whole skill: § Before a switch before every switch; before a rebase, when `docs/design/` holds files, ask the user to save and close them in the design tool.
+`<request>` is typed on one line, any line breaks as spaces, here and in the quick file. Later requests are added with the last four lines only. The quick file comes with the first commit. `quick/*` stays out of every `work/*` scan. For the whole skill: § Before a switch before every switch; before a rebase, when `docs/design/` holds files, ask the user to save and close them in the design tool.
 
 ## Loop
 
