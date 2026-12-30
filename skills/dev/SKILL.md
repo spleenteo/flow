@@ -226,7 +226,7 @@ If the doubt is about the domain (what the code does today, which rule applies),
 
 The work opens on branch `work/<slug>` in the current checkout, with its dated folder under `docs/work/`. No worktree unless the user asks. Commands: the work reference, § Creating the home.
 
-An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how). The quick file leaves in the commit that holds `STATUS.md`, which takes over its requests and context.
+An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how). `STATUS.md` takes over the requests and context of the quick file, which is removed only in the reference's opening call: that call commits `STATUS.md` at once, after the profile's commit below. Never remove the file before the profile's commit, which has no pathspec.
 
 Then write the profile's answers (`## Profile`, § Writing) and commit them there. Write `STATUS.md` in it as § `STATUS.md` (repo) says: `description` is the answer to question 1, **Entry** is the visible-outcome test answer, and `base:` records the branch the work was cut from, `stacks:` the confirmed stacks, `tests:` only when the user accepted a raise. `phase:`, `slice:` and `step:` are kept current as that section says: without them an interrupted work shows up the next morning as finished, or as never started.
 
