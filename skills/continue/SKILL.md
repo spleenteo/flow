@@ -28,7 +28,7 @@ Outside a repository it says `not a git repository` and lists the projects only.
 
 A name given as the argument: see **A name given**. Otherwise:
 
-- One numbered line each: `name — kind — where it stands — last activity`, branches and projects together, in the script's order, each sub-project below its project. Where it stands also gives a verdict other than `open`, and the folder of a `worktree`.
+- One numbered line each: `name — kind — where it stands — last activity`, branches and projects together, in the script's order, each sub-project below its project. Where it stands also gives a verdict other than `open`, an open pull request (`pr=open`), and the folder of a `worktree`.
 - Rows with `copy=remote` are listed apart, after the others, with their author.
 - A `pick=no` row has no number: "open it by hand".
 - The lines about the remote and the pull requests are said as sentences, as are the others that limit what the list shows.

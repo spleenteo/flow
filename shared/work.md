@@ -58,7 +58,7 @@ Then the state:
 |---|---|
 | `phase …`, `slice …` | There |
 | `closed` | Step 6 move 3 of `/flow:dev` |
-| `archived` | Step 6 move 4 |
+| `archived` | Step 6 move 4; with `pr=open`, say its pull request is open and waits to be merged, propose no pull request, and push only when `ahead` is above 0, after an ok |
 | `handed over` | [A branch adopted from /flow:quick](#a-branch-adopted-from-flowquick) |
 | `no state file` | Ask whether to open the work on this branch, cutting none |
 
@@ -301,7 +301,7 @@ Two environment variables beat all of this, and Flow can't see past them: `CLAUD
    git merge --no-ff work/<slug>
    ```
 
-   With `merge: pr`, propose a pull request instead and merge nothing. A request from the user overrides either. Push and tag each need their own ok. The branch is deleted only on request.
+   With `merge: pr`, propose a pull request instead, unless one is open, and merge nothing. A request from the user overrides either. Push and tag each need their own ok. The branch is deleted only on request.
 5. **Report.** The conductor reports the work as its own exit step says, including what was merged, pushed or tagged, or that nothing was, and, when `territories:` is declared, one line `Pending proposals (as recorded, not re-checked): <kind>:<name> <link>, … | none`; once the work's folder has left the repo, the pending lines come from the archive's report.
 
 Code, changelog and version land on the target in one changeset, and the archived work with them once the archive has run. If something after the close needs the work's documents, move them back with `git mv`, or, archived on a territory, `git checkout <archive commit>^ -- <root>/work/<dir>`: they're plain files in git.
