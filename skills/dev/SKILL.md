@@ -1,6 +1,7 @@
 ---
 name: dev
-description: Use when opening a development work in a repo, resuming an interrupted one, or moving to the next slice. Triggers include "/flow:dev", "open the work X", "resume X", "next slice", "where were we on X". Stack-agnostic; needs nothing in the project's CLAUDE.md.
+description: Use when opening a development work in a repo, resuming an interrupted one, or moving to the next slice. Triggers include "/flow:dev", "open the work X", "resume the work X", "next slice", "where were we on X". Stack-agnostic; needs nothing in the project's CLAUDE.md.
+allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" *)
 ---
 
 # Flow: dev
@@ -175,15 +176,21 @@ Whether or not `docs/` exists, the message also holds, for each of `guidelines` 
 
 ## On start: open or resume
 
-Order: `## Profile`; on a resume, § Upgrade, Resume on an old file, runs before any write. Find the open works as the work reference, § Finding open works, says: the current checkout and every `work/*` branch.
+Order: `## Profile`; on a resume, § Upgrade, Resume on an old file, runs before any write. Where `## Profile`'s order finds the open works, with the territories resolved, take the cases below in this order. After any switch made here, read `.flow.yml` again, alone; when it differs, § Territories and the profile's reading run again.
 
-First, check for an adopted branch as the work reference, § Creating the home › A branch adopted from /flow:quick, says: the current branch is `work/<slug>` and `git config branch.work/<slug>.flow-base` prints a mother, and no `docs/work/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-<slug>/` folder exists (the date anchored). It is a new work (Step 1): a `work/*` mother whose `STATUS.md` is in the checkout is not offered as a resume, and a `work/menu` whose only neighbour is `2026-09-02-mobile-menu/` is adopted, not taken for opened. A branch without `flow-base` follows the cases below. Handed-over branches not checked out are looked for too, as that section says. On a `quick/*` branch not merged (as `${CLAUDE_PLUGIN_ROOT}/skills/quick/SKILL.md` § Branch defines merged): say a quick change is open there and offer to finish it with `/flow:quick` or hand it over by `${CLAUDE_PLUGIN_ROOT}/skills/quick/on-demand.md` § Way out, after which this run goes on with the adopted branch; never cut a work from it silently. A merged one: offer to switch to its mother and open the work there.
+**A name comes first**, before the adopted-branch check and the `quick/*` case: the work reference, § Finding open works, **By name**, with the call `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" work/<slug>`. A dated home of that slug, not `done`, whose branch is gone (same section) has no row: on `no branch`, resume it on the current branch instead of reading the name as a request. A work found by its name has answered "Resume there, or open a new work?": don't ask it. Missing profile pieces and, at `step: execute` in a new session, whether another session still runs the slice are still asked. It reloads as any resume does (below), the `applies: always` files included; an archived work has no home, so only the guidelines file and those.
 
-- No work other than `done`, and no pending-archive match → new work (Step 1, in the same message as the profile's questions).
-- One or more works with `phase:` other than `done` → say so and ask, in the same message:
+Next, an adopted branch, by the test of the work reference, § Creating the home › A branch adopted from /flow:quick: the current branch is `work/<slug>`, it has no home in the checkout, and its row, from `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" work/<slug>`, says `handed over`. It is a new work (Step 1): a `work/*` mother whose `STATUS.md` is in the checkout is not offered as a resume, and a `work/menu` whose only neighbour is `2026-09-02-mobile-menu/` is adopted, not taken for opened. A branch that fails the test follows the cases below.
+
+On a `quick/<slug>` branch, read its row, from `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work" quick/<slug>` (a slug outside `[a-z0-9-]` is never put in a command: ask whether it was merged). `merged`: offer to switch to its mother and open the work there. `merged, newer commits …` or `possibly`: say so and ask which of the two it is. Otherwise say a quick change is open there and offer to finish it with `/flow:quick` or hand it over by `${CLAUDE_PLUGIN_ROOT}/skills/quick/on-demand.md` § Way out, after which this run goes on with the adopted branch; never cut a work from it silently.
+
+Otherwise the open works are the script's rows, read as the work reference, § Finding open works, says, with the call `"${CLAUDE_PLUGIN_ROOT}/shared/scripts/open-work"`; handed-over branches not checked out are among them.
+
+- No work to resume or offer, neither a row nor a home, and no pending-archive match → new work (Step 1, in the same message as the profile's questions). Whether it is also a first run is Step 0's own test.
+- One or more works to resume or offer → say so and ask, in the same message:
 
 > "`2026-09-02-mobile-menu` is at slice **V3**, step **execute**. Resume there, or open a new work?"
-- A closed work (`phase: done`) whose `STATUS.md` holds its own `— archive:<dir> — ` line under `## Pending proposals` → its close stopped before the merge on a `proposed` archive (Step 6 move 3). For each `phase: done` file the work reference's commands printed, run `grep -c -F -e '— archive:<dir> — ' docs/work/<dir>/STATUS.md` in the checkout, or `git show "<branch>:<file>" | grep -c -F -e '— archive:<dir> — '` on a branch, with `<dir>` the file's folder name; a count of 1 or more is a match. Say so in the same message, and ask whether the proposal is accepted. On yes, when the work is on another branch, offer `git switch work/<slug>`, asking first with uncommitted changes in the checkout, and asking the user to save and close any files in `docs/design/` in the design tool. Then resume at Step 6 move 3: invoke `/flow:archive`; on `archived`, go on to move 4 and move 5; on `proposed`, stop again as move 3 says.
+- A closed work that § Finding open works finds, by its test, stopped on a `proposed` archive → its close stopped before the merge (Step 6 move 3). Say so in the same message, and ask whether the proposal is accepted. On yes, when the work is on another branch, offer `git switch work/<slug>`, asking first with uncommitted changes in the checkout, and asking the user to save and close any files in `docs/design/` in the design tool. Then resume at Step 6 move 3: invoke `/flow:archive`; on `archived`, go on to move 4 and move 5; on `proposed`, stop again as move 3 says.
 
 Resuming reloads the **standing documents**, and nothing else:
 
@@ -211,7 +218,7 @@ Open with what you reloaded, in five lines — work, phase and slice, cost so fa
 
 One message, five questions, each with the answer this skill proposes from what it already knows. The user corrects what's wrong and answers what's missing. If the request touches a sensitive area of the profile, the message also carries the raise (`## Profile`).
 
-1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (`flow-base` set, from `/flow:quick`), propose the requests of its quick file and config, read as the work reference, § The quick file, **Reading**, says, with the arguments of § Creating the home › A branch adopted from /flow:quick.
+1. **What do you want to build?** In the user's words. Becomes `description` in the frontmatter. On an adopted branch (§ On start, from `/flow:quick`), propose the requests of its quick file and config, read as the work reference, § The quick file, **Reading**, says, with the arguments of § Creating the home › A branch adopted from /flow:quick.
 2. **Code name?** On an adopted branch it is settled: the branch's slug. Otherwise propose a short lowercase slug with hyphens, checked against `docs/work/` and `docs/work/archived.md`. With an `archive` territory, also against its `list`, from the memory-search invocation below (not a separate call), by the contract's anchored match (§ Operations); a match names `archive:<dir>` and proposes another slug.
 3. **Source material?** Call transcripts, threads, notes. If yes, the frame starts from them with `framing-doc`.
 4. **The visible-outcome test.** *Can you already say in one sentence what changes for the product's users, without answering "it depends"?* **Yes** → technical work: skip to slicing. **No** → product work: start from the frame. State your reading: *"I read this as product work: describing the outcome I'd say 'it depends on which pages change'. If it's already defined for you, I'll skip to slicing."*
@@ -227,7 +234,9 @@ If the doubt is about the domain (what the code does today, which rule applies),
 
 The work opens on branch `work/<slug>` in the current checkout, with its dated folder under `docs/work/`. No worktree unless the user asks. Commands: the work reference, § Creating the home.
 
-An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base` is unset after the commit (the reference says how). `STATUS.md` takes over the requests and context of the quick file, which is removed only in the reference's opening call: that call commits `STATUS.md` at once, after the profile's commit below. Never remove the file before the profile's commit, which has no pathspec.
+A work opened on a branch with no state file (§ On start) cuts nothing: its home is created on that branch, and `base:` never names that branch itself.
+
+An adopted branch is not cut again: `base:` is its mother, `STATUS.md` gets `adopted: quick/<slug>`, the first Log line says `adopted from quick/<slug>, <n> commits already on the branch`, and `flow-base`, when set, is unset after the commit (the reference says how, a clone without it included). `STATUS.md` takes over the requests and context of the quick file, which is removed only in the reference's opening call: that call commits `STATUS.md` at once, after the profile's commit below. Never remove the file before the profile's commit, which has no pathspec.
 
 Then write the profile's answers (`## Profile`, § Writing) and commit them there. Write `STATUS.md` in it as § `STATUS.md` (repo) says: `description` is the answer to question 1, **Entry** is the visible-outcome test answer, and `base:` records the branch the work was cut from, `stacks:` the confirmed stacks, `tests:` only when the user accepted a raise. `phase:`, `slice:` and `step:` are kept current as that section says: without them an interrupted work shows up the next morning as finished, or as never started.
 
@@ -388,7 +397,7 @@ Applies to frame, shaping, breadboard, design, slicing and impact. Five moves, i
 
 When the last slice is closed and the user confirms the work is complete, run the closing sequence. Each step asks before running; the user may stop at any point.
 
-Mechanics of each move: the work reference, § Closing a work (repo) and § Archive, repo (on a territory too).
+Mechanics of each move: the work reference, § Closing a work (repo) and § Archive, repo (on a territory too). A resume (§ On start) can enter at move 3 (`closed`) or at move 4 (`archived`, with the target the work reference, § Finding open works, **By name**, finds).
 
 1. **Close the work.** Mark it closed, final Log line, commit.
 2. **Docs.** Ask, then follow the work reference, § Closing a work (repo), step 2: the questions, the `flow:docs` requests (`changelog-propose`, then `changelog-write`) and the report. Changelog entry and `.version`, committed on the branch. With `changelog: none`, ask nothing, follow the reference's **Off.** (§ Closing a work, step 2) and go on to move 3. On a failed changelog write (`unmet`, `unreachable`, `FAILED:`) the close stops here, before the archive, and its report names the next move (the work reference, § Closing a work, step 2, item 7).
