@@ -2,6 +2,16 @@
 
 What shipped, by version, newest first. Each entry names the work it came from; the version lives in `.version`.
 
+## v0.7.1 — 2026-12-30 — /flow:dev reads the guidelines' frontmatter again
+
+`/flow:dev` could not read the frontmatter of the files in `docs/guidelines/`: Claude Code replaces `$0` in a skill's text with the words typed after the command, so the command that lists them printed nothing. It is now written without argument placeholders.
+
+- **Guideline selection**: the files in the guidelines folder can be chosen for a slice again, whatever follows `/flow:dev`.
+- **Log example**: the cost in the example `STATUS.md` log line is written as `2.10 USD`, so it is not replaced either.
+- **Work**: `fix-dev-guidelines-selection`
+
+---
+
 ## v0.7.0 — 2026-12-30 — Flow gets a quick path for small changes
 
 A small change with a clear outcome no longer needs a whole work: `/flow:quick` takes it from the request to the merge. The changelog can now also be turned off for a project.
