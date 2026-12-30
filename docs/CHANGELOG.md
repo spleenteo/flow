@@ -2,6 +2,22 @@
 
 What shipped, by version, newest first. Each entry names the work it came from; the version lives in `.version`.
 
+## v0.7.0 — 2026-12-30 — Flow gets a quick path for small changes
+
+A small change with a clear outcome no longer needs a whole work: `/flow:quick` takes it from the request to the merge. The changelog can now also be turned off for a project.
+
+- **Quick path**: `/flow:quick` cuts one branch per request, commits each change once you approve it, proposes a review, runs the Gate and merges into the branch you started from.
+- **Back to the full flow**: a migration, a new dependency, a sensitive area or an outcome that depends on open choices makes it propose `/flow:dev`, which adopts the branch.
+- **Review and design help**: a new read-only agent reviews the branch before the merge, and impeccable, an optional dependency, is proposed for frontend requests.
+- **Changelog from a quick branch**: a change that reaches the default branch and matters to users can be recorded at the close, and `/flow:changelog` writes one entry for a branch that gathered several.
+- **No changelog**: `changelog: none` in `.flow.yml` turns off the entry and the version.
+- **Site**: the site shows the quick path and has a new page for the commands.
+- **Work**: `quick-dev`
+- **Decision**: [An adopted quick work merges into its mother branch](decisions-log/2026-12-29-adopted-works-merge-into-their-mother.md)
+- **Decision**: [The quick entry is written before the one Gate](decisions-log/2026-12-30-quick-entry-is-written-before-the-one-gate.md)
+
+---
+
 ## v0.6.1 — 2026-12-28 — Slice runner on the mid tier, low findings only logged
 
 A slice now costs less to run, with the same two stops and the same checks. The slice runner moves to the mid tier, and the rule that low findings are logged and never open a fix round is now binding inside its loop.
