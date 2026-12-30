@@ -157,15 +157,16 @@ git commit -m "Record the project profile"
 
 Step 0 only gathers answers, in the profile's message, and writes nothing: its writes happen with the profile's, on `work/<slug>`.
 
-Runs once: when there is no `docs/work/`, no configuration file, looked up as the profile's Reading says (checkout, default branch, `work/*` branches), so it doesn't rerun while the first work is unmerged. A repo with no commits can't hold a branch: say the profile and the home need a first commit, and ask the user to make one (never make it).
+Runs once: when `docs/work/` holds no dated folder and no `archived.md` and there is no configuration file, looked up as the profile's Reading says (checkout, default branch, `work/*` branches), so it doesn't rerun while the first work is unmerged. A repo with no commits can't hold a branch: say the profile and the home need a first commit, and ask the user to make one (never make it).
 
 ```bash
-ls -d docs docs/work docs/decisions-log docs/guidelines docs/development-guidelines.md docs/impact-lenses.md docs/CHANGELOG.md .flow.yml 2>/dev/null
+ls -d docs docs/work docs/decisions-log docs/guidelines docs/development-guidelines.md docs/impact-lenses.md docs/CHANGELOG.md docs/work/archived.md .flow.yml 2>/dev/null
+ls docs/work 2>/dev/null | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}-'
 ```
 
 **`docs/` doesn't exist** → say that `docs/work/` will be created with the work's home, and ask the offers below.
 
-**`docs/` exists** → it's already someone's namespace. Say what this skill will add inside it (`work/`, `decisions-log/`, `development-guidelines.md`, `CHANGELOG.md` unless the changelog is off (`changelog: none` turns it off; a user who asks for that gets the key in `.flow.yml` with the profile's write), and optionally `impact-lenses.md`), report any collision (one of those paths already present with content this skill didn't write; an existing `CHANGELOG.md` is adopted, not a collision); when `guidelines` is not on a territory, an existing `docs/guidelines/` (a docs site may have one) is reported too: its files with a `description` become guidelines Flow may choose per slice, and it is never moved or edited. With a territory, the repo folder is ignored and not named. Then ask:
+**`docs/` exists** → it's already someone's namespace. Say what this skill will add inside it (`work/`, `decisions-log/`, `development-guidelines.md`, `CHANGELOG.md` unless the changelog is off (`changelog: none` turns it off; a user who asks for that gets the key in `.flow.yml` with the profile's write), and optionally `impact-lenses.md`), report any collision (one of those paths already present with content this skill didn't write; an existing `CHANGELOG.md` is adopted, not a collision, and a `docs/work/quick/` left by `/flow:quick` is Flow's own, not one); when `guidelines` is not on a territory, an existing `docs/guidelines/` (a docs site may have one) is reported too: its files with a `description` become guidelines Flow may choose per slice, and it is never moved or edited. With a territory, the repo folder is ignored and not named. Then ask:
 
 1. **Keep `docs/` (recommended).** The flow's folders sit next to the existing ones. If something collides, the user moves or renames it first: the flow never moves files it doesn't own.
 2. **Use a top-level `flow/` folder (discouraged).** Documentation splits in two places, and readers look in `docs/` first. If chosen, `root: flow` goes into the configuration file with the profile's write, and the home is created under it.
