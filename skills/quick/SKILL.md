@@ -23,6 +23,7 @@ From the repo root; never a whole file.
 | Stacks | `skills/dev/SKILL.md` | `rg '^\| Stacks ' <file>` |
 | Old configuration file | `shared/work.md` | `awk '/^## Upgrade$/{p=1} p&&/^\| `\./{print;exit}' <file>` |
 | Commit rules, Test policy, Server rule | `agents/executor.md` | whole |
+| Design help, Way out | `skills/quick/on-demand.md`, when one applies | as the first row |
 
 `awk` prints the **Presets.** paragraph with its variable unexpanded. `stack_presets` is `${user_config.stack_presets}`; empty, or beginning with `${`, means unset.
 
@@ -63,26 +64,11 @@ One change at a time: edit; check (only the touched tests, by § Test policy: `n
 
 ## Design help
 
-For frontend work, one line proposes one command and its reason, from this table:
-
-| The request is about | Command |
-|---|---|
-| A new section or page | `shape`, then build |
-| Spacing, order, hierarchy | `layout` |
-| Labels, copy, error messages | `clarify` |
-| Too much on screen | `distill` |
-| Phone and desktop | `adapt` |
-| Fonts and readability | `typeset` |
-| Empty states, first use | `onboard` |
-| Edge cases, long texts, errors | `harden` |
-| Seeing variants in the browser | `live` |
-| "It doesn't work, I don't know why" | `critique`, which then points to one of the above |
-
-Look for `impeccable` in the session's skill list before proposing. Missing: the line says so, with the commands of `${CLAUDE_PLUGIN_ROOT}/dependencies.md` § impeccable, once; go on without it. On a yes, invoke it with the Skill tool by its qualified name. After `live`: stop its helper server and check `git status --short` before committing.
+For frontend work, look for `impeccable` in the session's skill list, then propose one command in one line, chosen as § Design help of `on-demand.md` says.
 
 ## Way out
 
-A migration, a new dependency, a sensitive area, or an outcome that "depends": say which, and propose `/flow:dev`. If the user stays, tests are required in the sensitive area whatever the level; with no runner, agree the check by hand. On a yes, with no branch cut yet: end with `/flow:dev <request>`. A request separate from what the branch holds: recommend closing the branch first, then typing that line from the mother. Else hand the branch over: uncommitted edits are committed or stashed as the user says (`git stash push -u -m "quick/<slug>: <what>"`, named in the last message); `git branch -m quick/<slug> work/<slug>` (its config follows); `git branch --unset-upstream` when it was pushed, naming the remote branch left behind. End with the line to type, `/flow:dev`: its own checks must run first. It adopts the branch and sets `base:` to the mother.
+A migration, a new dependency, a sensitive area, or an outcome that "depends": read § Way out of `on-demand.md` first, then say which and propose `/flow:dev` as it says, since it also holds what applies when the user stays. A request separate from what the branch holds follows it too.
 
 ## Close
 
