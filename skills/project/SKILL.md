@@ -90,7 +90,7 @@ The line between the two `EOF` is the home, as it is:
 IFS= read -r h <<'EOF'
 <home>
 EOF
-find "$h" -maxdepth 2 -name STATUS.md | while IFS= read -r f; do printf '%s  %s\n' "$f" "$(grep -m1 '^phase:' "$f")"; done
+find -H "$h" -maxdepth 2 -name STATUS.md | while IFS= read -r f; do printf '%s  %s\n' "$f" "$(grep -m1 '^phase:' "$f")"; done
 ```
 
 - No `STATUS.md` → new project (Step 1).
