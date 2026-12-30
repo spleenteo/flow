@@ -2,7 +2,7 @@
 status: open
 phase: slice
 slice: V1
-step: plan
+step: execute
 work: continue-works
 stacks: [generic]
 base: main
@@ -34,3 +34,5 @@ description: "Pick up any open work without remembering which command started it
 - 2026-12-30 — shaping — shape A proposed (a thin finder, a quick file removed at the close, git stated in /flow:project), fidelity check skipped (no frame) — remaining: two choices from the owner, then slicing
 - 2026-12-30 — slicing — shape A confirmed, three slices, one release; fidelity check skipped (no frame) — remaining: impact
 - 2026-12-30 — impact — two agents, 43 findings before merging duplicates, all applied to V1-V3; project lenses: none; the `$0` bug in `/flow:dev` ships apart as 0.7.1 — remaining: bring 0.7.1 in, then plan V1
+- 2026-12-30 — V1 plan — 14 tasks, 5 deviations recorded; v0.7.1 merged in — remaining: plan review
+- 2026-12-30 — V1 plan review — 11 findings (1 high, 4 medium, 6 low), all fixed in the plan — remaining: execute V1

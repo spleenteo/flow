@@ -14,7 +14,7 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
   - Written in the commit of the first approved change, updated in the commit of each later one. Before it, the requests are in the git config, as today.
   - Removed by one commit at the close, after the review's fixes and before the changelog entry and the Gate.
   - The file wins for the mother, the dates and the context. The requests are the union of file and config; one found only in the config is shown as still to do. With no file, now or in the branch's history, the config is read as in 0.7.0.
-  - Read back from history only within the branch's own range: `git log -1 --format=%H --diff-filter=D <mother>..HEAD -- <file>`, then `git show <sha>^:<file>`. A hit also tells a 0.8.0 branch from a 0.7.0 one.
+  - Read back from history only within the branch's own range: `git log -1 --format=%H --diff-filter=D <tip> --not <mother> <its remote side> -- <file>`, then `git show <sha>^:<file>`. A hit also tells a 0.8.0 branch from a 0.7.0 one.
   - The close checks the file at the start of the entry step and removes it if present; the merge call and the `merge: pr` sha test refuse a tip that still holds it.
 - **Resume by name.** `/flow:quick <slug>` resumes only when the whole argument is the slug of an open `quick/<slug>`, local or remote; anything else is a request. The name is resolved before the checks on the current branch. It switches to the branch, asking first with uncommitted changes.
 - **Before any switch**, a shared rule: on a `work/*` branch whose `STATUS.md` says `step: execute`, say so and stop, since the runner owns the checkout; during a rebase, say to finish or abort it; a branch open in another worktree is named with its folder.
@@ -47,6 +47,14 @@ From [shaping.md](shaping.md), shape A, confirmed by the owner on 2026-12-30: th
 - `/flow:changelog` by hand on an open quick branch writes the entry over the file: it removes the file first.
 - A slug can be reused after a close: a search of the file's history without the range finds the old branch's.
 - These rules of `/flow:quick` survive the cut word for word: the case with no branch cut yet, a separate request closes the branch first, `stash -u` with its message, `--unset-upstream` naming the remote branch left behind, looking for `impeccable` before proposing it.
+
+**Deviations found while planning V1**
+- The history commands end in the branch's tip instead of `HEAD`, so the file can be read before a switch.
+- They exclude both sides of the mother, not only the local one: with a stale local mother, its own release would pass for the branch's entry and be reverted (plan review).
+- One history search uses the wider range `<remote>/<default>..<tip>`, for a second clone where the file is already removed and no config names the mother; its result counts only if the branch's own range gives the same sha.
+- Two guards added: a local branch behind its remote is fast-forwarded on an ok at a resume; a `<root>/work/` ignored by git keeps the config alone, as in 0.7.0.
+- `shared/work.md` § Changelog outside a work held no path to the way out, so it gains one instead of having one updated.
+- The pull request case runs headless with a stub `gh`; the user checks the real one.
 
 ## V2 — `/flow:continue`
 
