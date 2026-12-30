@@ -91,3 +91,7 @@ V1 added /flow:quick (100-line skill, state only in the branch's git config), th
 - `flow:docs` also accepts several slugs in `work` and a commit as `base`, for one entry on a branch that gathered quick branches.
 - `skills/docs/decisions.md` joins the files: its `work` row must allow a quick slug.
 - On a quick branch with `changelog: none`, the manual steps and the unrecorded decisions come from the session: there is no plan or `STATUS.md` to read.
+
+### V2 — done on 2026-12-30
+
+built as planned in seven tasks. Execution added four things. The plain `git merge <mother>` fails where git has `merge.ff = only`, so the reference and `/flow:quick` now merge with `--no-ff --no-edit`, V1's refused-rebase line included (a ruling). The "number may collide" check now fetches and tests the newer default side. `/flow:quick`'s Close steps 2 and 6 now say to take the entry out before a rebase (ruled low by the runner, raised to medium by the final review). The Changelog row of the skill's table moved below Resolution, whose "the same" it had broken. `skills/quick/SKILL.md` ends at 12477 of 12500 bytes. The four scripts and the eight headless runs pass; the live closes passed with the user, two of them joined in one run. Lows left open are listed in the ledger.

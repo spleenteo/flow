@@ -9,3 +9,8 @@
 - A reader of a work's STATUS.md fields that the archive removes must read them before the archive moves the folder, on every path that can run the archive alone.
 - When a skill cites a rule's conditions, copy all of them (the adoption check had three, the first draft listed two).
 - A skill that shares a reference section with another must give the path the section says "the skill gives" (the installed version's path).
+- A `git merge` a skill writes for a diverged branch says `--no-ff --no-edit`: with `merge.ff = only` the plain form fails.
+- A rule that guards an action is repeated at every step that does the action, not only in the section that states it.
+- A table cell that says "the same" breaks when a row is added above it: add rows after, or name what is reused.
+- A check against the default branch fetches first and tests the ref it chose as base, not the local one.
+- `skills/quick/SKILL.md` has 23 bytes left under its limit: the next change to it cuts before it adds.

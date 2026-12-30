@@ -1,8 +1,8 @@
 ---
 status: open
 phase: slice
-slice: V2
-step: execute
+slice: null
+step: null
 work: quick-dev
 stacks: [generic]
 base: main
@@ -20,7 +20,7 @@ description: "A quick path for micro features, without shaping and with fewer te
 ## Slices
 
 - [x] V1 — `/flow:quick`, from the request to the merge
-- [ ] V2 — the changelog: from a quick branch, and `changelog: none`
+- [x] V2 — the changelog: from a quick branch, and `changelog: none`
 
 ## Pending proposals
 
@@ -36,3 +36,4 @@ description: "A quick path for micro features, without shaping and with fewer te
 - 2026-12-29 — V1 plan and review — 9 findings (4 medium, 5 low), all fixed in the plan; adopted works merge back into their mother — remaining: execute V1 — agents 8 min
 - 2026-12-29 — V1 closed — /flow:quick up to the merge, five live runs, Gate green — remaining: V2 plan — wall-clock not measured (live runs included) — cost not measured
 - 2026-12-30 — V2 plan and review — two rounds, 16 findings (1 high, 7 medium, 8 low), all fixed in the plan; the entry moves before the one Gate — remaining: execute V2 — agents 15 min — cost not measured
+- 2026-12-30 — V2 closed — the changelog from a quick branch and changelog: none, live closes passed, Gate green — remaining: the closing sequence — execution 24 min — cost not measured
