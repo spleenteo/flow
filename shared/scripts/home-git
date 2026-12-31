@@ -22,7 +22,7 @@
 #                    no line when the branch follows nothing on a remote
 # Exit 2 on bad usage.
 
-case "$#${1:-}" in 0) ;; 1-h|1--help) sed -n '3,23p' "$0"; exit 0 ;; *) echo "usage: home-git, the home's path on standard input" >&2; exit 2 ;; esac
+case "$#${1:-}" in 0) ;; 1-h) sed -n '3,23p' "$0"; exit 0 ;; *) echo "usage: home-git, the home's path on standard input" >&2; exit 2 ;; esac
 export LC_ALL=C
 IFS= read -r h
 case $h in /*) ;; *) echo "home-git: an absolute path, on standard input" >&2; exit 2 ;; esac
@@ -37,7 +37,7 @@ while [ ! -d "$d" ]; do rest="/${d##*/}$rest"; d=${d%/*}; d=${d:-/}; done
 cd -P -- "$d" || exit 2
 if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
   why=$(git rev-parse --show-toplevel 2>&1 | head -n 1)
-  case $why in *"not a git repository"*) echo "git: plain" ;; *) say "git: unknown, $why" ;; esac
+  case $why in *"not a git repository (or any"*) echo "git: plain" ;; *) say "git: unknown, $why" ;; esac
   exit 0
 fi
 # a file inside the home: a pattern like `Kitchen/` matches no missing folder
