@@ -2,6 +2,18 @@
 
 What shipped, by version, newest first. Each entry names the work it came from; the version lives in `.version`.
 
+## v0.8.1 — 2026-12-31 — Site and docs catch up with 0.8
+
+The site and the documentation had not caught up with what 0.8 added. They now describe how to find and resume open work, and how a project behaves in a git repo.
+
+- **Resuming work**: the README, the site and its commands page say how `/flow:continue` and resume by name work, also for a branch pushed from another computer.
+- **Projects in git**: the README says what `/flow:project` commits, that it never pushes, and where a finished project goes.
+- **Updating**: the site gives the two commands that update an installed Flow.
+- **Quick branches**: the README's file tree, the site's file tree and the architecture page show the file kept while a quick branch is open.
+- **Work**: `site-and-docs-0-8`
+
+---
+
 ## v0.8.0 — 2026-12-31 — Pick up open work from anywhere, and keep a project in git
 
 Open work no longer depends on remembering which command started it, or on the computer it started on. A project that isn't software can now live in a git repo of documents, where Flow commits its changes and leaves the push to you.
