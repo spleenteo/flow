@@ -152,3 +152,9 @@ After the runner, three of its lows were fixed: an unchecked branch name no long
 - `.flow.yml` counts as a sign of code. A repo in a language `/flow:dev`'s signals don't know (Go, Python) reads as documents; the opening names it.
 - `report.md` comes before `phase: done`; the opening is committed in every repo; a slice's commit takes its plan and `constraints.md`.
 - `flow:docs` (`decision-write`) and `/flow:grill`, not named by the slice, change by a few lines: both misread a home that is ignored or in a repo.
+
+**V3 — done on 2026-12-31**
+
+`/flow:project` works on a home in a git repo: it says the case at the opening, commits there, never pushes, and archives in place a home that git holds. The slice began with a script that also pushed; after three fix rounds it could still publish commits never shown, and the owner took the push out: "I order it by hand when it suits me". `shared/scripts/home-git` became a reader of 67 lines. The reviews found that the one-call commit block didn't chain with the writes before it, that removing `archived:` alone didn't reopen a project, that the unpushed count was read before Flow's own commit, that an ignored home was invisible to the memory search (`flow:docs`, fixed here though the plan had cut it), and that an archived home would have been moved again.
+
+The owner's live run: the git question, third of seven, went unnoticed, and silence counted as the proposed no. The message after now says so in one line, and a change of mind later is written down (it already worked: repo in the home only, first commit, `gh repo create` printed and not run). Not checked: the permission prompts (the live session ran in auto mode), a home in a real cloud folder, the printed `gh repo create`. Left for another work: the repo-layout commit of `skills/docs` pastes path and message, and `skills/design-pen` has an indented `EOF`.
