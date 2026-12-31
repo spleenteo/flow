@@ -121,7 +121,7 @@ replaceable-skills.md
             <ul class="points">
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Plans one slice at a time</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Hands software slices over to <code>/flow:dev</code></span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Archives the project when it closes</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Commits when the folder is in git, never pushes</span></li>
             </ul>
           </article>
         </div>
@@ -183,7 +183,7 @@ replaceable-skills.md
         <div class="state-copy">
           <p class="eyebrow-plain">State on disk</p>
           <h2>Close the session. The work stays.</h2>
-          <p class="lead">Everything Flow knows about a work is a file in your repo or your project folder. A new session reads it and picks up where the last one stopped, days later.</p>
+          <p class="lead">Everything Flow knows about a work is a file in your repo or your project folder. A new session reads it and picks up where the last one stopped, days later. <a href="commands.html#continue"><code>/flow:continue</code></a> lists what you left open and resumes the one you pick.</p>
           <dl class="keeper">
             <div><dt>Changelog and version</dt><dd>Each finished work is recorded, and the version is bumped. If another tool does that for you, <code>changelog: none</code> turns both off.</dd></div>
             <div><dt>Decisions</dt><dd>Written, updated and checked against the code, one file each.</dd></div>
@@ -199,6 +199,8 @@ replaceable-skills.md
 <span class="t">        STATUS.md
         slices.md
         V2-plan.md</span>
+    quick/
+<span class="t">        opening-hours.md</span>
     archive/
     archived.md
 <span class="a">decisions-log/</span>
@@ -221,6 +223,7 @@ development-guidelines.md</span></pre>
           <div class="command-row"><span class="prompt">$</span><code>claude plugin install shaping-skills@flow --scope user</code><button class="copy" type="button" aria-label="Copy command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         </div>
         <p class="note">Then run <code>/flow:dev</code> in the project you'll work in. The start check lists what's missing, with the commands to run. The <a href="commands.html">commands page</a> says what to type next. Coming from an older Flow? The <a href="https://github.com/spleenteo/flow#upgrading-from-an-older-flow">README</a> has the upgrade steps.</p>
+        <p class="note">Already have it? Run <code>claude plugin marketplace update flow</code>, then <code>claude plugin update flow@flow</code>.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/spleenteo/flow">View on GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
           <a class="btn btn-secondary" href="https://github.com/spleenteo/flow/blob/main/docs/architecture.md">Read the architecture</a>
