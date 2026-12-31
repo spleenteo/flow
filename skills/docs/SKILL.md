@@ -201,7 +201,14 @@ Recorded v<version> — <title> — not committed; changelog: <absolute path>; m
 Search before reading, then read only what matches.
 
 - `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il "<keyword>" <dir>/<changelog> <dir>/<root>/decisions-log/ --glob '*.md' --glob '!README.md' <dir>/<root>/work/archived.md`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
-- `layout: project`: under `dir`, `rg -il "<keyword>" --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' <dir>`.
+- `layout: project`: the block below, the path on the heredoc's line as it is. It runs from `dir` because a glob with a slash is matched from where `rg` runs, and `--no-ignore-vcs` keeps a home that git ignores in the search. The paths it prints are relative to `dir`: drop the `./`.
+
+```bash
+IFS= read -r d <<'EOF'
+<dir>
+EOF
+(cd -- "$d" && rg -il --no-ignore-vcs "<keyword>" --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' .)
+```
 
 `rg` always gets an explicit path; a `<changelog>` that does not exist, or any `<changelog>` with `repo-changelog: skip`, is left out of the call. Read the matching files, and for each keep the lines that bear on the keywords.
 
@@ -219,7 +226,7 @@ Return at most ten lines, the most relevant first, each:
 
 ## Op `descriptions`
 
-As `search`, `files` included, over decisions only: `<root>/decisions-log/` (repo; `rg` gets `--glob '*.md' --glob '!README.md'`, so the installed `check.sh` never matches), `*/decisions/*.md` (project). Return at most ten lines, each:
+As `search`, `files` included, over decisions only: `<root>/decisions-log/` (repo; `rg` gets `--glob '*.md' --glob '!README.md'`, so the installed `check.sh` never matches), the `search` block with `--glob '*/decisions/*.md'` as its only glob (project). Return at most ten lines, each:
 
 ```
 <path> — <the file's description: line>
