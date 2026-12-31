@@ -109,13 +109,28 @@ Commits go on the current branch, and Flow cuts none for a project.
 
 **The key `git:`** in the top home's `STATUS.md` keeps the answer to the one question about git: `none` is a no to `git init`, `ask` a question still waiting for its answer. Whether the home is in git is always the script's answer, never the key's.
 
-**Committing.** Every commit of a project follows this rule. From the home, `git -c status.relativePaths=true -c color.status=false status --short -uall -- .` lists each file. `<paths>` are Flow's among them, the documents Flow writes in the project and its sub-projects, named one by one and quoted, never a folder. The others it lists, new, modified or staged, are named in the message and left as they are. With none of Flow's, run nothing. With `commits: no` the files stay written, for the next commit. A refused commit is shown, never forced.
+**Committing.** Every commit of a project follows this rule. From the top home (`parent: null`), for a sub-project's commit too, `git -c core.quotePath=false -c status.relativePaths=true -c color.status=false status --short -uall -- .` lists each file. `<paths>` are Flow's among them, the documents Flow writes in the project and its sub-projects, named one by one, never a folder. Each is single-quoted, a `'` in a name written `'\''`; the double quotes and backslashes `git status` adds around some names are not part of them. The others it lists, new, modified or staged, are named in the message and left as they are. With none of Flow's, run nothing. With `commits: no` the files stay written, for the next commit. A refused commit is shown, never forced.
 
 ```bash
 IFS= read -r h <<'EOF'
-<home>
+<top home>
 EOF
 cd -- "$h" && git symbolic-ref -q HEAD >/dev/null && git add -- <paths> && git commit -q -F - -- <paths> <<'EOF'
+<message>
+EOF
+```
+
+When the commit closes a set of writes, as at a slice's close, the list is run before the call, and `<paths>` are Flow's files in it plus the ones the call writes. The `read` stays first and the writes go between `cd -- "$h"` and `git symbolic-ref`, all chained with `&&`, so a failed write commits nothing. A write with a heredoc has its `&&` on the line that opens it:
+
+```bash
+IFS= read -r h <<'EOF'
+<top home>
+EOF
+cd -- "$h" &&
+cat >> <file> <<'EOF' &&
+<text>
+EOF
+git symbolic-ref -q HEAD >/dev/null && git add -- <paths> && git commit -q -F - -- <paths> <<'EOF'
 <message>
 EOF
 ```
