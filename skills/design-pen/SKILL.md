@@ -35,13 +35,13 @@ Eight operations, in the order a design step uses them. `/flow:design` cites the
 - With the MCP tools: pass `filePath` on every call; the app is open.
 - With the CLI only: one session per file, run from the base `/flow:design` names (the top of the repo, or the project home), commands fed by a heredoc, ended by `save()` and `exit()`:
 
-  ```bash
-  pen interactive -i <file> -o <file> <<'EOF'
-  ...commands...
-  save()
-  exit()
-  EOF
-  ```
+```bash
+pen interactive -i <file> -o <file> <<'EOF'
+...commands...
+save()
+exit()
+EOF
+```
 
   Reading only: `-o` points to a scratch copy, never the source, written in the same command as `-o "$(mktemp -d)/read.pen"`. Commands always come from the heredoc, never through a file. Strings inside the commands are written in backticks, never in single or double quotes: Claude Code's shell check stops a command holding a brace next to a quote, and a session that can't prompt the user can't approve it. Nothing temporary is ever written inside the base. The check export of `/flow:design` § Check goes to a `mktemp -d` folder too. Paths given to shell commands are relative to the working directory.
 - One file per call, and one logical change per `execute` call. A failing call rolls back whole, `try` included. After a failure, re-read the nodes before anything else and never resend the snippet; retry through `edits` with the `editId`, as the tool asks.
