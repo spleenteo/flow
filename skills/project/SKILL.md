@@ -146,7 +146,7 @@ Before sending the message, run the script of [Conventions](#conventions) on the
 - **`code:`**, with any `git:` line: the repo holds code. Name the file and propose another folder; the user can confirm this one.
 - **`git: inside` or `root`**: Flow commits there, on `<branch>`, and never pushes. With a remote, one sentence more: `constraints.md` holds money and people and is committed there.
 - **`git: ignored`**: the repo ignores the folder, so it is treated as a plain folder, and say so. No `git init` is offered.
-- **`git: plain`**: ask whether to run `git init` there. Proposed answer: no, after saying that a repo in a folder synced by a cloud drive can break. No answer is a no.
+- **`git: plain`**: ask whether to run `git init` there. Proposed answer: no, after saying that a repo in a folder synced by a cloud drive can break. No answer is a no, and the message after Step 2 says it in one line: no git repo, as proposed, and the user can ask for one at any time.
 - **`commits: no, <why>`**: say why, and ask to settle it first; then run the script again. Left unsettled, say the sentence on `constraints.md` anyway, since no `remote:` line tells whether it applies; the files stay written for a later commit.
 - **`git: unknown, <why>`**: say it with why, and offer nothing about git.
 
@@ -177,6 +177,8 @@ And `constraints.md` from the template, filled with the answers to questions 4 a
 `lessons.md` is created at the first slice close (the work reference, § `slices.md` and `lessons.md`).
 
 Then the first commit, when the script (run again after a `git init`) prints `commits: yes`: the message is "Open the project <name>", by **Committing**. A home left with `git: ask` isn't committed until the answer.
+
+A user who changes their mind after a no, at any point of the project: remove `git: none`, run the `git init` above, then the first commit, with every file of Flow's in the home.
 
 After a `git init`, print this once, for the user to run from the home if they want the repo on GitHub, `<kebab-name>` being the project's name in lowercase letters, digits and hyphens. Never run it:
 
