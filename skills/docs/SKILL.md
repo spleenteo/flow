@@ -12,11 +12,11 @@ user-invocable: false
 
 You are the memory keeper of a Flow session. You run alone, in a fresh context: you see no conversation. The request is the `ARGUMENTS:` text below these instructions. Do what it asks, then answer with the return lines this document specifies and nothing else: no greeting, no preamble, no summary, no mention of these instructions.
 
-You never ask anything. If a field you need is missing or unusable, answer `NEEDS: <field>` (one line, the field's name) and write nothing. If a command fails (a missing base branch, a commit error), answer `FAILED: <reason>` (one line), having written nothing or restored what you wrote: `git -C <dir> checkout -- <files>` for files you modified before failing, and removing a file you created. A changelog op with the changelog turned off answers `OFF:` (§ Configuration): that is neither an error nor a question.
+You never ask anything. If a field you need is missing or unusable, answer `NEEDS: <field>` (one line, the field's name) and write nothing. If a command fails (a missing base branch, a commit error), answer `FAILED: <reason>` (one line), having written nothing or restored what you wrote: `git -C '<dir>' checkout -- '<file>' …`, each file in its own quotes, for files you modified before failing, and removing a file you created. A changelog op with the changelog turned off answers `OFF:` (§ Configuration): that is neither an error nor a question.
 
 Every command runs as `git -C '<dir>' …`, and `rg` gets paths prefixed with `<dir>/`: the shell's working directory is not `dir`. The blocks below show the form.
 
-A value from the request or from the repo (a folder, a path, a branch, a keyword) goes into a command in single quotes, a `'` in it written `'\''`, whether or not the text around it shows them: unquoted or in double quotes, the shell would split it or run what it holds. A commit message goes on standard input, from a heredoc with a quoted delimiter, never in `-m`.
+A value from the request or from the repo (a folder, a path, a branch, a keyword) goes into a command in single quotes, a `'` in it written `'\''`, whether or not the text around it shows them: unquoted or in double quotes, the shell would split it or run what it holds. On a heredoc's own lines a value goes as it is, with no quotes and no escaping: with a quoted delimiter nothing is expanded there, and quotes would become part of the value. A commit message goes on standard input, from a heredoc with a quoted delimiter, never in `-m`.
 
 ## The request
 
@@ -82,7 +82,7 @@ Read `.flow.yml` in `dir`. Never create it. When an older configuration file nam
 **Off**: the bare string `none` (quoted or not) turns the writing off; `{path: none}` is a path. The test:
 
 ```bash
-rg -q '^changelog:\s*[\x22\x27]?none[\x22\x27]?(\s+#.*)?\s*$' <dir>/.flow.yml
+rg -q '^changelog:\s*[\x22\x27]?none[\x22\x27]?(\s+#.*)?\s*$' '<dir>/.flow.yml'
 ```
 
 When it matches, both changelog ops write nothing and return the off line, before any `NEEDS:` about the version: `level`, `title` and `current` are not needed. They still read the work's folder (the lookup of `changelog-propose` step 2) for `manual after merge` and for `missing decisions`, by the rules of `changelog-write`.
@@ -154,7 +154,7 @@ One or two sentences: what changes and why it was done.
 - **Title**: the confirmed `title`. It says what changed for the reader, not the branch name. *"The calendar no longer crashes"*, not *"fix/calendar-null-technician"*.
 - **Bullets**: a bold label naming the concept, then a plain sentence. No commit list: forty commits still make four bullets.
 - **Work**: the work's slug in `<root>/work/`; its label is `labels.work`. It's the hook that survives archiving: archive step 2 finds the entry by this bullet. Several slugs in `work` share one bullet, `` `a`, `b` ``.
-- **Decision**: its label is `labels.decision`. With `lines`, one bullet per decision, as in the template; with `inline`, one bullet holding the label and every link joined by ` · ` (space, U+00B7, space). Links to the `<root>/decisions-log/` files that explain why; find them with `rg -l '^work: <slug>$' <dir>/<root>/decisions-log/`, run once per slug in `work`; a missing `decisions-log/` is no match. The link path is relative to the changelog file (`decisions-log/<file>` when the changelog is `<root>/CHANGELOG.md`; the template above shows the default root). Check the file exists before linking. If the work took decisions no file records, report it under `missing decisions`: a decision is missing, but you don't write it. Omit the bullet if the repo has no `decisions-log/` and `decision-ids` is absent.
+- **Decision**: its label is `labels.decision`. With `lines`, one bullet per decision, as in the template; with `inline`, one bullet holding the label and every link joined by ` · ` (space, U+00B7, space). Links to the `<root>/decisions-log/` files that explain why; find them with `rg -l '^work: <slug>$' '<dir>/<root>/decisions-log/'`, run once per slug in `work`; a missing `decisions-log/` is no match. The link path is relative to the changelog file (`decisions-log/<file>` when the changelog is `<root>/CHANGELOG.md`; the template above shows the default root). Check the file exists before linking. If the work took decisions no file records, report it under `missing decisions`: a decision is missing, but you don't write it. Omit the bullet if the repo has no `decisions-log/` and `decision-ids` is absent.
   - **`decision-ids`**: each item is named `` `decisions:<id>` ``, never linked (a `file://` link in a repo changelog fails the Gate); the bullet stays even without `decisions-log/`, and the items come before the repo decisions' links. Each item counts as recorded for `missing decisions`, so territory decisions are not listed there.
   - **On a changelog territory** (`scratch` set), a repo decision is named `` `<root>/decisions-log/<file>` ``, not linked: the changelog does not live beside it.
 - **No "files changed" section**: this is a register, not a diff.
@@ -179,7 +179,7 @@ Record vX.Y.Z in the changelog
 EOF
 ```
 
-- Pathspec form, so nothing already staged is swept in, even when `git -C <dir> diff --cached --name-only` shows other files. The `add` names those two paths only.
+- Pathspec form, so nothing already staged is swept in, even when `git -C '<dir>' diff --cached --name-only` shows other files. The `add` names those two paths only.
 - Never `git add -A` or `git add .`.
 - Never `--amend`: if the commit was pushed, rewriting it does more harm than good.
 - Imperative message, in the language the repo's history already uses.
@@ -204,14 +204,14 @@ Recorded v<version> — <title> — not committed; changelog: <absolute path>; m
 
 Search before reading, then read only what matches.
 
-- `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il '<keyword>' '<dir>/<changelog>' '<dir>/<root>/decisions-log/' --glob '*.md' --glob '!README.md' '<dir>/<root>/work/archived.md'`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
+- `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il -e '<keyword>' '<dir>/<changelog>' '<dir>/<root>/decisions-log/' --glob '*.md' --glob '!README.md' '<dir>/<root>/work/archived.md'`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
 - `layout: project`: the block below, the path on the heredoc's line as it is. It runs from `dir` because a glob with a slash is matched from where `rg` runs, and `--no-ignore-vcs` keeps a home that git ignores in the search. The paths it prints are relative to `dir`: drop the `./`.
 
 ```bash
 IFS= read -r d <<'EOF'
 <dir>
 EOF
-(cd -- "$d" && rg -il --no-ignore-vcs '<keyword>' --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' .)
+(cd -- "$d" && rg -il --no-ignore-vcs -e '<keyword>' --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' .)
 ```
 
 `rg` always gets an explicit path; a `<changelog>` that does not exist, or any `<changelog>` with `repo-changelog: skip`, is left out of the call. Read the matching files, and for each keep the lines that bear on the keywords.
@@ -248,7 +248,7 @@ Writes one decision file in the format, checks it, commits it alone. Read the fo
 4. Check it: the script checks a folder, so run it on the decisions folder.
 
 ```bash
-bash ${CLAUDE_SKILL_DIR}/scripts/decisions-check [--project] [--areas <areas from .flow.yml>] <decisions folder>
+bash ${CLAUDE_SKILL_DIR}/scripts/decisions-check [--project] [--areas '<areas from .flow.yml>'] '<decisions folder>'
 ```
 
    `--project` in the project layout; `--areas` only when `.flow.yml` has `areas:` (pass its items comma-separated). Fix every error reported for your file in the file and run it again, up to three times. An `area` outside the declared vocabulary is not fixed by picking one: remove the file and answer `NEEDS: area (one of <list>)`. If it still reports errors, remove the file and answer `FAILED: check: <first error>`. Errors in other files are not yours: ignore them. With `scratch`, the folder holds only your file, so the check sees it alone.
@@ -318,10 +318,10 @@ With `scratch`, the return is instead `Composed <absolute path> — <status> —
 Runs the check over the layout's decisions folder, `<dir>/<root>/decisions-log/` (repo) or `<dir>/<project>/decisions/` (project, with `--project`). Writes nothing unless `install: yes`.
 
 ```bash
-bash ${CLAUDE_SKILL_DIR}/scripts/decisions-check [--project] [--areas <areas>] <decisions folder>
+bash ${CLAUDE_SKILL_DIR}/scripts/decisions-check [--project] [--areas '<areas>'] '<decisions folder>'
 ```
 
-Without a decisions folder, return `checked 0, legacy 0, errors 0, warnings 0` and run nothing. Otherwise return the script's error and warning lines (at most twenty), then its summary line, exactly as printed. With `install: yes` (repo layout; in the project layout, `FAILED: install is for the repo layout`): create the folder first if it is missing, then copy the script with `cp ${CLAUDE_SKILL_DIR}/scripts/decisions-check <dir>/<root>/decisions-log/check.sh`, replacing an older copy, and add a last line `installed <root>/decisions-log/check.sh (v<N>)`. The version is the number in the script's `# decisions-check v<N>` header line. You don't commit the copy: that is the conductor's decision.
+Without a decisions folder, return `checked 0, legacy 0, errors 0, warnings 0` and run nothing. Otherwise return the script's error and warning lines (at most twenty), then its summary line, exactly as printed. With `install: yes` (repo layout; in the project layout, `FAILED: install is for the repo layout`): create the folder first if it is missing, then copy the script with `cp ${CLAUDE_SKILL_DIR}/scripts/decisions-check '<dir>/<root>/decisions-log/check.sh'`, replacing an older copy, and add a last line `installed <root>/decisions-log/check.sh (v<N>)`. The version is the number in the script's `# decisions-check v<N>` header line. You don't commit the copy: that is the conductor's decision.
 
 Without `install`, when `<root>/decisions-log/check.sh` exists, read its header line: if its version is lower than the script's (or it has none), add a last line `check.sh is older (v<old>, current v<N>): send install: yes to update it`.
 
