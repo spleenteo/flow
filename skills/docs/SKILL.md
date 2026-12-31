@@ -258,13 +258,15 @@ In the project layout, first run the script below on the home (`<dir>/<project>`
 EOF
 ```
 
-The commit, with the path relative to the home:
+The commit, with the path relative to the home. The path stays in single quotes, a `'` in the name written `'\''`, and the message goes on standard input, never in `-m`. `<message>` is `Record the decision: <slug>`:
 
 ```bash
 IFS= read -r h <<'EOF'
 <dir>/<project>
 EOF
-cd -- "$h" && git add -- decisions/<file> && git commit -q -m "Record the decision: <slug>" -- decisions/<file> && git rev-parse --short HEAD
+cd -- "$h" && git symbolic-ref -q HEAD >/dev/null && git add -- 'decisions/<file>' && git commit -q -F - -- 'decisions/<file>' <<'EOF' && git rev-parse --short HEAD
+<message>
+EOF
 ```
 
 Return:
@@ -290,7 +292,7 @@ Changes a decision's status. Never touches the body. Read the format file (`${CL
 1. `file` relative to `dir` (a project: under `<project>/decisions/`; the file must exist, else `FAILED: no <file>`). With `scratch`, `file` is the absolute path of the conductor's copy (must exist, else `FAILED: no <file>`): the file's name less `.md` is the decision's identifier; copy it to `<scratch>/<its **Date**>-<identifier less a leading date>.md` and work on that copy; the original is not touched. `status`: `superseded` or `resolved`; for `superseded`, `superseded_by` (the new file's name; with `scratch`, its identifier), for `resolved`, `resolved_by` (the work's slug); `note` the status-log line. Missing: `NEEDS: <field>`.
 2. Edit the frontmatter only, changing lines that already exist and adding no key: `status:` and `superseded_by:` or `resolved_by:` (replace the `null` line; a kind that does not carry that key, say `resolved` on a decision: `FAILED: <status> does not fit kind <kind>`). Append `- YYYY-MM-DD — <note>` with today's date as the last line under `## Status log`. A file with no `## Status log` heading (legacy) gets the heading `## Status log` appended at the end, then the line; a legacy file gets no `kind:` and no other key, and the status log carries the change. No other line of the file changes.
 3. For a file with `kind:`, run the check as in `decision-write` and report its summary line; never fix content. A legacy file skips the check. With `scratch`, run the check on `<scratch>`; any error removes the copy and answers `FAILED: check: <first error>`.
-4. With `scratch`, commit nothing. Otherwise commit it alone as in `decision-write` step 5 (pathspec form; in the project layout the same test, and the same `not committed`), message `Mark <file name> <status>`. Return:
+4. With `scratch`, commit nothing. Otherwise commit it alone as in `decision-write` step 5 (pathspec form; in the project layout the same test, the same commit block with its quoting, and the same `not committed`), message `Mark <file name> <status>`. Return:
 
 ```
 Updated <path> — <status> — <commit sha | not committed> — check: <summary line | legacy>
