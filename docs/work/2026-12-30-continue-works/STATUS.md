@@ -1,7 +1,7 @@
 ---
-status: open
-phase: slice
-slice: V3
+status: closed
+phase: done
+slice: null
 step: null
 work: continue-works
 stacks: [generic]
@@ -45,3 +45,4 @@ description: "Pick up any open work without remembering which command started it
 - 2026-12-31 — V3 plan review — 14 findings (2 high), fixed in the draft script and the plan; a home in git is archived in place, by the owner's choice; the draft passes 95 checks — remaining: execute V3
 - 2026-12-31 — V3 execution stopped at T1 — the push could publish commits never shown; the owner took the push out of the slice, plan rewritten, the script only reads — remaining: execute V3 — runner 20 min
 - 2026-12-31 — V3 closed — 6 tasks, Gate green, one wording fix after the owner's live run — remaining: close the work (changelog 0.8.0, archive, pull request, tag) — runner 20 + 28 min
+- 2026-12-31 — closed — three slices done, one release (0.8.0) — remaining: decision, changelog, archive, pull request, tag
