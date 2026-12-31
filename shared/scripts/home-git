@@ -1,20 +1,13 @@
 #!/bin/bash
 # home-git v1
 #
-# Tells how the home of a project stands with git, and pushes its branch.
-# Rules: shared/work.md, "A project in git". Bash 3.2 and git only.
+# Tells how the home of a project stands with git. It only reads: no network,
+# no file, no commit. Rules: shared/work.md, "A project in git".
+# Bash 3.2 and git only.
 #
-# Usage: home-git <<'EOF'              home-git push <tip> <<'EOF'
-#        <the home, absolute>          <the home, absolute>
-#        EOF                           <the target as the push: line shows it>
-#                                      <the address as the address: line shows it>
-#                                      EOF
-#   no argument  reads only: no fetch, no file, no commit. The home may not
-#                exist yet
-#   push         after the user's ok: publishes <tip>, the full sha of the tip:
-#                line, and only while HEAD, the target and the address are
-#                still those. It first asks the remote what it holds, and
-#                refuses to publish a commit that wasn't listed
+# Usage: home-git <<'EOF'
+#        <the home, absolute; it may not exist yet>
+#        EOF
 #
 # Lines, `key: value`, the ones that apply:
 #   git: plain | ignored | root | inside | unknown, <why>
@@ -24,33 +17,19 @@
 #   code: <file>     a file at the root says the repo holds code
 #   commits: yes | no, <why>   detached HEAD; a merge or a rebase in progress
 #   branch: <name>
-#   remote: none
-#   push: nothing | by hand, <why> | <n> to <remote>/<branch>[, not seen there],
-#     then the commits, address: <where it goes>, tip: <sha>
-#   behind: <n>      commits there and not here, as of the last fetch
-# Exit 1 when a push is refused, here or by git; 2 on bad usage.
+#   remote: none | <name>
+#   unpushed: <n>    commits the branch's upstream lacked at the last fetch;
+#                    no line when the branch follows nothing on a remote
+# Exit 2 on bad usage.
 
-usage() { echo "usage: home-git [push <full sha>], the home's path on standard input" >&2; exit 2; }
-mode=${1:-}; want=${2:-}
-case $mode in
-  -h|--help) sed -n '3,32p' "$0"; exit 0 ;;
-  "") [ $# -eq 0 ] || usage ;;
-  push) case $want in ""|*[!0-9a-f]*) usage ;; esac; [ $# -eq 2 ] || usage; case ${#want} in 40|64) ;; *) usage ;; esac ;;
-  *) usage ;;
-esac
-export LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_NO_REPLACE_OBJECTS=1  # list what a push sends
-IFS= read -r h; IFS= read -r shown
-[ -z "$mode" ] || IFS= read -r addr || usage
-case $h in /*) ;; *) usage ;; esac
+case "$#${1:-}" in 0) ;; 1-h|1--help) sed -n '3,23p' "$0"; exit 0 ;; *) echo "usage: home-git, the home's path on standard input" >&2; exit 2 ;; esac
+export LC_ALL=C
+IFS= read -r h
+case $h in /*) ;; *) echo "home-git: an absolute path, on standard input" >&2; exit 2 ;; esac
 while [ "$h" != / ] && [ "${h%/}" != "$h" ]; do h=${h%/}; done
 
-# names and subjects come from other people: printed clean, never run
+# names come from other people: printed clean, never run
 say() { local c=${1//$'\302'[$'\200'-$'\237']/ }; printf '%s\n' "${c//[[:cntrl:]]/ }"; }
-# the end of a reading; a push that gets here is refused
-stop() { [ -z "$mode" ] || { echo "home-git: not pushed" >&2; exit 1; }; exit 0; }
-byhand() { say "push: by hand, $1"; stop; }
-# git's own words, without the user of the address: it can be a token
-masked() { local l; while IFS= read -r l; do [ -z "$ui" ] || { l=${l//"$ui@"/}; l=${l//"${ui%%:*}@"/}; }; say "$l"; done; }
 
 # the nearest folder that exists, as it is on disk
 rest=""; d=$h
@@ -59,7 +38,7 @@ cd -P -- "$d" || exit 2
 if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
   why=$(git rev-parse --show-toplevel 2>&1 | head -n 1)
   case $why in *"not a git repository"*) echo "git: plain" ;; *) say "git: unknown, $why" ;; esac
-  stop
+  exit 0
 fi
 # a file inside the home: a pattern like `Kitchen/` matches no missing folder
 if git check-ignore -q -- "$PWD$rest/STATUS.md"; then kind=ignored
@@ -71,74 +50,18 @@ for f in "$top"/package.json "$top"/astro.config.* "$top"/config/application.rb 
   case $f in */application.rb) [ -f "$top/Gemfile" ] || continue ;; esac
   say "code: ${f#"$top"/}"
 done
-[ $kind != ignored ] || stop
+[ $kind != ignored ] || exit 0
 
-g=$(git rev-parse --absolute-git-dir); b=$(git symbolic-ref -q HEAD); b=${b#refs/heads/}; why=""
+# the full name: a short one is `heads/<name>` when a tag has the same name
+g=$(git rev-parse --absolute-git-dir); b=$(git symbolic-ref -q HEAD); why=""
 if [ -d "$g/rebase-merge" ] || [ -d "$g/rebase-apply" ]; then why="a rebase is in progress"
 elif [ -f "$g/MERGE_HEAD" ] || [ -f "$g/CHERRY_PICK_HEAD" ] || [ -f "$g/REVERT_HEAD" ]; then why="a merge is in progress"
 elif [ -z "$b" ]; then why="detached HEAD"; fi
-if [ -n "$why" ]; then echo "commits: no, $why"; stop; fi
-echo "commits: yes"; say "branch: $b"
-if [ -z "$(git remote)" ]; then echo "remote: none"; stop; fi
-if ! tip=$(git rev-parse -q --verify HEAD); then echo "push: nothing"; stop; fi
+if [ -n "$why" ]; then echo "commits: no, $why"; exit 0; fi
+echo "commits: yes"; say "branch: ${b#refs/heads/}"
 
-# where a push goes: the upstream, else the same name on the remote. A setting
-# that would send it elsewhere, or to several places, is left to the user
-r=$(git config "branch.$b.remote"); ref=$(git config --get-all "branch.$b.merge"); up=$ref
-if [ -z "$r" ]; then r=$(git remote | grep -x origin || git remote | head -n 1); fi
-if [ -n "$up" ]; then seen=$(git for-each-ref --format='%(upstream)' "refs/heads/$b")
-else ref=refs/heads/$b; seen=refs/remotes/$r/$b; fi
-case $r in -*) byhand "the remote's name" ;; esac
-git remote | grep -qxF -e "$r" || byhand "the branch follows no named remote"
-case $ref in *$'\n'*) byhand "the branch follows several" ;; refs/heads/*) ;; *) byhand "the branch follows no branch" ;; esac
-p=$(git config "branch.$b.pushRemote" || git config remote.pushDefault)
-[ -z "$p" ] || [ "$p" = "$r" ] || byhand "another remote is set for pushing"
-url=$(git remote get-url --push --all "$r")
-case $url in ""|*$'\n'*) byhand "the remote has no single push address" ;; esac
-# the commits are counted against what was fetched: it has to be the same place
-[ "$(git remote get-url "$r")" = "$url" ] || byhand "it pushes to another address than it fetches from"
-# a local path holds no secret: shown and compared whole. Any other address is
-# shown without its user and password, and one with a query isn't shown at all
-ui=""
-case $url in
-  [/.]*) ;;
-  *[?#]*) byhand "the address may hold a secret" ;;
-  *://*) a=${url#*://}; w=${a%%/*}; case $w in *@*) ui=${w%@*} ;; esac; url="${url%%://*}://${w##*@}${a#"$w"}" ;;
-  *) a=${url%%:*}; case $a in "$url"|*/*) ;; *@*) ui=${a%@*}; url=${url##"$ui@"} ;; esac ;;  # user@host:path
-esac
-case $url in [/.]*) ;; *@*) byhand "the address may hold a password" ;; esac
-
-to=$r/${ref#refs/heads/}; new=""
-if [ -n "$seen" ] && git show-ref --verify --quiet "$seen"; then set -- "$seen..HEAD" --  # `--`: a file may be called HEAD
-else set -- HEAD --not "--remotes=$r" --; new=", not seen there"; fi
-n=$(git rev-list --count "$@") || byhand "git could not list the commits"
-if [ "$n" -eq 0 ]; then echo "push: nothing"
-elif [ -n "$mode" ]; then
-  if [ "$want" != "$tip" ] || [ "$shown" != "$to" ] || [ "$addr" != "$(say "$url")" ]; then echo "changed since it was shown: read it again"; stop; fi
-  # what was fetched may be old, or from an earlier address: every commit new to
-  # the branches the remote holds now has to be one that was listed
-  if ! out=$(git ls-remote --heads "$r" </dev/null 2>&1); then printf '%s\n' "$out" | masked; stop; fi
-  have=""
-  while read -r sha name; do
-    # the server's own words come along: only `<full sha> refs/heads/<name>` counts
-    case $sha in *[!0-9a-f]*) continue ;; esac
-    case "${#sha} $name" in "40 refs/heads/"*|"64 refs/heads/"*) ;; *) continue ;; esac
-    if git cat-file -e "$sha^{commit}" 2>/dev/null; then have="$have^$sha"$'\n'
-    elif [ "$name" = "$ref" ]; then echo "the remote has commits this clone lacks: git fetch --prune, then read it again"; stop; fi
-  done <<< "$out"
-  m=$(printf %s "$have" | git rev-list --count --stdin "$want" --) || m=""
-  l=$(printf %s "$have" | git rev-list --count --stdin "$@") || l=""  # those of them that were listed
-  if [ -z "$m" ] || [ "$m" != "$l" ]; then echo "the push would publish more than was listed: git fetch --prune, then read it again; if it says so again, push by hand"; stop; fi
-  out=$(git push --no-follow-tags --no-recurse-submodules "$r" "$want:$ref" </dev/null 2>&1); rc=$?
-  printf '%s\n' "$out" | masked
-  [ $rc -eq 0 ] || stop
-  [ -n "$up" ] || git branch -q -u "$r/$b" "$b" 2>/dev/null
-  say "pushed: $n to $to"; exit 0
-else
-  say "push: $n to $to$new"
-  git -c log.showSignature=false log -n 20 --no-color --format='  %h %s' "$@" | while IFS= read -r l; do say "$l"; done
-  [ "$n" -le 20 ] || echo "  and $((n - 20)) more"
-  say "address: $url"; echo "tip: $tip"
-fi
-[ -n "$new" ] || { m=$(git rev-list --count "HEAD..$seen" --); [ "$m" -eq 0 ] || echo "behind: $m"; }
-[ -z "$mode" ] || stop
+IFS=' ' read -r up r <<< "$(git for-each-ref --format='%(upstream) %(upstream:remotename)' "$b")"
+case $up in refs/remotes/*) ;; *) up=""; r=$(git remote | grep -x origin || git remote | head -n 1) ;; esac
+say "remote: ${r:-none}"
+[ -z "$up" ] || ! n=$(git rev-list --count "$up..$b" -- 2>/dev/null) || echo "unpushed: $n"
+exit 0
