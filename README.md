@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-A Claude Code plugin that runs a piece of work from idea to done, one slice at a time, and keeps its state on disk so a work resumes days later in a new session. `/flow:dev` takes software work in a repository to a branch merged after your ok; `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan; `/flow:project` runs a project that people carry out over weeks or months, in a folder outside any repo.
+A Claude Code plugin that runs a piece of work from idea to done, one slice at a time, and keeps its state on disk so a work resumes days later in a new session. `/flow:dev` takes software work in a repository to a branch merged after your ok; `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan; `/flow:project` runs a project that people carry out over weeks or months, in a folder, plain or in a git repo of documents, never inside a repo that holds code.
 
 Flow brings its own dialogue for an idea that isn't clear (`/flow:brainstorm`, `/flow:grill`), its own agents for planning, review, impact and execution, and its own memory keeper for the changelog and the decisions. Shaping, breadboarding and framing come from the `shaping-skills` plugin. The detailed plan of each slice is written right before it starts, so it carries what the previous slices taught. Plans are reviewed by a fresh agent, and the flow returns to you at two points per slice. `/flow:dev` works with any stack and adds nothing to your project's `CLAUDE.md`. A project can keep its decisions, changelog, guidelines or product context in another tool, through an adapter another plugin provides ([Configuration](#configuration)).
 
@@ -70,7 +70,7 @@ Plugin skills are invoked as `/plugin-name:skill-name` ([skills](https://code.cl
 | [`/flow:grill`](skills/grill/SKILL.md) | Rounds of numbered questions, each with a recommended answer, on a plan, a draft or one doubt. Settled answers land in a file you name. Run by the conductors, also by hand |
 | [`/flow:design`](skills/design/SKILL.md) | Draws a screen or an artifact from the project's design system in `docs/design/`, or builds it as a Claude artifact. Run by the design phase of `/flow:dev`, from a `/flow:project` plan row, or by hand |
 | [`/flow:changelog`](skills/changelog/SKILL.md) | The changelog entry and the `.version` bump for a finished work or a quick branch, on its branch, or one entry for a branch that gathered several quick branches. `flow:docs` composes the entry; the repo, or the adapter of a `changelog` territory, stores it. `changelog: none` turns entry and version off |
-| [`/flow:archive`](skills/archive/SKILL.md) | Moves a finished work or project home out of the way and repairs the links |
+| [`/flow:archive`](skills/archive/SKILL.md) | Moves a finished work or project home out of the way and repairs the links; a project in a git repo is marked as archived and stays where it is |
 
 Open Claude Code inside the project and type `/flow:dev`, or `/flow:dev mobile-menu` to go straight to that work. For something you left open and don't remember which command started, type `/flow:continue`. A bugfix is a one-slice work: straight to slicing, impact if it touches more than one file, the loop once.
 
