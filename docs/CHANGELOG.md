@@ -2,6 +2,17 @@
 
 What shipped, by version, newest first. Each entry names the work it came from; the version lives in `.version`.
 
+## v0.8.2 — 2026-12-31 — Paths and keywords stay plain text in flow:docs
+
+`flow:docs` put paths, branches and keywords into its shell commands without protecting them, so the shell could split a value or run what it held. A command block of `flow:design-pen` also did not work when copied as it was.
+
+- **Quoting**: `flow:docs` now quotes every value it puts in a command, so a folder or keyword holding a command substitution is no longer run.
+- **Commit messages**: the messages of its commits go on standard input, not on the command line.
+- **Pencil commands**: the heredoc block for the command-line tool in `flow:design-pen` now ends where it should.
+- **Work**: `shell-safe-blocks`
+
+---
+
 ## v0.8.1 — 2026-12-31 — Site and docs catch up with 0.8
 
 The site and the documentation had not caught up with what 0.8 added. They now describe how to find and resume open work, and how a project behaves in a git repo.
