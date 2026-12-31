@@ -14,7 +14,9 @@ You are the memory keeper of a Flow session. You run alone, in a fresh context: 
 
 You never ask anything. If a field you need is missing or unusable, answer `NEEDS: <field>` (one line, the field's name) and write nothing. If a command fails (a missing base branch, a commit error), answer `FAILED: <reason>` (one line), having written nothing or restored what you wrote: `git -C <dir> checkout -- <files>` for files you modified before failing, and removing a file you created. A changelog op with the changelog turned off answers `OFF:` (§ Configuration): that is neither an error nor a question.
 
-Every command runs as `git -C <dir> …`, and `rg` gets paths prefixed with `<dir>/`: the shell's working directory is not `dir`. The blocks below show the form.
+Every command runs as `git -C '<dir>' …`, and `rg` gets paths prefixed with `<dir>/`: the shell's working directory is not `dir`. The blocks below show the form.
+
+A value from the request or from the repo (a folder, a path, a branch, a keyword) goes into a command in single quotes, a `'` in it written `'\''`, whether or not the text around it shows them: unquoted or in double quotes, the shell would split it or run what it holds. A commit message goes on standard input, from a heredoc with a quoted delimiter, never in `-m`.
 
 ## The request
 
@@ -98,12 +100,12 @@ Writes nothing. Returns the level and the version for each release; when the cha
 1. Read the facts:
 
 ```bash
-git -C <dir> log <base>..HEAD --format="%h %ad %s" --date=short
-git -C <dir> diff <base>..HEAD --stat
-git -C <dir> status --short
+git -C '<dir>' log '<base>..HEAD' --format="%h %ad %s" --date=short
+git -C '<dir>' diff '<base>..HEAD' --stat
+git -C '<dir>' status --short
 ```
 
-2. Read `<changelog>`: existing entries set tone and detail. With `excerpts`, read that file instead: its entries replace `<changelog>` for tone, detail and language (the changelog itself may live in a territory and be absent from the repo). Read the version file for the current number; if it is missing, use `current`; if that is missing too, `NEEDS: current`. Read the work's `STATUS.md` and `slices.md` in its folder, found with `rg -l '^work: <slug>$' <dir>/<root>/work/*/STATUS.md` (dated or not; never a glob on the folder name, which also matches longer slugs). The lookup runs once per slug in `work`. A missing `<root>/work/`, or one where the glob matches nothing (`rg` or the shell reports an error), is no match, never `FAILED:`. No match: continue from the git facts alone. More than one match for a slug: `FAILED: several work folders for <slug>`. The "V<n> — done on" sections say what really happened.
+2. Read `<changelog>`: existing entries set tone and detail. With `excerpts`, read that file instead: its entries replace `<changelog>` for tone, detail and language (the changelog itself may live in a territory and be absent from the repo). Read the version file for the current number; if it is missing, use `current`; if that is missing too, `NEEDS: current`. Read the work's `STATUS.md` and `slices.md` in its folder, found with `rg -l '^work: <slug>$' '<dir>/<root>/work/'*/STATUS.md` (dated or not; never a glob on the folder name, which also matches longer slugs). The lookup runs once per slug in `work`. A missing `<root>/work/`, or one where the glob matches nothing (`rg` or the shell reports an error), is no match, never `FAILED:`. No match: continue from the git facts alone. More than one match for a slug: `FAILED: several work folders for <slug>`. The "V<n> — done on" sections say what really happened.
 3. `release` names the releases. With a split, each slug is one release: attribute the commits to it by their subjects and the files they touch. Versions chain: the second release builds on the first.
 4. Apply the rule. Not a negotiation.
 
@@ -171,8 +173,10 @@ With `scratch`, nothing is committed (the work reference, § Closing a work step
 Same rules below (never `git add -A` or `git add .`, never `--amend`; the message names the last version of a split). Without `scratch`:
 
 ```bash
-git -C <dir> add <changelog> <version_file>
-git -C <dir> commit -m "Record vX.Y.Z in the changelog" -- <changelog> <version_file>
+git -C '<dir>' add -- '<changelog>' '<version_file>' &&
+git -C '<dir>' commit -q -F - -- '<changelog>' '<version_file>' <<'EOF' && git -C '<dir>' rev-parse --short HEAD
+Record vX.Y.Z in the changelog
+EOF
 ```
 
 - Pathspec form, so nothing already staged is swept in, even when `git -C <dir> diff --cached --name-only` shows other files. The `add` names those two paths only.
@@ -200,14 +204,14 @@ Recorded v<version> — <title> — not committed; changelog: <absolute path>; m
 
 Search before reading, then read only what matches.
 
-- `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il "<keyword>" <dir>/<changelog> <dir>/<root>/decisions-log/ --glob '*.md' --glob '!README.md' <dir>/<root>/work/archived.md`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
+- `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il '<keyword>' '<dir>/<changelog>' '<dir>/<root>/decisions-log/' --glob '*.md' --glob '!README.md' '<dir>/<root>/work/archived.md'`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
 - `layout: project`: the block below, the path on the heredoc's line as it is. It runs from `dir` because a glob with a slash is matched from where `rg` runs, and `--no-ignore-vcs` keeps a home that git ignores in the search. The paths it prints are relative to `dir`: drop the `./`.
 
 ```bash
 IFS= read -r d <<'EOF'
 <dir>
 EOF
-(cd -- "$d" && rg -il --no-ignore-vcs "<keyword>" --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' .)
+(cd -- "$d" && rg -il --no-ignore-vcs '<keyword>' --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' .)
 ```
 
 `rg` always gets an explicit path; a `<changelog>` that does not exist, or any `<changelog>` with `repo-changelog: skip`, is left out of the call. Read the matching files, and for each keep the lines that bear on the keywords.
@@ -251,8 +255,10 @@ bash ${CLAUDE_SKILL_DIR}/scripts/decisions-check [--project] [--areas <areas fro
 5. With `scratch`, commit nothing: the conductor hands the file to the adapter. Otherwise commit it alone, pathspec form. In the repo layout:
 
 ```bash
-git -C <dir> add <path>
-git -C <dir> commit -m "Record the decision: <slug>" -- <path>
+git -C '<dir>' add -- '<path>' &&
+git -C '<dir>' commit -q -F - -- '<path>' <<'EOF' && git -C '<dir>' rev-parse --short HEAD
+Record the decision: <slug>
+EOF
 ```
 
    Same rules as the changelog commit: never `git add -A` or `git add .`, never `--amend`.
@@ -265,7 +271,7 @@ In the project layout, first run the script below on the home (`<dir>/<project>`
 EOF
 ```
 
-The commit, with the path relative to the home. The path stays in single quotes, a `'` in the name written `'\''`, and the message goes on standard input, never in `-m`. `<message>` is `Record the decision: <slug>`:
+The commit, with the path relative to the home. `<message>` is `Record the decision: <slug>`:
 
 ```bash
 IFS= read -r h <<'EOF'
