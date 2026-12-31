@@ -3,7 +3,7 @@
 The shared definition of a work's home, state, close and archive, read by `/flow:dev` and `/flow:project`. It is not a skill: the conductors say *when* each of these things happens, this file says *how*. Two layouts, and every rule below names the one it applies to:
 
 - **repo**: a code repository; works live in `<root>/work/`, where `<root>` is `docs` unless `.flow.yml` sets `root`. Used by `/flow:dev`. `<root>/work/quick/` holds [the quick file](#the-quick-file) of each open `quick/*` branch of `/flow:quick`. In a git path a leading `./` of `root` is dropped, and with `root: .` `<root>/` is left out (`:/work/…`), because git matches nothing under `./`.
-- **project**: a folder the user names when opening a project, never a code repo's `docs/`. Used by `/flow:project`.
+- **project**: a folder the user names, plain or in a git repo of documents, never inside a repo that holds code. Used by `/flow:project`.
 
 Configuration (repo) lives in `.flow.yml` at the repository root. An older configuration file is converted by the [upgrade](#upgrade), never read. `/flow:quick` has no home and no `STATUS.md`: it reads single sections of this file ([Agents](#agents), [Release check](#release-check), [Decisions](#decisions), [Closing a work](#closing-a-work) step 2, [Changelog outside a work](#changelog-outside-a-work), [Before a switch](#before-a-switch) and [The quick file](#the-quick-file)). Keys this file uses: `root`, `merge` (`local` | `pr`, default `local`), `changelog` (`none`, a path, or a map whose `path` is used; see `flow:docs` § Configuration), `areas` (see [Decisions](#decisions)), `territories` (where each kind of document lives; `shared/territories.md`).
 
@@ -21,7 +21,14 @@ mkdir -p <root>/work/$(date +%Y-%m-%d)-<slug>
 
 Record `$base` as `base:` in `STATUS.md`: the close needs it to find the merge target in a repo without a remote. A git worktree only when the user asks for one (two works in parallel, a busy checkout); never by default. The user's dev server, editor and browser see the work as it is.
 
-**project.** The home is the folder the user named; inside a documents vault, propose `<vault>/<Name>/`. Create it with `mkdir -p "<home>"` and touch nothing outside it. A slice too big for one plan becomes a sub-project: `S<n>-<slug>/` inside the home, with its own `STATUS.md` and `parent:` set.
+**project.** The home is the folder the user named; inside a documents vault, propose `<vault>/<Name>/`. Create it with the block below, the path on the heredoc's line as in [Finding open works](#finding-open-works), **project.**, and touch nothing outside it. A slice too big for one plan becomes a sub-project: `S<n>-<slug>/` inside the home, with its own `STATUS.md` and `parent:` set.
+
+```bash
+IFS= read -r h <<'EOF'
+<home>
+EOF
+mkdir -p -- "$h"
+```
 
 #### A branch adopted from /flow:quick
 
@@ -81,6 +88,40 @@ EOF
 find -H "$h" -maxdepth 2 -name STATUS.md -exec grep -H -m1 '^phase:' {} +
 ```
 
+### A project in git
+
+**project.** A project's home is a plain folder, or a folder of a git repo of documents. The script `shared/scripts/home-git` tells which, and the calling skill gives its path. It only reads, and takes the home, absolute, on standard input; the home may not exist yet:
+
+```bash
+<path of home-git> <<'EOF'
+<home>
+EOF
+```
+
+"Under version control", in this file, means that it prints `commits: yes`.
+
+- `git: plain`: in no repo. `ignored`: in a repo that ignores it, so treated as a plain folder, and said so; no line follows its `code:` lines. `root`: the home is the repo's root. `inside`: a folder of the repo. `unknown, <why>`: say it with why, and offer nothing about git.
+- `top:` is the repo's root. Each `code:` names a file there that says the repo holds code.
+- `commits: no, <why>`: nothing can be committed now, and no line follows it: no `branch:`, `remote:` or `unpushed:`.
+- With `commits: yes`: `branch:`; `remote: none` or its name; `unpushed: <n>`, as of the last fetch, only when the branch follows one on a remote.
+
+Commits go on the current branch, and Flow cuts none for a project.
+
+**The key `git:`** in the top home's `STATUS.md` keeps the answer to the one question about git: `none` is a no to `git init`, `ask` a question still waiting for its answer. Whether the home is in git is always the script's answer, never the key's.
+
+**Committing.** Every commit of a project follows this rule. From the home, `git -c status.relativePaths=true -c color.status=false status --short -uall -- .` lists each file. `<paths>` are Flow's among them, the documents Flow writes in the project and its sub-projects, named one by one and quoted, never a folder. The others it lists, new, modified or staged, are named in the message and left as they are. With none of Flow's, run nothing. With `commits: no` the files stay written, for the next commit. A refused commit is shown, never forced.
+
+```bash
+IFS= read -r h <<'EOF'
+<home>
+EOF
+cd -- "$h" && git symbolic-ref -q HEAD >/dev/null && git add -- <paths> && git commit -q -F - -- <paths> <<'EOF'
+<message>
+EOF
+```
+
+**Pushing.** Flow never pushes a project and never asks to. The messages at a slice's close, the project's close and the archive say in one line how many commits aren't pushed, when the script's `unpushed:` is above 0. A push the user orders is an ordinary one of the current branch, said first with what it publishes, never forced.
+
 ## `STATUS.md`
 
 The work's state. Update it at the end of every session, and set `updated:` on every write.
@@ -133,6 +174,7 @@ step: null
 project: <name>
 parent: null
 appetite: "<time>, <money>"
+git: <none | ask, only when set>
 design: <tool, only when set: pen>
 presets: <[design=<skill>], only when set>
 updated: YYYY-MM-DD
@@ -155,7 +197,7 @@ description: "<what the user wants to achieve>"
 <!-- date — slice — what happened — spent (time, money) — remaining — blockers -->
 ```
 
-**Both.** `work:` (repo) or `project:` (project) is the bare name; the date lives in the folder name. `phase:` says where the work is; when it's `slice`, `slice:` and `step:` say which slice and where in it (`plan`, `review`, `execute`, `close`; in repo, `close` is reached through the ledger's `## Close draft` and never written). `phase:` moves when a definition phase closes, together with `updated:` and a Log line. Without these three fields an interrupted work shows up the next morning as finished, or as never started. (repo) `tests:` is present only when the level was raised for this work, and overrides the project's level for it. (project) `design:` and `presets:` name the tool `/flow:design` uses and its adapter; they live only in the top home (`parent: null`, sub-projects don't carry them), are present only when set (on the user's word, never guessed), and without `design:` only Claude artifacts are offered. After a verification, the Log line states the outcome: *"09-02 — impact — 2 problems, fixed in V2 and V4 — 14 min — $2.10"*.
+**Both.** `work:` (repo) or `project:` (project) is the bare name; the date lives in the folder name. `phase:` says where the work is; when it's `slice`, `slice:` and `step:` say which slice and where in it (`plan`, `review`, `execute`, `close`; in repo, `close` is reached through the ledger's `## Close draft` and never written). `phase:` moves when a definition phase closes, together with `updated:` and a Log line. Without these three fields an interrupted work shows up the next morning as finished, or as never started. (repo) `tests:` is present only when the level was raised for this work, and overrides the project's level for it. (project) `git:` is read as [A project in git](#a-project-in-git) says and lives only in the top home, like `design:`. `design:` and `presets:` name the tool `/flow:design` uses and its adapter; they live only in the top home (`parent: null`, sub-projects don't carry them), are present only when set (on the user's word, never guessed), and without `design:` only Claude artifacts are offered. After a verification, the Log line states the outcome: *"09-02 — impact — 2 problems, fixed in V2 and V4 — 14 min — $2.10"*.
 
 ## `slices.md` and `lessons.md`
 
@@ -163,9 +205,9 @@ description: "<what the user wants to achieve>"
 
 `lessons.md` is created at the first slice close: one rule per line, the digest every later subagent reads instead of `slices.md` in full.
 
-**Closing a slice, the bookkeeping.** Tick the slice in `STATUS.md`, set `slice:` to the next one and `step:` to `plan`, add the Log line. These edits, the narrative into `slices.md`, the rules into `lessons.md` and the commit go in one call, chained with `&&` so it commits only when every write succeeded (project: the commit only when the home is under version control). If the call stops before the commit: `git status --short` and `git diff --stat` on the three files, then finish the missing writes, then commit. A closed slice isn't reopened: if a later slice finds an earlier one was wrong, the fix goes into the current slice, stated in `slices.md`, or becomes a new slice at the end (project: if the appetite allows).
+**Closing a slice, the bookkeeping.** Tick the slice in `STATUS.md`, set `slice:` to the next one and `step:` to `plan`, add the Log line. These edits, the narrative into `slices.md`, the rules into `lessons.md` and the commit go in one call, chained with `&&` so it commits only when every write succeeded (project: the commit only when the home is under version control, by [A project in git](#a-project-in-git), **Committing**, and it also holds the slice's plan and `constraints.md`). If the call stops before the commit: `git status --short` and `git diff --stat` on the three files, then finish the missing writes, then commit. A closed slice isn't reopened: if a later slice finds an earlier one was wrong, the fix goes into the current slice, stated in `slices.md`, or becomes a new slice at the end (project: if the appetite allows).
 
-**Commits.** repo: commit at each phase close and slice close, `STATUS.md` updated before the commit and in it, with explicit `git add <paths>`, never `-A` or `.`. project: the same when the home is under version control; in a plain folder the files are the record.
+**Commits.** repo: commit at each phase close and slice close, `STATUS.md` updated before the commit and in it, with explicit `git add <paths>`, never `-A` or `.`. project: the same when the home is under version control, and also at the opening, the project's close and the archive, each as [A project in git](#a-project-in-git), **Committing**, says; in a plain folder the files are the record.
 
 ## Decisions
 
@@ -308,9 +350,9 @@ Code, changelog and version land on the target in one changeset, and the archive
 
 **project.** When the last slice is closed and the user confirms the project is complete:
 
-1. `phase: done`, `status: closed`, final Log line.
-2. Write `report.md`: what was done, time and money spent against the appetite, the decisions taken (linked), the lessons, what was left out and why. Written for someone who reads it in a year.
-3. Offer to archive, following [Archive, project](#archive-project). Never on your own initiative.
+1. Write `report.md`: what was done, time and money spent against the appetite, the decisions taken (linked), the lessons, what was left out and why. Written for someone who reads it in a year.
+2. `phase: done`, `status: closed`, the final Log line and the commit, chained with `&&` as at a slice's close. The commit, only when the home is under version control, follows [A project in git](#a-project-in-git), **Committing**, with the message `Close the project <name>`.
+3. One message: the offer to archive, following [Archive, project](#archive-project), never on your own initiative; the user's files with changes, which the commit left as they are; the line of [A project in git](#a-project-in-git), **Pushing**. A sub-project has no offer: it goes with its project.
 
 ### Changelog outside a work
 
@@ -449,7 +491,7 @@ The four labels are each alone on their line, never `## ` headings. A request is
 
 ## Archive
 
-Archiving moves a finished work out of the way; nothing is lost: the folder moves to `<root>/work/archive/`, or to the home's sibling `archive/` for a project; on an `archive` territory it goes to its copy there, and the repo's git history keeps the removed folder. Never on your own initiative, never an `open` work: if the frontmatter doesn't say `status: closed` and `phase: done`, say so and ask, since the user may have forgotten the frontmatter or the work isn't finished. A folder without `STATUS.md` isn't archived blindly: ask what it holds.
+Archiving moves a finished work out of the way; nothing is lost: the folder moves to `<root>/work/archive/`, or to the home's sibling `archive/` for a project in a plain folder (one in git, or ignored, is marked where it is); on an `archive` territory it goes to its copy there, and the repo's git history keeps the removed folder. Never on your own initiative, never an `open` work: if the frontmatter doesn't say `status: closed` and `phase: done`, say so and ask, since the user may have forgotten the frontmatter or the work isn't finished. A folder without `STATUS.md` isn't archived blindly: ask what it holds.
 
 ### Archive, repo
 
@@ -554,10 +596,19 @@ Report: the work, `archive:<name>`, its `adopted:` and `base:` (when it offers s
 
 ### Archive, project
 
-1. Write `archived: YYYY-MM-DD` in the home's `STATUS.md` first.
-2. Move the home to the sibling `<home>/../archive/<name>/`: `git mv` if the folder is in a git repo, else `mv`. `report.md` stays inside.
-3. No wall. No `archived.md`, unless the parent folder is a git repo: then add the same one-row entry to `<home>/../archived.md`, creating it with the header above (paths adjusted).
-4. Report where it went.
+For a home with `parent: null`; a sub-project goes with its project. Run the script of [A project in git](#a-project-in-git) on the home: its `git:` line picks step 2 or 3.
+
+1. Commit the close, if it isn't yet ([Closing a work](#closing-a-work), **project.**, step 2).
+2. `root`, `inside` or `ignored`: the home stays where it is. Files of the user's staged or modified in the home are listed first, asking whether to go on leaving them so (not asked again after the close's message, which named them). Then write `archived: YYYY-MM-DD` in the home's `STATUS.md` and in those of its sub-projects still open and, with `commits: yes`, commit those files only, by **Committing**, with the message `Archive the project <name>`.
+3. `plain`: the block below moves the home to its sibling `archive/` and prints the new path; then write `archived:` there, in the same `STATUS.md` files as step 2. With `archive/<name>` already taken it stops, with nothing moved or marked: ask. `unknown`: say it, and stop.
+4. Report where it is, with the line of **Pushing**. `report.md` stays inside. No wall, no `archived.md`.
+
+```bash
+IFS= read -r h <<'EOF'
+<home>
+EOF
+cd -P -- "$h" && n=${PWD##*/} && cd .. && test ! -e "archive/$n" && mkdir -p archive && mv -- "$n" "archive/$n" && printf '%s\n' "$PWD/archive/$n"
+```
 
 ## Release check
 
@@ -624,7 +675,7 @@ Pointed at and never edited, each as `<file>:<line> — <new name>`, or as the c
 
 When the check printed the `sources:` line, the message also lists each move, drop and the key removal as `file — what changes`. The reads for it happen after the check, in one call that first recomputes `r` with the check block's first line (shell state doesn't carry between calls); they print lines, `.flow.yml` and frontmatter blocks only, never a file's body, and they are `git show <default>:.flow.yml` (block style puts the entries below the key line); per path, `git cat-file -e <default>:<path>`, and in one pass the file's frontmatter block and the draft's heading, `git show <default>:<path> | awk 'NR==1&&$0=="---"{f=1;next} f&&$0=="---"{print "end: " NR;f=0;next} f&&NR<=11{print;next} f{next} /^#/{print NR": "$0;exit}'`: it prints the block's lines (at most ten), then `end: <line>` when the block closes (any `end:` line means a frontmatter block to merge into; the message cannot show the lines beyond the tenth, and Writing reads the whole file anyway; an `end:` past 10, or one that the added keys push past 10, is the too-long case of the Rewritten table; with no `end:` line the block never closes, no heading is printed, and the draft is the basename without `.md`), then the first `#` line past the block, so a YAML comment never counts; for each path not already under `<root>/guidelines/`, `git cat-file -e <default>:"$r/guidelines/<basename>"` (the collision check); inbound references, `git grep -n -F '<basename>' <default> -- '*.md' ':!<path>' ":!$r/work/**"`, keeping lines where the name sits in an `@` import or a Markdown link; outbound links, `git grep -n -o -E '\]\([^)]+\)' <default> -- <path>`, each relative one resolved from the new folder and named when `git cat-file -e <default>:<resolved>` fails; extra sections, `git grep -n '^## ' <default> -- "$r/development-guidelines.md"`, beyond the four. When `.flow.yml` also declares `guidelines` under `territories:` (seen in the `git show`), the message says the moved files won't be read while that territory stands.
 
-**Writing, repo.** On the ok, the reminder comes first. When `docs/design/` holds files, ask the user to save and close them in the design tool first: a tool holding a file open can write its copy back over the switched branch. Then cut `flow-upgrade` from the default branch (outside `work/`, so no scan takes it for a work), write the changes (a `git mv` of `sources:` runs here, on `flow-upgrade`, after the ok, and the file is read there whole to merge the frontmatter at its new path), commit with explicit paths as `Upgrade to Flow's current conventions` (one commit; the pathspec holds both the source and the destination of every move, so the staged deletion doesn't follow the switch back), and switch back to the starting branch. Then propose merging it into the default branch locally, with its own ok, by the commands of Closing a work, step 4; the target is the default branch the detection found, never a work's `base:`. Push stays the user's. An existing `flow-upgrade` branch means the upgrade is pending: say so, propose the merge, never cut it again. **Writing, project.** Rewritten in place; committed only when the home is under version control, with explicit paths.
+**Writing, repo.** On the ok, the reminder comes first. When `docs/design/` holds files, ask the user to save and close them in the design tool first: a tool holding a file open can write its copy back over the switched branch. Then cut `flow-upgrade` from the default branch (outside `work/`, so no scan takes it for a work), write the changes (a `git mv` of `sources:` runs here, on `flow-upgrade`, after the ok, and the file is read there whole to merge the frontmatter at its new path), commit with explicit paths as `Upgrade to Flow's current conventions` (one commit; the pathspec holds both the source and the destination of every move, so the staged deletion doesn't follow the switch back), and switch back to the starting branch. Then propose merging it into the default branch locally, with its own ok, by the commands of Closing a work, step 4; the target is the default branch the detection found, never a work's `base:`. Push stays the user's. An existing `flow-upgrade` branch means the upgrade is pending: say so, propose the merge, never cut it again. **Writing, project.** Rewritten in place; committed only when the home is under version control, as [A project in git](#a-project-in-git), **Committing**, says.
 
 **Declined.** The run stops there: nothing is opened or resumed, and nothing is written. Say that the old configuration (repo) or the old rows (project) are no longer read and that the upgrade will be offered again next time.
 
