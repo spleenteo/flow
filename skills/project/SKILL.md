@@ -106,7 +106,7 @@ find -H "$h" -maxdepth 2 -name STATUS.md | while IFS= read -r f; do printf '%s  
 
 No `STATUS.md` → new project (Step 1). Else run the script of [Conventions](#conventions) on the home, once, and take the first case below that the home's own `STATUS.md` meets. A call with a path meets the same cases.
 
-- **`archived:` set.** With `commits: yes`, and that `STATUS.md` or a sub-project's listed as changed by **Committing**'s `git status`, commit the archive now, with the message `Archive the project <name>`. With `git: plain` and the home not in a folder named `archive/` (version 0.7 marked a home before moving it), offer the move of the work reference, § Archive, project. Then say that the project is archived, since when and where it is, and that removing the `archived:` line reopens it. Nothing is resumed.
+- **`archived:` set.** First write the same date as `archived:` in the sub-projects still open that lack it: a session can stop between two marks. With `commits: yes`, and that `STATUS.md` or a sub-project's listed as changed by **Committing**'s `git status`, commit the archive now, with the message `Archive the project <name>`. With `git: plain` and the home not in a folder named `archive/` (version 0.7 marked a home before moving it), offer the move of the work reference, § Archive, project. Then say that the project is archived, since when and where it is, and what reopens it: remove `archived:`, here and in the sub-projects marked with it; set `status: open` and `phase: slice`; add the new slice to `slices.md` and to `## Slices`, with `slice:` naming it and `step: plan`; move a home that sits in a plain `archive/` back out. Nothing is resumed.
 - **`phase: done`, no `archived:`.** A home with `git: plain` inside an `archive/` folder: write `archived: YYYY-MM-DD` in its `STATUS.md` and in those of its sub-projects still open, and say that it is archived. Anywhere else, go on with [Step 6](#step-6--exit) from the first thing missing: `report.md`, its commit, its message.
 - **`git: ask`** in `STATUS.md`: the question of the opening is still waiting. With the folder still `git: plain`, ask it again ([Question 3](#question-3-the-folder)). Then finish Step 2: the answer in the key, and the first commit. A folder no longer plain needs no question: remove the line and finish Step 2.
 - **Any other `phase:`** → say so and ask (called with a path: say so and resume):
@@ -314,7 +314,7 @@ A *"/flow:design: <artifact>"* row closes when the user reports the artifact app
 1. Verify the Done as written in `slices.md`, with evidence the user names: the document, the photo, the invoice, the confirmation. Record what it cost in time and money against the slice's budget.
 2. Lessons, in two places. The narrative under the slice in `slices.md`, as **"S<n> — done on <date>"**: what happened, what surprised, what it cost. The rules, one line each, appended to `lessons.md`: *"ask the supplier for the lead time in writing before the slice that depends on it starts."*
 3. Tick the slice, set the next `slice:` and `step: plan`, add the Log line (the work reference, § `slices.md` and `lessons.md`). Moves 2 and 3 are one call: the narrative, the rules and `STATUS.md`, chained with `&&`. When the home is under version control the call ends with the commit, in the one-call form of **Committing**; it also holds the slice's plan, `constraints.md` and the design files of its `/flow:design` rows.
-4. **Second stop.** One message: what closed, the evidence, spent against budget and against the appetite so far, the new rules, the decision candidate if any with the question whether to record it, the user's files that **Committing** left as they are, the line of the work reference, § A project in git, **Pushing**, and: *"S3 closed. Plan S4, or stop here?"*
+4. **Second stop.** One message: what closed, the evidence, spent against budget and against the appetite so far, the new rules, the decision candidate if any with the question whether to record it, the user's files that **Committing** left as they are, the line of the work reference, § A project in git, **Pushing** (run the script of [Conventions](#conventions) again after the commit, for its `unpushed:`), and: *"S3 closed. Plan S4, or stop here?"*
 
 A closed slice isn't reopened; if a later slice finds it was wrong, the fix goes forward, within the appetite (same section).
 
@@ -340,7 +340,7 @@ When the last slice is closed and the user confirms the project is complete, fol
 
 1. Write `report.md`.
 2. `phase: done`, `status: closed`, the final Log line and, when the home is under version control, the commit `Close the project <name>`, in one call.
-3. One message: the offer to archive, the user's files with changes, and the line of **Pushing**. A sub-project has no offer: it goes with its project.
+3. One message: the offer to archive, the user's files with changes, and the line of **Pushing** (run the script of [Conventions](#conventions) again after the commit, for its `unpushed:`). A sub-project has no offer: it goes with its project.
 
 On a yes, the work reference, § Archive, project. Never archive on your own initiative.
 
