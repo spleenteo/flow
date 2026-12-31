@@ -1,6 +1,6 @@
 # Architecture
 
-`flow` is a Claude Code plugin that runs work one slice at a time and keeps its state on disk. `/flow:dev` takes software work in a repository from idea to a branch merged after an ok (locally, or by pull request when configured), and `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan, and `/flow:project` runs a project that people carry out over weeks or months; `/flow:continue` lists what is open and hands the chosen one to its command; `/flow:brainstorm` and `/flow:grill` are the dialogue for an idea that isn't clear, `/flow:design` draws a work's screens or artifacts (from the project's design system, or as a Claude artifact), and `/flow:changelog` and `/flow:archive` close a software work. The conductors run planning, review, impact and execution on Flow's own agents, and hand shaping, breadboarding and framing to the `shaping-skills` plugin, which they check for at start but never install.
+`flow` is a Claude Code plugin that runs work one slice at a time and keeps its state on disk. `/flow:dev` takes software work in a repository from idea to a branch merged after an ok (locally, or by pull request when configured); `/flow:quick` does a small change with a clear outcome on its own branch, with no shaping and no plan; `/flow:project` runs a project that people carry out over weeks or months; `/flow:continue` lists what is open and hands the chosen one to its command; `/flow:brainstorm` and `/flow:grill` are the dialogue for an idea that isn't clear, `/flow:design` draws a work's screens or artifacts (from the project's design system, or as a Claude artifact), and `/flow:changelog` and `/flow:archive` close a software work. The conductors run planning, review, impact and execution on Flow's own agents, and hand shaping, breadboarding and framing to the `shaping-skills` plugin, which they check for at start but never install.
 The repository, the marketplace and the plugin are all named `flow`.
 
 The skills are the source of truth. This page describes them and links to them; where the two disagree, the skill wins. Plugin skills are invoked as `/plugin-name:skill-name`, hence `/flow:dev` ([skills](https://code.claude.com/docs/en/skills)). Skills that aren't user-invocable (`flow:docs`, the stack presets, the design adapters such as `flow:design-pen`) and Flow's agents are named `flow:<name>`, without a slash.
@@ -157,12 +157,14 @@ Taken from [`skills/dev/SKILL.md`](../skills/dev/SKILL.md) and [`shared/work.md`
 ```mermaid
 flowchart LR
   dev["/flow:dev"]
+  qck["/flow:quick"]
   docs["flow:docs"]
   chg["/flow:changelog"]
   ds["/flow:design"]
   arc["/flow:archive"]
   usr["user"]
   work["docs/work/DATE-SLUG/"]
+  qf["docs/work/quick/SLUG.md"]
   dec["docs/decisions-log/"]
   dsg["docs/design/"]
   gl["docs/development-guidelines.md"]
@@ -175,6 +177,7 @@ flowchart LR
   cfg[".flow.yml"]
   set[".claude/settings.json"]
   dev --> work
+  qck -->|"while the branch is open"| qf
   dev -->|"profile answers, upgrade"| cfg
   dev -->|"profile, on a yes"| gl
   dev -->|"upgrade, git mv"| gdir
@@ -235,7 +238,7 @@ flowchart LR
     deplist["dependencies.md"]
     agentdir["agents: planner, plan-reviewer, impact, slice-runner, executor, task-reviewer, change-reviewer, screen-checker"]
     skilldir["skills: dev, quick, project, continue, brainstorm, grill, changelog, archive, docs, design, design adapters, stack presets"]
-    shared["shared/work.md, shared/territories.md"]
+    shared["shared: work.md, territories.md, scripts open-work and home-git"]
   end
   subgraph session["the session"]
     listed["skills listed in the session"]
