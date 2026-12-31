@@ -144,10 +144,11 @@ After the runner, three of its lows were fixed: an unchecked branch name no long
 - `git init` inside a synced folder (a cloud drive) can go wrong: say it before offering.
 
 **Deviations found while planning V3**
-- **Archive**, and the fourth Done item: a home in git is archived in place, at the repo's root or in a subfolder, like an ignored one. No `git mv`, no sibling `archive/` or `archived.md`; only a home in a plain folder moves. A sub-project goes with its project.
-- A script holds the git tests and the push; the slice named two commands in prose. Where git's settings send a push elsewhere or to several places, Flow asks nothing and leaves it to the user.
-- Another folder with no code: the home is written before the follow-up, with the question kept as `git: ask`, so a session stopped there loses nothing. With code the question comes first, and a stop there loses the answers.
-- Privacy is asked at the opening when there is a remote, else at the first push. The key has two more values, `public` and `ask`.
+- **No push, and no question about one**: the owner's decision, after `home-git push` could still publish commits never shown. It replaces the **Push** In item, "before the push question" in the **Commits** In item, and the second Done item: a slice ends with one commit and a line on what isn't pushed.
+- **No question on privacy**, same decision: the Gotcha on `constraints.md` becomes one sentence at the opening. The key in the In item keeps the no to `git init` and a pending question (`ask`), not "the repo is private".
+- **Archive**, and the fourth Done item: a home in git is archived in place, at the repo's root or in a subfolder, like an ignored one. Only a home in a plain folder moves; a sub-project goes with its project.
+- A script holds the git tests; the slice named two commands in prose.
+- Another folder with no code: the home is written before the follow-up, so a session stopped there loses nothing. With code the question comes first, and a stop there loses the answers.
 - `.flow.yml` counts as a sign of code. A repo in a language `/flow:dev`'s signals don't know (Go, Python) reads as documents; the opening names it.
 - `report.md` comes before `phase: done`; the opening is committed in every repo; a slice's commit takes its plan and `constraints.md`.
 - `flow:docs` (`decision-write`) and `/flow:grill`, not named by the slice, change by a few lines: both misread a home that is ignored or in a repo.
