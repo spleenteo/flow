@@ -14,6 +14,6 @@ Two defects noted while closing 0.8.0. In `flow:docs` the values also reached th
 
 **Done**
 - `flow:docs` quotes every value it puts in a command, and commit messages go on standard input
+- the command block of `flow:design-pen` starts at the margin, so its `EOF` ends it
 
 **Left**
-- the indented `EOF` in `flow:design-pen`
