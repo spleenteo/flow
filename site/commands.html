@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Commands · Flow</title>
-  <meta name="description" content="The eight commands of Flow, a Claude Code plugin: when to use each one, what to type and what happens next.">
+  <meta name="description" content="The nine commands of Flow, a Claude Code plugin: when to use each one, what to type and what happens next.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Commands · Flow">
   <meta property="og:description" content="When to use each Flow command, what to type and what happens next.">
@@ -40,7 +40,7 @@
       <a class="pill-link" href="https://github.com/spleenteo/flow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>spleenteo/flow</a>
     </nav>
     <div class="container">
-      <h1>Eight commands.<br>Most days you need two.</h1>
+      <h1>Nine commands.<br>Most days you need two.</h1>
       <p class="subhead">Use <a href="#dev"><code>/flow:dev</code></a> for work that needs thinking through and <a href="#quick"><code>/flow:quick</code></a> for small changes. Type them in Claude Code, inside your project, with your request after them if you like.</p>
     </div>
   </header>
@@ -52,7 +52,7 @@
         <ul class="pick-list">
           <li><a href="#dev"><span>Build a feature, or anything with open choices</span><code>/flow:dev</code></a></li>
           <li><a href="#quick"><span>Make a small change you can describe in one sentence</span><code>/flow:quick</code></a></li>
-          <li><a href="#dev"><span>Pick up a work from another day</span><code>/flow:dev</code></a></li>
+          <li><a href="#continue"><span>Pick up a work from another day</span><code>/flow:continue</code></a></li>
           <li><a href="#project"><span>Plan something that isn't software</span><code>/flow:project</code></a></li>
           <li><a href="#brainstorm"><span>Turn a vague idea into a description</span><code>/flow:brainstorm</code></a></li>
           <li><a href="#grill"><span>Find the holes in a plan</span><code>/flow:grill</code></a></li>
@@ -75,7 +75,7 @@
             <h3>What to type</h3>
             <pre class="type"><code>/flow:dev
 /flow:dev let customers reorder a past order
-resume mobile-menu</code></pre>
+/flow:dev mobile-menu</code></pre>
             <h3>What happens</h3>
             <ol>
               <li>Asks five short questions, each with a proposed answer, and searches what the project already knows.</li>
@@ -97,7 +97,9 @@ resume mobile-menu</code></pre>
           <div class="doc-body">
             <h3>What to type</h3>
             <pre class="type"><code>/flow:quick
-/flow:quick add the opening hours under the bread list</code></pre>
+/flow:quick add the opening hours under the bread list
+/flow:quick opening-hours</code></pre>
+            <p>The last one resumes the open branch <code>quick/opening-hours</code>, on another computer too once it is pushed.</p>
             <h3>What happens</h3>
             <ol>
               <li>Cuts <code>quick/&lt;name&gt;</code> from the branch you are on.</li>
@@ -107,7 +109,7 @@ resume mobile-menu</code></pre>
               <li>Runs your checks once and merges after your ok, only if nothing moved in the meantime. Push is a separate question.</li>
             </ol>
             <h3>What it leaves</h3>
-            <p>Only the commits and the merge: no work folder, no state file. If the change turns out bigger, <code>/flow:dev</code> takes over the same branch and merges it back where it started. For frontend work it can use the optional <code>impeccable</code> plugin.</p>
+            <p>The commits and the merge. One file, <code>docs/work/quick/&lt;name&gt;.md</code>, keeps what you asked and what is left, only while the branch is open: it is removed at the close. If the change turns out bigger, <code>/flow:dev</code> takes over the same branch and merges it back where it started. For frontend work it can use the optional <code>impeccable</code> plugin.</p>
           </div>
         </article>
         <article class="doc" id="project">
@@ -128,7 +130,28 @@ resume mobile-menu</code></pre>
               <li>Ends with a report: what was done, what it cost, what was learned.</li>
             </ol>
             <h3>What it leaves</h3>
-            <p>A folder you choose, never inside a code repo. A slice that is software goes to <code>/flow:dev</code>.</p>
+            <p>A folder you choose, plain or in a git repo of documents, never inside a repo that holds code. In a repo it commits; the push is yours. A slice that is software goes to <code>/flow:dev</code>.</p>
+          </div>
+        </article>
+        <article class="doc" id="continue">
+          <header>
+            <code class="command">/flow:continue</code>
+            <h2>Pick up what you left open</h2>
+            <p>You come back to a work, a small change or a project and don't remember its name, or which command started it.</p>
+          </header>
+          <div class="doc-body">
+            <h3>What to type</h3>
+            <pre class="type"><code>/flow:continue
+/flow:continue mobile-menu</code></pre>
+            <p>The last one goes straight to the open item with that name.</p>
+            <h3>What happens</h3>
+            <ol>
+              <li>Looks for open branches, here and on the remote, and for projects in the current folder and two levels below.</li>
+              <li>Lists them with where each one stands. A branch only on the remote is listed apart, with its last author.</li>
+              <li>Hands the one you pick to <code>/flow:dev</code>, <code>/flow:quick</code> or <code>/flow:project</code>, which resumes it.</li>
+            </ol>
+            <h3>What it leaves</h3>
+            <p>Nothing: it writes no file and switches no branch. The command it hands over to does the work.</p>
           </div>
         </article>
         <article class="doc" id="brainstorm">
@@ -220,11 +243,11 @@ resume mobile-menu</code></pre>
 /flow:archive mobile-menu</code></pre>
             <h3>What happens</h3>
             <ol>
-              <li>Moves the folder to the archive.</li>
-              <li>In a repo, adds a line to the index and repairs the links that pointed to the folder.</li>
+              <li>Moves the folder to the archive. A project in a git repo is marked as archived and stays where it is.</li>
+              <li>For a work in a repo, adds a line to the index and repairs the links that pointed to the folder.</li>
             </ol>
             <h3>What it leaves</h3>
-            <p>Everything, in the archive. Nothing is deleted.</p>
+            <p>Everything, in the archive, or where it was for a project in a git repo. Nothing is deleted.</p>
           </div>
         </article>
       </div>

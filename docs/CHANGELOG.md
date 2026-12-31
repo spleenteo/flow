@@ -2,6 +2,22 @@
 
 What shipped, by version, newest first. Each entry names the work it came from; the version lives in `.version`.
 
+## v0.8.0 — 2026-12-31 — Pick up open work from anywhere, and keep a project in git
+
+Open work no longer depends on remembering which command started it, or on the computer it started on. A project that isn't software can now live in a git repo of documents, where Flow commits its changes and leaves the push to you.
+
+- **Continue**: `/flow:continue` lists the open works, quick changes and projects and hands the one you pick to its command.
+- **Resume by name**: `/flow:dev <name>` and `/flow:quick <name>` take up an open branch by its name, including one that exists only on the remote.
+- **Quick branches**: `/flow:quick` keeps a small file with the requests and what is left while the branch is open, and removes it at the close.
+- **Projects in git**: `/flow:project` says at the opening whether the folder is under git, commits there and never pushes. A project home that git holds is archived in place.
+- **Work**: `continue-works`
+- **Decision**: [quick branch keeps a file only while open](decisions-log/2026-12-30-quick-branch-keeps-a-file-only-while-open.md)
+- **Decision**: [closed quick branch is told by its merge](decisions-log/2026-12-30-closed-quick-branch-is-told-by-its-merge.md)
+- **Decision**: [one script tells what is open](decisions-log/2026-12-30-one-script-tells-what-is-open.md)
+- **Decision**: [Flow never pushes a project](decisions-log/2026-12-31-flow-never-pushes-a-project.md)
+
+---
+
 ## v0.7.1 — 2026-12-30 — /flow:dev reads the guidelines' frontmatter again
 
 `/flow:dev` could not read the frontmatter of the files in `docs/guidelines/`: Claude Code replaces `$0` in a skill's text with the words typed after the command, so the command that lists them printed nothing. It is now written without argument placeholders.

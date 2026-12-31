@@ -1,0 +1,338 @@
+#!/bin/bash
+# open-work v1
+#
+# Lists what Flow has open: work/* and quick/* branches, here and on the
+# remote, and the projects in the current folder and two levels below.
+# Rules: shared/work.md, "Merged" and "Finding what is open".
+# Bash and awk only (macOS bash 3.2 and BSD awk), plus git, and gh when there.
+#
+# Usage: open-work [work/<slug> | quick/<slug>]
+#   no argument    every open row, newest first
+#   a branch name  that branch's row alone, closed or not
+#
+# Lines without a tab say what was checked, and how many closed ones aren't
+# listed. `remote: REMOTE checked, the fetch ...` when the server answered and
+# the fetch failed: rows follow the server's list of branches. A row with
+# `remote=not read` is on the server at a commit that wasn't fetched: it is read
+# from the copy here, never as `merged` or `empty`; with no copy here, it reads
+# `not fetched`. A row is tab-separated: last activity, kind, name, state, verdict,
+# then key=value fields: copy (here, remote, both), by, ahead, behind, home,
+# remote, base, adopted, mother, requests, waiting, pr, current, worktree, beside,
+# pick; under, for a sub-project.
+# States: `phase P`, `slice S, step T`, `closed` (phase done), `archived`,
+#   `handed over` (by /flow:quick, not adopted yet), `no state file`; a quick
+#   change: `N left`, `closing` (its file is removed), `no file`; `not fetched`.
+# Verdicts: `open`; `empty` (no commit of its own); `merged`; `merged, newer
+#   commits here` or `on REMOTE`; `possibly` (merged, with no proof).
+#
+# Fetches, and git may store objects of a trial merge; no branch and no file
+# changes. Before git 2.38 there is no trial merge: without gh, a branch merged
+# by squash reads `open`.
+# Exit 1 when the named branch exists nowhere, or when one is named outside a
+# repository; 2 on bad usage.
+
+one=""
+case "${1:-}" in
+  -h|--help) sed -n '4,32p' "$0"; exit 0 ;;
+  ""|work/?*|quick/?*) one="${1:-}" ;;
+  *) echo "usage: open-work [work/<slug> | quick/<slug>]" >&2; exit 2 ;;
+esac
+if [ $# -gt 1 ]; then echo "open-work: one branch only" >&2; exit 2; fi
+
+# Names, file contents and pull request fields come from other people: they are
+# compared as data, never put in a sed, awk or grep program, and printed clean.
+export LC_ALL=C GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
+S=$'\037'; T=$'\t'
+day='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+start=$PWD; closed=0; keys=""
+# settings of the user that would change what is parsed below
+git() { command git -c log.showSignature=false -c core.quotePath=false -c grep.column=false "$@"; }
+
+clean() { c=${1//$'\302'[$'\200'-$'\237']/ }; c=${c//[[:cntrl:]]/ }; }
+key() { [ -z "$2" ] || { clean "$2"; keys="$keys	$1=$c"; }; }
+row() { local a b d; clean "$3"; a=$c; clean "$4"; b=$c; clean "$1"; d=$c; printf '%s\t%s\t%s\t%s\t%s%s\n' "$d" "$2" "$a" "$b" "$5" "$keys"; }
+
+# bounded <seconds> <command>...: status 137 when it is stopped at the limit
+bounded() {
+  local s=$1 pid dog rc; shift
+  set -m
+  "$@" </dev/null 2>/dev/null & pid=$!
+  ( exec >/dev/null 2>&1; sleep "$s"; kill -KILL -- "-$pid" ) & dog=$!
+  set +m
+  wait "$pid"; rc=$?
+  kill -KILL -- "-$dog"; wait "$dog"
+  return $rc
+} 2>/dev/null
+
+# facts: phase, slice, step, base, mother, adopted, items left, of a state file on stdin
+facts() {
+  awk '/^---/ { n++; next }
+    n == 1 && /^(phase|slice|step|base|mother|adopted):/ {
+      k = $0; sub(/:.*/, "", k); sub(/^[^:]*:[ \t]*/, ""); sub(/[ \t\r]+$/, ""); if (!(k in a)) a[k] = $0 }
+    n > 1 && /^\*\*/ { p = ($0 ~ /^\*\*Left\*\*[ \t\r]*$/) }
+    n > 1 && p && /^- / { left++ }
+    END { printf "%s\037%s\037%s\037%s\037%s\037%s\037%d", a["phase"], a["slice"], a["step"], a["base"], a["mother"], a["adopted"], left }'
+}
+
+# sides <branch>: the refs of a mother that exist, here and on the remote
+sides() { local r; for r in "refs/heads/$1" "refs/remotes/$rem/$1"; do git show-ref --verify --quiet "$r" && echo "$r"; done; }
+
+under() { git merge-base --is-ancestor "$1" "$2" 2>/dev/null; }
+
+# entry <tip> <ref>: "self" when the tip is on the ref's own line; else the
+# first parent of the commit that took it in; nothing when it was not taken in
+entry() {
+  under "$1" "$2" || return
+  { git rev-list --ancestry-path "$1..$2"; echo -; git log --first-parent --format='%H %P' "$2"; } |
+    awk -v t="$1" '/^-/ { f = 1; next } !f { on[$1]; next } $1 == t { s = 1 } $1 in on { m = $2 } END { print s ? "self" : m }'
+}
+
+# proof <first parent> <tip>: the merge brought in the branch's own state file
+proof() { [ -n "$(git log -1 --full-history --format=%H "$1..$2" -- ":(top,glob)$dir/quick/$slug.md" ":(top,glob)$dir/$day-$slug/STATUS.md")" ]; }
+
+# judge <tip> <class against the default branch>: sets v
+judge() {
+  local t=$1 k=$2 x e o; v=open
+  case $k in self) v=empty; return ;; in) for x in $defs; do e=$(entry "$t" "$x"); [ -z "$e" ] || { k=$e; break; }; done ;; esac
+  case $k in out|in) ;; *) proof "$k" "$t" && { v=merged; return; }; v=possibly ;; esac
+  for x in $mosides; do
+    e=$(entry "$t" "$x")
+    case $e in "") ;; self) v=empty; return ;; *) proof "$e" "$t" && { v=merged; return; }; v=possibly ;; esac
+  done
+  for o in $prmerged; do
+    if [ "$o" = "$t" ] || under "$t" "$o"; then v=merged; return; fi
+  done
+  [ $v = open ] || return
+  for x in $defs $mosides; do
+    [ "$(git merge-tree --write-tree "$x" "$t" 2>/dev/null | head -n 1)" != "$(git rev-parse "$x^{tree}")" ] || v=possibly
+  done
+}
+
+# verdict: over the two copies; an older copy of a merged one is merged too
+verdict() {
+  local a="" b=""
+  if [ -n "$here" ]; then judge "$here" "$hclass"; a=$v; fi
+  if [ -n "$there" ] && [ "$there" != "$here" ]; then
+    if [ "$a" = merged ] && under "$there" "$here"; then b=merged; else judge "$there" "$tclass"; b=$v; fi
+  else b=$a; fi
+  a=${a:-$b}; v=$a
+  case $a,$b in
+    merged,merged) ;;
+    merged,*) v="merged, newer commits on $rem" ;;
+    *,merged) if [ -n "$old" ]; then v=merged; else v="merged, newer commits here"; fi ;;
+    *) [ -z "$old" ] || v=$b ;;
+  esac
+  # a commit on the server that wasn't read: nothing is said of every copy
+  [ -z "$unread" ] || case $v in merged) v=possibly ;; empty) v=open ;; esac
+}
+
+# homeof <commit>: the path of the branch's own home there, never one in archive/
+homeof() {
+  git ls-tree --name-only "$1" -- "$dir/" 2>/dev/null | while IFS= read -r d; do
+    [[ $d != "$dir/"$day-"$slug" ]] || echo "$d"
+  done | tail -n 1
+}
+
+# lower: the lower end of the branch's own range. After a merge, what is not on
+# the default branch holds nothing: the merge's first parent bounds it then
+lower() {
+  local x e
+  for x in $defs; do e=$(entry "$tip" "$x"); case $e in ""|self) ;; *) echo "$e"; return ;; esac; done
+  echo "$defs"
+}
+
+# state: where the branch stands; "archived" is tested before "handed over"
+state() {
+  local d at="" text="" low=""
+  st=""; mo=$flowbase; phase=""; adopted=""; home=""
+  if [ -n "$tree" ] && [ -z "$old" ]; then
+    for d in "$tree/$dir/"$day-"$slug"; do [ ! -f "$d/STATUS.md" ] || { home=$dir/${d##*/}; text=$(cat "$d/STATUS.md"); }; done
+  fi
+  if [ -z "$text" ]; then home=$(homeof "$tip"); [ -z "$home" ] || text=$(git show "$tip:$home/STATUS.md" 2>/dev/null); fi
+  if [ -z "$text" ] && [ "$kind" = work ]; then
+    home=""; low=$(lower)
+    at=$(git log -1 --format=%H --diff-filter=D "$tip" --not $low -- ":(top,glob)$dir/$day-$slug/STATUS.md")
+    if [ -n "$at" ]; then text=$(git show "$at^:$(homeof "$at^")/STATUS.md" 2>/dev/null); st=archived; fi
+  fi
+  if [ -n "$text" ] && [ "$kind" = work ]; then
+    IFS=$S read -r phase slice step mo d adopted left <<< "$(printf '%s\n' "$text" | facts)"
+    if [ -z "$st" ]; then case $phase in done) st=closed ;; slice) st="slice $slice, step $step" ;; *) st="phase $phase" ;; esac; fi
+    return
+  fi
+  home=""
+  text=$(git show "$tip:$dir/quick/$slug.md" 2>/dev/null)
+  if [ -z "$text" ]; then
+    low=${low:-$(lower)}
+    at=$(git log -1 --format=%H --diff-filter=D "$tip" --not $low -- ":(top,glob)$dir/quick/$slug.md")
+    [ -z "$at" ] || text=$(git show "$at^:$dir/quick/$slug.md" 2>/dev/null)
+  fi
+  IFS=$S read -r phase slice step d d2 adopted left <<< "$(printf '%s\n' "$text" | facts)"; phase=""; adopted=""
+  mo=${mo:-$d2}
+  if [ "$kind" = work ]; then if [ -n "$text$flowbase" ]; then st="handed over"; else st="no state file"; fi
+  elif [ -z "$text" ]; then st="no file"
+  elif [ -n "$at" ]; then st=closing
+  else st="$left left"; fi
+}
+
+# ended: a merged work whose home is gone, or done, on a side that took it in;
+# after a squash no side holds the tip, and the last one, the remote's, tells
+ended() {
+  local x d in="" end=1
+  for x in $defs $mosides; do ! under "$tip" "$x" || in="$in $x"; done
+  for x in ${in:-$(printf '%s\n' $defs $mosides | tail -n 1)}; do
+    d=$(homeof "$x")
+    if [ -z "$d" ]; then st=archived; end=0
+    elif [ "$(git show "$x:$d/STATUS.md" 2>/dev/null | facts | cut -d "$S" -f 1)" = "done" ]; then st=closed; end=0; fi
+  done
+  return $end
+}
+
+default_branch() {
+  local d; d=$(git symbolic-ref --short "refs/remotes/$rem/HEAD" 2>/dev/null); d=${d#"$rem/"}
+  echo "${d:-$(git config init.defaultBranch)}"
+}
+
+fetch() {
+  local rc
+  bounded 60 git fetch -q --no-write-fetch-head --no-auto-maintenance "$@" >/dev/null; rc=$?
+  [ $rc -ne 129 ] || { bounded 60 git fetch -q "$@" >/dev/null; rc=$?; } # git before 2.29
+  return $rc
+}
+
+# behind_server: a branch the server listed has no tracking ref at its commit
+behind_server() {
+  { git for-each-ref --format='T%09%(objectname)%09%(refname:lstrip=3)' "refs/remotes/$rem"; printf '%s\n' "$far"; } |
+    awk -F '\t' '$1 == "T" { at[$3] = $2; next } { n = $2; sub(/^refs\/heads\//, "", n); if (at[n] != $1) s = 1 } END { exit !s }'
+}
+
+branches() {
+  local far="" prs="" checked="" old rc more said def top name last hdate tdate who asks waits open twin unread=""
+  top=$(git rev-parse --show-toplevel) && cd "$top" || return
+  rem=$(git remote | grep -x origin || git remote | head -n 1)
+  if [ -z "$rem" ]; then echo "remote: none"
+  else
+    def=$(default_branch)
+    far=$(bounded 8 git ls-remote "$rem" 'refs/heads/work/*' 'refs/heads/quick/*' ${def:+"refs/heads/$def"}); rc=$?
+    if [ $rc -eq 0 ]; then
+      checked=y; said="remote: $rem checked"
+      fetch "$rem"; rc=$?
+      # a clone of one branch, or an unrelated ref in the way: ask for Flow's own
+      if [ $rc -ne 137 ] && { [ $rc -ne 0 ] || behind_server; }; then
+        set -- "+refs/heads/work/*:refs/remotes/$rem/work/*" "+refs/heads/quick/*:refs/remotes/$rem/quick/*"
+        case $'\n'"$far"$'\n' in *$'\trefs/heads/'"$def"$'\n'*) set -- "$@" "+refs/heads/$def:refs/remotes/$rem/$def" ;; esac
+        fetch "$rem" "$@"; more=$?; [ $rc -ne 0 ] || rc=$more
+      fi
+      case $rc in 0) ;; 137) said="$said, the fetch took over 60 seconds" ;; *) said="$said, the fetch failed" ;; esac
+      echo "$said"
+    else
+      far=""
+      case $rc in 137) said="no answer in 8 seconds" ;; *) said="it could not be reached" ;; esac
+      echo "remote: $rem not checked, $said"
+    fi
+    prs=$([ -n "$checked" ] && bounded 15 gh pr list --state all --limit 500 --json headRefName,headRefOid,state --jq '.[]|[.headRefOid,.state,.headRefName]|@tsv') ||
+      { prs=""; echo "pull requests: not checked"; }
+  fi
+  def=$(default_branch); defs=$(sides "$def")
+  [ -n "$defs" ] || echo "default branch: not known, so what it merged can't be told"
+  while IFS=$S read -r name here hclass hdate tree there tclass tdate hroot troot flowbase asks waits open prmerged twin unread who; do
+    kind=${name%%/*}; slug=${name#*/}; keys=""; mosides=""; mo=""; st=""; phase=""; adopted=""
+    old=""; if [ -n "$here" ] && [ -n "$there" ] && [ "$here" != "$there" ] && under "$here" "$there"; then old=y; fi
+    if [ -n "$here" ] && [ -z "$old" ]; then tip=$here; last=$hdate; root=$hroot; else tip=$there; last=$tdate; root=$troot; fi
+    # a root ends up in the home= field, then in a command: plain characters only
+    case /$root/ in *//*|*/../*|*[!A-Za-z0-9._/\ $'\200'-$'\377'-]*) root=docs ;; esac
+    dir=$root/work; [ "$root" != . ] || dir=work
+    if [ -z "$one" ] && [ -n "$twin" ] && [ -z "$here" ]; then continue; fi
+    if [ -z "$here$there" ]; then keys="	copy=remote	pick=no"; row - "$kind" "$name" "not fetched" -; continue; fi
+    verdict
+    if [ "$v" != merged ] || [ "$kind" = work ] || [ -n "$one" ] || [ "$waits" != 0 ]; then
+      state
+      if [ "$v" != merged ] && [ -n "$mo" ] && [ "$mo" != "$def" ]; then mosides=$(sides "$mo"); [ -z "$mosides" ] || verdict; fi
+      if [ "$v" = merged ]; then case $phase in ""|done) ;; *) ended && phase="done" home="" ;; esac; fi
+    fi
+    if [ -z "$one" ] && [ "$v" = merged ] && [ "$waits" = 0 ]; then
+      case $phase in ""|done) closed=$((closed + 1)); continue ;; esac
+    fi
+    if [ "$v" = empty ] && [ -n "$here" ]; then d=$(git log -g -1 --date=format:'%Y-%m-%d %H:%M' --format=%gd "refs/heads/$name"); d=${d##*@\{}; last=${d%\}}; last=${last:-$hdate}; fi
+    if [ -n "$unread" ]; then key copy both; key remote "not read"
+    elif [ -n "$here" ] && [ -n "$there" ]; then key copy both
+    elif [ -n "$here" ]; then key copy here
+    else key copy remote; key by "$who"; fi
+    if [ -n "$here" ] && [ -n "$there" ] && [ "$here" != "$there" ]; then
+      read -r d d2 <<< "$(git rev-list --left-right --count "$here...$there")"; key ahead "$d"; key behind "$d2"
+    fi
+    if [ "$kind" = work ] && [ "$st" != "handed over" ]; then key base "$mo"; key adopted "$adopted"; key home "$home"; else key mother "$mo"; fi
+    [ "$asks" = 0 ] || key requests "$asks"; [ "$waits" = 0 ] || key waiting "$waits"
+    [ -z "$open" ] || key pr open
+    if [ "$tree" = "$top" ]; then key current yes; else key worktree "$tree"; fi
+    key beside "$twin"
+    case $slug in *[!a-z0-9-]*) key pick no ;; esac
+    row "$last" "$kind" "$name" "${st:--}" "$v"
+  done < <(
+    { [ -z "$far" ] || printf '%s\n' "$far" | sed "s#^\([0-9a-f]*\)$T""refs/heads/\(.*\)#F$S\2$S\1#"
+      git for-each-ref --format="H%1f%(refname:lstrip=2)%1f%(objectname)%1f%(committerdate:format:%Y-%m-%d %H:%M)%1f%(worktreepath)" refs/heads/work refs/heads/quick
+      git for-each-ref --format="R%1f%(refname:lstrip=3)%1f%(objectname)%1f%(committerdate:format:%Y-%m-%d %H:%M)%1f%(authorname)" "refs/remotes/$rem/work" "refs/remotes/$rem/quick"
+      git for-each-ref --format='%(objectname)' refs/heads/work refs/heads/quick "refs/remotes/$rem/work" "refs/remotes/$rem/quick" | sort -u |
+        xargs sh -c 'git grep --no-color --no-line-number --no-column -E "^root:" "$@" -- .flow.yml' sh 2>/dev/null
+      git config -z --get-regexp '^branch\.(work|quick)/.*\.flow-(base|request|waiting)$' | tr '\n\0' '\037\n' | sed "s/^/C$S/"
+      [ -z "$prs" ] || printf '%s\n' "$prs" | tr '\t' '\037' | sed "s/^/P$S/"
+      for x in $defs; do
+        git log --first-parent --format='L%x1f%H%x1f%P' "$x"
+        git for-each-ref --merged "$x" --format='I%1f%(objectname)' refs/heads/work refs/heads/quick "refs/remotes/$rem/work" "refs/remotes/$rem/quick"
+      done
+    } | one=$one checked=$checked awk -F "$S" '
+      $1 == "F" && $2 ~ /^(work|quick)\/./ { far[$2] = $3; names[$2] }
+      $1 == "H" { names[$2]; here[$2] = $3; hdate[$2] = $4; tree[$2] = $5 }
+      $1 == "R" { there[$2] = $3; tdate[$2] = $4; who[$2] = $5 }
+      $1 == "L" { line[$2]; n = split($3, p, " "); for (i = 2; i <= n; i++) by[p[i]] = p[1] }
+      $1 == "I" { taken[$2] }
+      $1 == "P" { if ($3 == "MERGED" && length($2) >= 40 && $2 !~ /[^0-9a-f]/) oids[$4] = oids[$4] " " $2; if ($3 == "OPEN") open[$4] = 1 }
+      $1 == "C" { k = $2; sub(/^branch\./, "", k); w = k; sub(/.*\.flow-/, "", w); sub(/\.flow-[a-z]*$/, "", k)
+        if (w == "base") base[k] = $3; else count[k, w]++ }
+      NF == 1 && /^[0-9a-f]+:\.flow\.yml:root:/ { k = $0; sub(/:.*/, "", k); sub(/^[^:]*:[^:]*:root:[ \t]*/, "")
+        sub(/^["\047]/, ""); sub(/["\047#].*$/, ""); sub(/[ \t\r]+$/, ""); sub(/\/+$/, ""); while (sub(/^\.\//, "")); if ($0 != "") root[k] = $0 }
+      function class(t) { return t == "" ? "" : t in line ? "self" : t in by ? by[t] : t in taken ? "in" : "out" }
+      END { for (n in names) {
+        if (ENVIRON["one"] != "" && n != ENVIRON["one"]) continue
+        unread = ""
+        # the server decides: gone there, or at a commit this clone did not fetch
+        if (ENVIRON["checked"] != "") {
+          if (!(n in far)) there[n] = ""
+          else if (there[n] != far[n]) {
+            if (far[n] == here[n]) { there[n] = here[n]; tdate[n] = hdate[n] } else { there[n] = ""; if (here[n] != "") unread = "y" } } }
+        s = n; sub(/^[^\/]*\//, "", s); q = "quick/" s; w = "work/" s
+        printf "%s", n; x = here[n]; y = there[n]
+        z = x FS class(x) FS hdate[n] FS tree[n] FS y FS class(y) FS tdate[n] FS (x in root ? root[x] : "docs") FS (y in root ? root[y] : "docs") FS base[n]
+        z = z FS count[n, "request"] + 0 FS count[n, "waiting"] + 0 FS open[n] FS oids[n] FS (n == q && w in names ? w : "") FS unread FS who[n]
+        print FS z } }'
+  )
+  [ -n "$one" ] || echo "closed: $closed, not listed"
+}
+
+# projects: a sub-project is under the project whose home holds it
+projects() {
+  find "$start" -mindepth 1 -maxdepth 3 \( -name .git -o -name node_modules -o -name archive \) -prune -o -type f -name STATUS.md -print 2>/dev/null |
+    while IFS= read -r f; do
+      h=${f%/STATUS.md}
+      IFS=$S read -r name parent phase slice step last archived <<< "$(project "$f")"
+      if [ -z "$name" ] || [ -n "$archived" ]; then continue; fi
+      case $parent,$phase in ,*|null,*) ;; *,done) continue ;; esac # its project says when it is over
+      case $parent in ""|null) under="" ;; *) under=${h%/*}; [ -f "$under/STATUS.md" ] || under="" ;; esac
+      case $phase in done) st=closed ;; slice) st="slice $slice, step $step" ;; *) st="phase $phase" ;; esac
+      keys=""; key home "$h"; key under "$under"; kind=project; [ -z "$under" ] || kind=sub-project
+      row "$last" "$kind" "$name" "$st" -
+    done
+}
+project() {
+  awk '/^---/ { if (n++) exit; next }
+    n == 1 && /^(project|parent|phase|slice|step|updated|archived):/ { k = $0; sub(/:.*/, "", k); sub(/^[^:]*:[ \t]*/, ""); sub(/[ \t\r]+$/, ""); a[k] = $0 }
+    END { printf "%s\037%s\037%s\037%s\037%s\037%s\037%s", a["project"], a["parent"], a["phase"], a["slice"], a["step"], a["updated"], a["archived"] }' "$1"
+}
+
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "not a git repository"; [ -z "$one" ] || exit 1; projects | sort -r; exit 0
+fi
+if [ -n "$one" ]; then
+  out=$(branches); printf '%s\n' "$out"
+  case $out in *"	$one	"*) exit 0 ;; *) clean "$one"; echo "no branch $c"; exit 1 ;; esac
+fi
+{ branches; projects; } | awk '!/\t/ { print; next } { print | "sort -r" }'

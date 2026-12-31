@@ -1,0 +1,67 @@
+#!/bin/bash
+# home-git v1
+#
+# Tells how the home of a project stands with git. It only reads: no network,
+# no file, no commit. Rules: shared/work.md, "A project in git".
+# Bash 3.2 and git only.
+#
+# Usage: home-git <<'EOF'
+#        <the home, absolute; it may not exist yet>
+#        EOF
+#
+# Lines, `key: value`, the ones that apply:
+#   git: plain | ignored | root | inside | unknown, <why>
+#     ignored: in a repo that ignores it; root: the repo's own root;
+#     inside: a folder of the repo; unknown: git gave no answer
+#   top: <path>      the repo's root
+#   code: <file>     a file at the root says the repo holds code
+#   commits: yes | no, <why>   detached HEAD; a merge or a rebase in progress
+#   branch: <name>
+#   remote: none | <name>
+#   unpushed: <n>    commits the branch's upstream lacked at the last fetch;
+#                    no line when the branch follows nothing on a remote
+# Exit 2 on bad usage.
+
+case "$#${1:-}" in 0) ;; 1-h) sed -n '3,23p' "$0"; exit 0 ;; *) echo "usage: home-git, the home's path on standard input" >&2; exit 2 ;; esac
+export LC_ALL=C
+IFS= read -r h
+case $h in /*) ;; *) echo "home-git: an absolute path, on standard input" >&2; exit 2 ;; esac
+while [ "$h" != / ] && [ "${h%/}" != "$h" ]; do h=${h%/}; done
+
+# names come from other people: printed clean, never run
+say() { local c=${1//$'\302'[$'\200'-$'\237']/ }; printf '%s\n' "${c//[[:cntrl:]]/ }"; }
+
+# the nearest folder that exists, as it is on disk
+rest=""; d=$h
+while [ ! -d "$d" ]; do rest="/${d##*/}$rest"; d=${d%/*}; d=${d:-/}; done
+cd -P -- "$d" || exit 2
+if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
+  why=$(git rev-parse --show-toplevel 2>&1 | head -n 1)
+  case $why in *"not a git repository (or any"*) echo "git: plain" ;; *) say "git: unknown, $why" ;; esac
+  exit 0
+fi
+# a file inside the home: a pattern like `Kitchen/` matches no missing folder
+if git check-ignore -q -- "$PWD$rest/STATUS.md"; then kind=ignored
+elif [ -z "$rest" ] && [ -z "$(git rev-parse --show-prefix)" ]; then kind=root
+else kind=inside; fi
+echo "git: $kind"; say "top: $top"
+for f in "$top"/package.json "$top"/astro.config.* "$top"/config/application.rb "$top"/.flow.yml; do
+  [ -f "$f" ] || continue
+  case $f in */application.rb) [ -f "$top/Gemfile" ] || continue ;; esac
+  say "code: ${f#"$top"/}"
+done
+[ $kind != ignored ] || exit 0
+
+# the full name: a short one is `heads/<name>` when a tag has the same name
+g=$(git rev-parse --absolute-git-dir); b=$(git symbolic-ref -q HEAD); why=""
+if [ -d "$g/rebase-merge" ] || [ -d "$g/rebase-apply" ]; then why="a rebase is in progress"
+elif [ -f "$g/MERGE_HEAD" ] || [ -f "$g/CHERRY_PICK_HEAD" ] || [ -f "$g/REVERT_HEAD" ]; then why="a merge is in progress"
+elif [ -z "$b" ]; then why="detached HEAD"; fi
+if [ -n "$why" ]; then echo "commits: no, $why"; exit 0; fi
+echo "commits: yes"; say "branch: ${b#refs/heads/}"
+
+IFS=' ' read -r up r <<< "$(git for-each-ref --format='%(upstream) %(upstream:remotename)' "$b")"
+case $up in refs/remotes/*) ;; *) up=""; r=$(git remote | grep -x origin || git remote | head -n 1) ;; esac
+say "remote: ${r:-none}"
+[ -z "$up" ] || ! n=$(git rev-list --count "$up..$b" -- 2>/dev/null) || echo "unpushed: $n"
+exit 0

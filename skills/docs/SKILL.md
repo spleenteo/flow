@@ -201,7 +201,14 @@ Recorded v<version> — <title> — not committed; changelog: <absolute path>; m
 Search before reading, then read only what matches.
 
 - `layout: repo` (`<dir>/<changelog>` is the changelog's path): `rg -il "<keyword>" <dir>/<changelog> <dir>/<root>/decisions-log/ --glob '*.md' --glob '!README.md' <dir>/<root>/work/archived.md`, one keyword at a time or as an alternation. Never `<root>/work/archive/`. When the changelog is off (§ Configuration), `<changelog>` is `<root>/CHANGELOG.md`, searched when it exists.
-- `layout: project`: under `dir`, `rg -il "<keyword>" --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' <dir>`.
+- `layout: project`: the block below, the path on the heredoc's line as it is. It runs from `dir` because a glob with a slash is matched from where `rg` runs, and `--no-ignore-vcs` keeps a home that git ignores in the search. The paths it prints are relative to `dir`: drop the `./`.
+
+```bash
+IFS= read -r d <<'EOF'
+<dir>
+EOF
+(cd -- "$d" && rg -il --no-ignore-vcs "<keyword>" --glob '*/STATUS.md' --glob '*/decisions/*.md' --glob '*/lessons.md' .)
+```
 
 `rg` always gets an explicit path; a `<changelog>` that does not exist, or any `<changelog>` with `repo-changelog: skip`, is left out of the call. Read the matching files, and for each keep the lines that bear on the keywords.
 
@@ -219,7 +226,7 @@ Return at most ten lines, the most relevant first, each:
 
 ## Op `descriptions`
 
-As `search`, `files` included, over decisions only: `<root>/decisions-log/` (repo; `rg` gets `--glob '*.md' --glob '!README.md'`, so the installed `check.sh` never matches), `*/decisions/*.md` (project). Return at most ten lines, each:
+As `search`, `files` included, over decisions only: `<root>/decisions-log/` (repo; `rg` gets `--glob '*.md' --glob '!README.md'`, so the installed `check.sh` never matches), the `search` block with `--glob '*/decisions/*.md'` as its only glob (project). Return at most ten lines, each:
 
 ```
 <path> — <the file's description: line>
@@ -241,14 +248,33 @@ bash ${CLAUDE_SKILL_DIR}/scripts/decisions-check [--project] [--areas <areas fro
 ```
 
    `--project` in the project layout; `--areas` only when `.flow.yml` has `areas:` (pass its items comma-separated). Fix every error reported for your file in the file and run it again, up to three times. An `area` outside the declared vocabulary is not fixed by picking one: remove the file and answer `NEEDS: area (one of <list>)`. If it still reports errors, remove the file and answer `FAILED: check: <first error>`. Errors in other files are not yours: ignore them. With `scratch`, the folder holds only your file, so the check sees it alone.
-5. With `scratch`, commit nothing: the conductor hands the file to the adapter. Otherwise commit it alone, pathspec form (a repo; a project home only when it is inside a git repo, which you test with `git -C <home> rev-parse --show-toplevel`, otherwise skip the commit and say `not committed`):
+5. With `scratch`, commit nothing: the conductor hands the file to the adapter. Otherwise commit it alone, pathspec form. In the repo layout:
 
 ```bash
 git -C <dir> add <path>
 git -C <dir> commit -m "Record the decision: <slug>" -- <path>
 ```
 
-   Same rules as the changelog commit: never `git add -A` or `git add .`, never `--amend`. For a project home under git, run `git -C <home> …` with the path relative to it.
+   Same rules as the changelog commit: never `git add -A` or `git add .`, never `--amend`.
+
+In the project layout, first run the script below on the home (`<dir>/<project>`). Commit only when it prints `commits: yes`; with anything else the file stays written and the return says `not committed`.
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/shared/scripts/home-git" <<'EOF'
+<dir>/<project>
+EOF
+```
+
+The commit, with the path relative to the home. The path stays in single quotes, a `'` in the name written `'\''`, and the message goes on standard input, never in `-m`. `<message>` is `Record the decision: <slug>`:
+
+```bash
+IFS= read -r h <<'EOF'
+<dir>/<project>
+EOF
+cd -- "$h" && git symbolic-ref -q HEAD >/dev/null && git add -- 'decisions/<file>' && git commit -q -F - -- 'decisions/<file>' <<'EOF' && git rev-parse --short HEAD
+<message>
+EOF
+```
 
 Return:
 
@@ -273,7 +299,7 @@ Changes a decision's status. Never touches the body. Read the format file (`${CL
 1. `file` relative to `dir` (a project: under `<project>/decisions/`; the file must exist, else `FAILED: no <file>`). With `scratch`, `file` is the absolute path of the conductor's copy (must exist, else `FAILED: no <file>`): the file's name less `.md` is the decision's identifier; copy it to `<scratch>/<its **Date**>-<identifier less a leading date>.md` and work on that copy; the original is not touched. `status`: `superseded` or `resolved`; for `superseded`, `superseded_by` (the new file's name; with `scratch`, its identifier), for `resolved`, `resolved_by` (the work's slug); `note` the status-log line. Missing: `NEEDS: <field>`.
 2. Edit the frontmatter only, changing lines that already exist and adding no key: `status:` and `superseded_by:` or `resolved_by:` (replace the `null` line; a kind that does not carry that key, say `resolved` on a decision: `FAILED: <status> does not fit kind <kind>`). Append `- YYYY-MM-DD — <note>` with today's date as the last line under `## Status log`. A file with no `## Status log` heading (legacy) gets the heading `## Status log` appended at the end, then the line; a legacy file gets no `kind:` and no other key, and the status log carries the change. No other line of the file changes.
 3. For a file with `kind:`, run the check as in `decision-write` and report its summary line; never fix content. A legacy file skips the check. With `scratch`, run the check on `<scratch>`; any error removes the copy and answers `FAILED: check: <first error>`.
-4. With `scratch`, commit nothing. Otherwise commit it alone as in `decision-write` step 5 (pathspec form, including the no-git case), message `Mark <file name> <status>`. Return:
+4. With `scratch`, commit nothing. Otherwise commit it alone as in `decision-write` step 5 (pathspec form; in the project layout the same test, the same commit block with its quoting, and the same `not committed`), message `Mark <file name> <status>`. Return:
 
 ```
 Updated <path> — <status> — <commit sha | not committed> — check: <summary line | legacy>

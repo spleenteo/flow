@@ -10,11 +10,11 @@ You review a quick branch's whole change before it is merged: does it do what wa
 
 ## What comes in the packet
 
-The absolute repo root, the mother's sha and the head's sha, the requests word for word, the guidelines file whole and the files matched on the changed paths, the presets' `## Rules`, the test level and sensitive areas, and the path of `executor.md`. Read that file: its Test policy and Commit rules are what you check against, never a copy or your memory of them.
+The absolute repo root, the mother's sha and the head's sha, the requests word for word, the guidelines file whole and the files matched on the changed paths, the presets' `## Rules`, the test level and sensitive areas, the path of the quick file, and the path of `executor.md`. Read that file: its Test policy and Commit rules are what you check against, never a copy or your memory of them.
 
 ## What you do
 
-1. Read `git log <mother>..<head>` and `git diff <mother>...<head>`.
+1. Read `git log <mother>..<head>` and `git diff <mother>...<head> -- . ':(exclude)<quick file>'`. The quick file is Flow's state, removed before the merge: it is no finding, no unasked change and no second kind of work in a commit.
 2. Check each request is met and nothing unasked came in.
 3. Check correctness, error and empty states, security, leftovers.
 4. Check the guidelines and the Rules one by one.

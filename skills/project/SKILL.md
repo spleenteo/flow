@@ -1,6 +1,6 @@
 ---
 name: project
-description: Use when planning and running a project that isn't software, where people do the work over weeks or months. A renovation, a client engagement, a strategy, a personal plan. Triggers include "/flow:project", "let's plan X", "open the project X", "resume X", "next slice of X". Lives in a folder, never in a code repo; a slice that turns out to be software hands off to /flow:dev.
+description: Use when planning and running a project that isn't software, where people do the work over weeks or months. A renovation, a client engagement, a strategy, a personal plan. Triggers include "/flow:project", "let's plan X", "open the project X", "resume the project X", "next slice of X". Lives in a folder, plain or in a git repo of documents, never inside a repo that holds code; a slice that turns out to be software hands off to /flow:dev.
 ---
 
 # Flow: project
@@ -24,7 +24,8 @@ Same skeleton as `/flow:dev`: the high-level plan is the slice list produced by 
 | Run past a stop | Two stops per slice: after the reviewed plan, after the close |
 | Apply corrections on its own | Verifications report in one ranked message with a recommendation per finding; the user decides with one answer |
 | Write code or run `/flow:dev` itself | A slice that is software becomes a `/flow:dev` work in its repo; this skill keeps the Done |
-| Touch files outside the project's home | It writes only inside the folder chosen at opening |
+| Touch files outside the project's home | It writes only inside the folder chosen at opening. One exception: the archive moves a home in a plain folder to its sibling `archive/` |
+| Push, cut a branch or create a GitHub repo | It commits on the current branch; the rest is the user's |
 | Install its dependencies | It prints the commands from `dependencies.md`; the user runs them |
 
 **The rule that matters most**: a long session where the skill barrels ahead is worse than no skill. At the two stops of every slice, return to the user.
@@ -33,12 +34,22 @@ Same skeleton as `/flow:dev`: the high-level plan is the slice list produced by 
 
 | What | Convention |
 |---|---|
-| Home | The folder the user names at opening, never a code repo's `docs/` |
+| Home | The folder the user names at opening: a folder, plain or in a git repo of documents, never inside a repo that holds code |
 | Work reference | Home, `STATUS.md`, slice bookkeeping, close and archive for the **project** layout: `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shared/work.md](../../shared/work.md)), called "the work reference" below |
 | Files | `STATUS.md`, `brainstorm.md`, `frame.md`, `shaping.md`, `kickoff.md`, `slices.md`, `lessons.md`, `S<n>-plan.md`, `constraints.md`, `decisions/`, `report.md`, `docs/design/` (design files and their index, in the top home, the one with `parent: null`, written by `/flow:design`) |
 | Constraints | `constraints.md`: appetite, non-negotiables, people and roles, calendar. Template in `${CLAUDE_SKILL_DIR}/constraints.template.md` |
 | Decisions | `decisions/YYYY-MM-DD-<slug>.md`. Proposed here, written by `flow:docs` on a yes. Criterion and requests: the work reference, § Decisions |
 | Sub-projects | A slice too big for one plan becomes a sub-project: the work reference, § Home |
+
+**How the home stands with git** is told by one script, which only reads. The line before `EOF` is the home, absolute; it may not exist yet:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/shared/scripts/home-git" <<'EOF'
+<home>
+EOF
+```
+
+Its lines read as the work reference, § A project in git, says. Every commit of this skill follows that section's **Committing**, and "under version control" means `commits: yes`.
 
 Slices are at most nine per level. More than nine means the level is wrong: group them, and open sub-projects when their turn comes.
 
@@ -78,14 +89,27 @@ Right after the dependency check: the work reference, § Release check, with the
 
 ## On start: open or resume
 
-The dependency check (`## Dependencies`) and the release check have already run. Once the home is known, check it and its sub-projects for old traces as the work reference, § Upgrade, says. When there are some, follow that section: one message, one question, and the run ends there, opening or resuming nothing.
+The dependency check (`## Dependencies`) and the release check have already run.
+
+**Called with a path.** The argument is an absolute path to a folder whose `STATUS.md`, opened with the Read tool, has a `project:` line: that folder is the home (with `parent:` set and not `null`, the folder above is). The path answers "Resume there, or open a new project?": resume without asking it. Anything else is a request.
+
+Once the home is known, check it and its sub-projects for old traces as the work reference, § Upgrade, says. When there are some, follow that section: one message, one question, and the run ends there, opening or resuming nothing.
+
+The line between the two `EOF` is the home, as it is:
 
 ```bash
-rg "^phase:" <home>/STATUS.md <home>/*/STATUS.md 2>/dev/null
+IFS= read -r h <<'EOF'
+<home>
+EOF
+find -H "$h" -maxdepth 2 -name STATUS.md | while IFS= read -r f; do printf '%s  %s  %s\n' "$f" "$(grep -m1 '^phase:' "$f")" "$(grep -m1 '^archived:' "$f")"; done
 ```
 
-- No `STATUS.md` → new project (Step 1).
-- `phase:` other than `done` → say so and ask:
+No `STATUS.md` → new project (Step 1). Else run the script of [Conventions](#conventions) on the home, once, and take the first case below that the home's own `STATUS.md` meets. A call with a path meets the same cases.
+
+- **`archived:` set.** Follow step 0 of the work reference, § Archive, project. Then say what reopens it: remove `archived:`, here and in the sub-projects marked with it; set `status: open` and `phase: slice`; add the new slice to `slices.md` and to `## Slices`, with `slice:` naming it and `step: plan`; move a home that sits in a plain `archive/` back out. Nothing is resumed.
+- **`phase: done`, no `archived:`.** A home with `git: plain` inside an `archive/` folder: step 0 of the work reference, § Archive, project. Anywhere else, go on with [Step 6](#step-6--exit) from the first thing missing: `report.md`, its commit, its message.
+- **`git: ask`** in `STATUS.md`: the question of the opening is still waiting. With the folder still `git: plain`, ask it again ([Question 3](#question-3-the-folder)). Then finish Step 2: the answer in the key, and the first commit. A folder no longer plain needs no question: remove the line and finish Step 2.
+- **Any other `phase:`** → say so and ask (called with a path: say so and resume):
 
 > "`Kitchen-renovation` is at slice **S3**, step **execute**, last log 2026-08-28. Resume there, or open a new project?"
 
@@ -107,7 +131,7 @@ One message, seven questions, each with the answer this skill proposes from what
 
 1. **What do you want to achieve?** In the user's words. Becomes `description` in the frontmatter.
 2. **Name?** The folder name. Check it doesn't exist.
-3. **Where does it live?** Ask for the folder; inside a documents vault, propose `<vault>/<Name>/`.
+3. **Where does it live?** Ask for the folder; inside a documents vault, propose `<vault>/<Name>/`. Say inside the question how it stands with git ([Question 3](#question-3-the-folder), below).
 4. **Appetite.** How much time and how much money, as a box, not an estimate: *"three months and 20k, then we stop and look."* Becomes `appetite:` in the frontmatter and the first section of `constraints.md`.
 5. **Who's involved?** People and roles: who does, who decides, who must be asked. Goes into `constraints.md`.
 6. **Source material?** Call transcripts, notes, messages, documents. If yes, the frame starts from them with `framing-doc`.
@@ -115,17 +139,52 @@ One message, seven questions, each with the answer this skill proposes from what
 
 Before sending the message, check the project memory with the key words of the request (`flow:docs`, `op: search`, `layout: project`, `dir` the parent of the folder proposed for question 3) and flag what it finds.
 
+### Question 3: the folder
+
+Before sending the message, run the script of [Conventions](#conventions) on the proposed folder, and say its case inside the question:
+
+- **`code:`**, with any `git:` line: the repo holds code. Name the file and propose another folder; the user can confirm this one.
+- **`git: inside` or `root`**: Flow commits there, on `<branch>`, and never pushes. With a remote, one sentence more: `constraints.md` holds money and people and is committed there.
+- **`git: ignored`**: the repo ignores the folder, so it is treated as a plain folder, and say so. No `git init` is offered.
+- **`git: plain`**: ask whether to run `git init` there. Proposed answer: no, after saying that a repo in a folder synced by a cloud drive can break. No answer is a no, and the message after Step 2 says it in one line: no git repo, as proposed, and the user can ask for one at any time.
+- **`commits: no, <why>`**: say why, and ask to settle it first; then run the script again. Left unsettled, say the sentence on `constraints.md` anyway, since no `remote:` line tells whether it applies; the files stay written for a later commit.
+- **`git: unknown, <why>`**: say it with why, and offer nothing about git.
+
+**Another folder in the answer.** Run the script on it. With a `code:` line, ask before writing anything. Else Step 2 writes the home, and one short follow-up says its case. It asks a question only for a plain folder whose `git init` the user hasn't answered yet: write the home with `git: ask` first, then ask. The answer turns the key into `git: none`, or removes the line, before the first commit.
+
 ## Step 2 — Create the home
 
 ```bash
-mkdir -p "<home>"
+IFS= read -r h <<'EOF'
+<home>
+EOF
+mkdir -p -- "$h"
 ```
 
-With `STATUS.md` inside, from the work reference, § `STATUS.md` (project): `appetite:` from question 4, `description:` from question 1, **Entry** from question 7.
+On a yes to `git init`, and only then, run it in the home and nowhere else:
+
+```bash
+IFS= read -r h <<'EOF'
+<home>
+EOF
+cd -- "$h" && git init -q
+```
+
+With `STATUS.md` inside, from the work reference, § `STATUS.md` (project): `appetite:` from question 4, `description:` from question 1, **Entry** from question 7; `git: none` when `git init` was offered and not accepted.
 
 And `constraints.md` from the template, filled with the answers to questions 4 and 5. It's the file every plan and review reads: keep it short and true.
 
 `lessons.md` is created at the first slice close (the work reference, § `slices.md` and `lessons.md`).
+
+Then the first commit, when the script (run again after a `git init`) prints `commits: yes`: the message is "Open the project <name>", by **Committing**. A home left with `git: ask` isn't committed until the answer.
+
+A user who changes their mind after a no, at any point of the project: remove `git: none`, run the `git init` above, then the first commit, with every file of Flow's in the home.
+
+After a `git init`, print this once, for the user to run from the home if they want the repo on GitHub, `<kebab-name>` being the project's name in lowercase letters, digits and hyphens. Never run it:
+
+```
+gh repo create <kebab-name> --private --source=. --remote=origin --push
+```
 
 ## Step 3 — Define: from problem to slices
 
@@ -256,8 +315,8 @@ A *"/flow:design: <artifact>"* row closes when the user reports the artifact app
 
 1. Verify the Done as written in `slices.md`, with evidence the user names: the document, the photo, the invoice, the confirmation. Record what it cost in time and money against the slice's budget.
 2. Lessons, in two places. The narrative under the slice in `slices.md`, as **"S<n> — done on <date>"**: what happened, what surprised, what it cost. The rules, one line each, appended to `lessons.md`: *"ask the supplier for the lead time in writing before the slice that depends on it starts."*
-3. Tick the slice, set the next `slice:` and `step: plan`, add the Log line (the work reference, § `slices.md` and `lessons.md`). Moves 2 and 3 are one call: the narrative, the rules and `STATUS.md`, with the commit (the design files of the slice's `/flow:design` rows in it) when the home is under version control, chained with `&&`.
-4. **Second stop.** One message: what closed, the evidence, spent against budget and against the appetite so far, the new rules, the decision candidate if any with the question whether to record it, and: *"S3 closed. Plan S4, or stop here?"*
+3. Tick the slice, set the next `slice:` and `step: plan`, add the Log line (the work reference, § `slices.md` and `lessons.md`). Moves 2 and 3 are one call: the narrative, the rules and `STATUS.md`, chained with `&&`. When the home is under version control the call ends with the commit, in the one-call form of **Committing**; it also holds the slice's plan, `constraints.md` and the design files of its `/flow:design` rows.
+4. **Second stop.** One message: what closed, the evidence, spent against budget and against the appetite so far, the new rules, the decision candidate if any with the question whether to record it, the user's files that **Committing** left as they are, the line of the work reference, § A project in git, **Pushing** (run the script of [Conventions](#conventions) again after the commit, for its `unpushed:`), and: *"S3 closed. Plan S4, or stop here?"*
 
 A closed slice isn't reopened; if a later slice finds it was wrong, the fix goes forward, within the appetite (same section).
 
@@ -271,7 +330,7 @@ Applies to frame, shaping, kickoff, slicing and reality. Four moves, in order:
    | **Criterion fidelity** | Each requirement, shape or slice names the criterion line it serves; whatever traces to none is reported with what keeping it would take |
 
    The frame phase checks itself differently: that the criterion block exists and that the body doesn't contradict it.
-2. **Update `STATUS.md`**: `phase:`, `updated:`, Log line; when the home is under version control, commit it with the document just produced, in one call (explicit `git add`). If the call stops before the commit: `git status --short`, finish the missing write, then commit.
+2. **Update `STATUS.md`**: `phase:`, `updated:`, Log line; when the home is under version control, commit it with the document just produced, in one call, by **Committing**. If the call stops before the commit: `git status --short`, finish the missing write, then commit.
 3. **Decision candidate** in the same report, when the work reference, § Decisions, says so: a real alternative discarded, a known problem deferred on purpose, a choice that will surprise whoever reads the plan later. Propose it; never write it unasked, and on a yes send the `decision-write` request that section shows.
 4. **Stop and ask** before the next phase.
 
@@ -279,7 +338,13 @@ Commit at each of these points as the work reference says (§ `slices.md` and `l
 
 ## Step 6 — Exit
 
-When the last slice is closed and the user confirms the project is complete, follow the work reference, § Closing a work (project): close, `report.md`, then offer the archive (§ Archive, project). Never archive on your own initiative.
+When the last slice is closed and the user confirms the project is complete, follow the work reference, § Closing a work, **project.**, in its three moves. Reached from a resume, first read what the report takes: `slices.md`, `lessons.md`, `constraints.md` and `decisions/`.
+
+1. Write `report.md`.
+2. `phase: done`, `status: closed`, the final Log line and, when the home is under version control, the commit `Close the project <name>`, in one call.
+3. One message: the offer to archive, the user's files with changes, and the line of **Pushing** (run the script of [Conventions](#conventions) again after the commit, for its `unpushed:`). A sub-project has no offer: it goes with its project.
+
+On a yes, the work reference, § Archive, project. Never archive on your own initiative.
 
 ## The short path
 
