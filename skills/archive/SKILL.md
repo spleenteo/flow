@@ -5,16 +5,20 @@ description: Use to archive a finished work: a `/flow:dev` work already recorded
 
 # Flow: archive
 
-Moves a finished work or project home out of the way and repairs what pointed at it. Nothing is lost: the folder moves to `<root>/work/archive/`, or to the home's sibling `archive/` for a project; on an `archive` territory it goes to its copy there, and the repo's git history keeps the removed folder. Invoked on its own or from the closing sequence of `/flow:dev` or `/flow:project`, always after the user confirms.
+Moves a finished work or project home out of the way and repairs what pointed at it. Nothing is lost: the folder moves to `<root>/work/archive/`; on an `archive` territory it goes to its copy there, and the repo's git history keeps the removed folder. Of projects, only a home in a plain folder moves, to its sibling `archive/`; one in git, or ignored by git, is marked where it is. Invoked on its own or from the closing sequence of `/flow:dev` or `/flow:project`, always after the user confirms.
 
 ## Layout
 
 When an older configuration file is present (the work reference, § Upgrade, names it), even beside `.flow.yml`, stop and point to `/flow:dev`, which upgrades it.
 
-- A repo with `<root>/work/` (default root `docs`): repo layout.
-- A project home whose `STATUS.md` carries `project:`: project layout.
+Test in this order:
+
+1. Project layout: a `STATUS.md` with a `project:` line, in the folder the user named, in the current one, or in a folder of the named name below it. A sub-project (`parent:` not `null`) isn't archived alone: name its project and stop.
+2. Repo layout: a repo with `<root>/work/` (default root `docs`).
 
 If neither fits, ask the user which it is.
+
+In the project layout, the script that tells how a home stands with git is `${CLAUDE_PLUGIN_ROOT}/shared/scripts/home-git`, run as the work reference § A project in git says.
 
 ## Procedure
 
@@ -22,4 +26,4 @@ Follow `${CLAUDE_PLUGIN_ROOT}/shared/work.md` (in the repo: [shared/work.md](../
 
 With `changelog: none` (the reference's off test, § Closing a work, step 2), a missing entry isn't flagged and the index row says `changelog off`.
 
-Report as that section says.
+Report as that section says; a project's report has the line of § A project in git, **Pushing**.
