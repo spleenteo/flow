@@ -37,7 +37,7 @@ Flow has to run where there is no bash, or Claude Code offers its own list of op
 
 ## References
 
-- docs/work/2026-12-30-continue-works/slices.md § V2
+- docs/work/archive/2026-12-30-continue-works/slices.md § V2
 - docs/decisions-log/2026-12-30-closed-quick-branch-is-told-by-its-merge.md
 
 ## Status log

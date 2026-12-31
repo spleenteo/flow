@@ -35,7 +35,7 @@ Most projects that use Flow merge by squash, so the question comes up at almost 
 
 ## References
 
-- docs/work/2026-12-30-continue-works/slices.md
+- docs/work/archive/2026-12-30-continue-works/slices.md
 - docs/decisions-log/2026-12-30-quick-branch-keeps-a-file-only-while-open.md
 
 ## Status log

@@ -36,7 +36,7 @@ Quick branches turn out to be closed almost always in the session that opened th
 
 ## References
 
-- [shaping](../work/2026-12-30-continue-works/shaping.md)
+- [shaping](../work/archive/2026-12-30-continue-works/shaping.md)
 
 ## Status log
 

@@ -35,7 +35,7 @@ Users of `/flow:project` lose work because a push was forgotten, or ask for the 
 
 ## References
 
-- [slices § V3](../work/2026-12-30-continue-works/slices.md)
+- [slices § V3](../work/archive/2026-12-30-continue-works/slices.md)
 
 ## Status log
 

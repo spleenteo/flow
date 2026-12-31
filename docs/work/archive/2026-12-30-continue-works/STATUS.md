@@ -7,6 +7,7 @@ work: continue-works
 stacks: [generic]
 base: main
 updated: 2026-12-31
+archived: 2026-12-31
 tags: [work, continue-works]
 description: "Pick up any open work without remembering which command started it: /flow:continue, a state file for quick branches, and git made explicit in /flow:project"
 ---
