@@ -13,7 +13,7 @@ When an older configuration file is present (the work reference, § Upgrade, nam
 
 Test in this order:
 
-1. Project layout: a `STATUS.md` with a `project:` line, in the folder the user named, in the current one, or in a folder of the named name below it. A sub-project (`parent:` not `null`) isn't archived alone: name its project and stop.
+1. Project layout: a `STATUS.md` with a `project:` line, in the folder the user named, in the current one, or in a folder of the named name below it. A sub-project (`parent:` not `null`) isn't archived alone: name its project and stop. A home already archived, or already in `archive/`, is still that layout: step 0 of § Archive, project says what is left to do.
 2. Repo layout: a repo with `<root>/work/` (default root `docs`).
 
 If neither fits, ask the user which it is.

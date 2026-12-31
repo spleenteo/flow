@@ -611,8 +611,13 @@ Report: the work, `archive:<name>`, its `adopted:` and `base:` (when it offers s
 
 ### Archive, project
 
-For a home with `parent: null`; a sub-project goes with its project. Run the script of [A project in git](#a-project-in-git) on the home: its `git:` line picks step 2 or 3.
+For a home with `parent: null`; a sub-project goes with its project. Run the script of [A project in git](#a-project-in-git) on the home, then start at step 0.
 
+0. A home already archived, or moved and not marked (a session can stop between the two), is never moved or dated again.
+   - `archived:` set in its `STATUS.md`: write the same date in the sub-projects still open that lack it. With `commits: yes` and one of those `STATUS.md` listed as changed by **Committing**'s `git status`, commit those files only, with the message `Archive the project <name>`. Say that the project is archived, since when and where it is, and stop. One exception: with `git: plain` and the home not in a folder named `archive/` (version 0.7 marked a home before moving it), offer the move, step 3's block with no new date.
+   - `git: plain`, no `archived:`, and the home already in a folder named `archive/`: only write `archived:`, in the `STATUS.md` files of step 2, say where it is, and stop.
+
+   Otherwise the `git:` line picks step 2 or 3.
 1. Commit the close, if it isn't yet ([Closing a work](#closing-a-work), **project.**, step 2).
 2. `root`, `inside` or `ignored`: the home stays where it is. Files of the user's staged or modified in the home are listed first, asking whether to go on leaving them so (not asked again after the close's message, which named them). Then write `archived: YYYY-MM-DD` in the home's `STATUS.md` and in those of its sub-projects still open and, with `commits: yes`, commit those files only, by **Committing**, with the message `Archive the project <name>`.
 3. `plain`: the block below moves the home to its sibling `archive/` and prints the new path; then write `archived:` there, in the same `STATUS.md` files as step 2. With `archive/<name>` already taken it stops, with nothing moved or marked: ask. `unknown`: say it, and stop.
