@@ -135,7 +135,7 @@ git symbolic-ref -q HEAD >/dev/null && git add -- <paths> && git commit -q -F - 
 EOF
 ```
 
-**Pushing.** Flow never pushes a project and never asks to. The messages at a slice's close, the project's close and the archive say in one line how many commits aren't pushed, when the script's `unpushed:` is above 0. A push the user orders is an ordinary one of the current branch, said first with what it publishes, never forced.
+**Pushing.** Flow never pushes a project and never asks to. The messages at a slice's close, the project's close and the archive say in one line how many commits aren't pushed, when the script's `unpushed:` is above 0. Run the script again after the message's commit: an earlier reading doesn't count it. A push the user orders is an ordinary one of the current branch, said first with what it publishes, never forced.
 
 ## `STATUS.md`
 
